@@ -11,13 +11,15 @@ import { SLIDE_MENU_TRIGGER } from '../slide-menu-trigger-base/slide-menu-trigge
 import { SlideMenuTriggerDirective } from '../slide-menu-trigger/slide-menu-trigger';
 import { PARENT_OR_NEW_INLINE_SLIDE_MENU_STACK_PROVIDER, SLIDE_MENU_STACK, SlideMenuStack, SlideMenuStackItem } from '../slide-menu-stack/slide-menu-stack';
 import { SLIDE_MENU, SlideMenu } from '../slide-menu-interface';
+import { SlideMenuItemButton } from '../slide-menu-item-button/slide-menu-item-button';
+import { NgIf } from '@angular/common';
 
 let nextId = 0;
 
 @Component({
-  selector: 'app-slide-menu',
-  exportAs: 'appSlideMenu',
-  template: `
+    selector: 'app-slide-menu',
+    exportAs: 'appSlideMenu',
+    template: `
     <ng-container *ngIf="menuStack.parentMenuRefs.length">
       <div class="tw-flex">
         <button #previousButton="slideMenuTriggerFor" class="slide-menu-previous" slideMenuItemButton
@@ -31,25 +33,27 @@ let nextId = 0;
     </ng-container>
     <ng-content></ng-content>
   `,
-  host: {
-    'role': 'menu',
-    'class': 'slide-menu p-scrollbar tw-overflow-y-auto',
-    '[class.slide-menu-inline]': 'isInline',
-    '[tabindex]': '_getTabIndex()',
-    '[id]': 'id',
-    '[attr.aria-orientation]': 'orientation',
-    '[attr.data-slide-menu-stack-id]': 'menuStack.id',
-    '(focusin)': 'menuStack.setHasFocus(true)',
-    '(focusout)': 'menuStack.setHasFocus(false)',
-    '(keydown)': '_handleKeyEvent($event)'
-  },
-  styleUrl: './slide-menu-overlay.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    { provide: CdkMenuGroup, useExisting: SlideMenuOverlay },
-    { provide: SLIDE_MENU, useExisting: SlideMenuOverlay },
-    PARENT_OR_NEW_INLINE_SLIDE_MENU_STACK_PROVIDER('vertical'),
-  ]
+    host: {
+        'role': 'menu',
+        'class': 'slide-menu p-scrollbar tw-overflow-y-auto',
+        '[class.slide-menu-inline]': 'isInline',
+        '[tabindex]': '_getTabIndex()',
+        '[id]': 'id',
+        '[attr.aria-orientation]': 'orientation',
+        '[attr.data-slide-menu-stack-id]': 'menuStack.id',
+        '(focusin)': 'menuStack.setHasFocus(true)',
+        '(focusout)': 'menuStack.setHasFocus(false)',
+        '(keydown)': '_handleKeyEvent($event)'
+    },
+    styleUrl: './slide-menu-overlay.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        { provide: CdkMenuGroup, useExisting: SlideMenuOverlay },
+        { provide: SLIDE_MENU, useExisting: SlideMenuOverlay },
+        PARENT_OR_NEW_INLINE_SLIDE_MENU_STACK_PROVIDER('vertical'),
+    ],
+    standalone: true,
+    imports: [NgIf, SlideMenuItemButton, SlideMenuTriggerDirective]
 })
 export class SlideMenuOverlay extends CdkMenuGroup implements SlideMenu, AfterContentInit, OnDestroy {
   private _parentTrigger = inject(SLIDE_MENU_TRIGGER, { optional: true });

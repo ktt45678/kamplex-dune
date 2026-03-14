@@ -1,1 +1,1 @@
-export * from './type-pipe.module';
+export * from './type-pipe';

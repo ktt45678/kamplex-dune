@@ -1,1 +1,1 @@
-export * from './text-directive.module';
+export * from './text-directive';

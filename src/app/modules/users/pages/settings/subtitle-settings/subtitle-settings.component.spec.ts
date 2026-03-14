@@ -8,9 +8,9 @@ describe('SubtitleSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SubtitleSettingsComponent ]
+      imports: [SubtitleSettingsComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(SubtitleSettingsComponent);
     component = fixture.componentInstance;

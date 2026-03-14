@@ -8,10 +8,10 @@ describe('CollectionMediaListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CollectionMediaListComponent]
+      imports: [CollectionMediaListComponent]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(CollectionMediaListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

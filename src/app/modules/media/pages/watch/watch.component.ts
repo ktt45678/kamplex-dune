@@ -1,10 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, ChangeDetectorRef, ViewChild, signal } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, NgClass, DecimalPipe } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService } from 'primeng/dynamicdialog';
+import { TagModule } from 'primeng/tag';
+import { ButtonModule } from 'primeng/button';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { Subscription, combineLatest, filter, first, interval, map, of, switchMap, takeUntil, timer } from 'rxjs';
 
 import { UpdateWatchTimeDto } from '../../../../core/dto/history';
@@ -16,14 +19,23 @@ import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playli
 import { ShareMediaLinkComponent, SharingOption } from '../../../../shared/dialogs/share-media-link';
 import { MediaBreakpoints, MediaType } from '../../../../core/enums';
 import { toHexColor, trackId } from '../../../../core/utils';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
+import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
+import { EpisodeListComponent } from '../../../../shared/components/episode-list/episode-list.component';
+import { CollectionMediaListComponent } from '../../components/collection-media-list/collection-media-list.component';
+import { TemplateForDirective } from '../../../../shared/directives/common-directive/template-for/template-for.directive';
+import { ExpansionPanelComponent } from '../../../../shared/components/expansion-panel/expansion-panel.component';
 import { SITE_NAME, SITE_THEME_COLOR } from '../../../../../environments/config';
 
 @Component({
   selector: 'app-watch',
   templateUrl: './watch.component.html',
   styleUrls: ['./watch.component.scss'],
+  imports: [TranslocoDirective, NgClass, VideoPlayerComponent, ButtonModule, StarRatingComponent, LazyLoadImageModule, TagModule, RouterLink, ExpansionPanelComponent, TemplateForDirective, CollectionMediaListComponent, EpisodeListComponent, MediaListComponent, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [HistoryService, RatingsService, DestroyService]
+  providers: [HistoryService, RatingsService, DestroyService],
+  standalone: true
 })
 export class WatchComponent implements OnInit, OnDestroy {
   track_Id = trackId;

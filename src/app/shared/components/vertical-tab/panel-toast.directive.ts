@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Directive, Input, OnChanges, SimpleChanges, TemplateRef } from '@angular/core';
 
 @Directive({
-  selector: '[appPanelToast]'
+    selector: '[appPanelToast]',
+    standalone: true
 })
 export class PanelToastDirective implements OnChanges {
   @Input() tabId?: number | string;

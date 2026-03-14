@@ -1,19 +1,29 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy, HostListener } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { MenuItem } from 'primeng/api';
+import { NgIf, NgFor, AsyncPipe } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
+import { MenuItem, SharedModule } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { MenuModule } from 'primeng/menu';
+import { TabMenuModule } from 'primeng/tabmenu';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { first, Observable, takeUntil } from 'rxjs';
 
 import { CanComponentDeactivate } from '../../../core/guards';
 import { DestroyService, QueueUploadService } from '../../../core/services';
 import { QueueUploadStatus } from '../../../core/enums';
 import { FileUpload, trackId } from '../../../core/utils';
+import { CircularProgressComponent } from '../../components/circular-progress/circular-progress.component';
+import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
 
 @Component({
   selector: 'app-admin-layout',
   templateUrl: './admin-layout.component.html',
   styleUrls: ['./admin-layout.component.scss'],
+  imports: [TabMenuModule, MenuModule, RouterOutlet, TranslocoDirective, PanelModule, SharedModule, ButtonModule, NgIf, NgFor, CircularProgressComponent, AsyncPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   trackId = trackId;

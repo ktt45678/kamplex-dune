@@ -1,22 +1,40 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { ConfirmationService } from 'primeng/api';
+import { NgIf, NgFor } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { ConfirmationService, SharedModule } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TableModule } from 'primeng/table';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { ButtonModule } from 'primeng/button';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { takeUntil } from 'rxjs';
 
 import { CursorPaginated, Media, RatingDetails, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, RatingsService } from '../../../../core/services';
+import { track_Id, translocoEscape } from '../../../../core/utils';
 import { StarRatingComponent } from '../../../../shared/components/star-rating';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
-import { track_Id, translocoEscape } from '../../../../core/utils';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { DateAltPipe } from '../../../../shared/pipes/date-time-pipe/date-alt/date-alt.pipe';
+import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { AppOverlayOrigin, AppConnectedOverlay } from '../../../../shared/directives/overlay-panel/overlay-panel/overlay-panel.directive';
+import { RatingCardComponent } from '../../components/rating-card/rating-card.component';
 
 @Component({
   selector: 'app-rated',
   templateUrl: './rated.component.html',
   styleUrls: ['./rated.component.scss'],
+  imports: [TranslocoDirective, NgIf, ButtonModule, AppOverlayOrigin, SelectButtonModule, ReactiveFormsModule, FormsModule, AppConnectedOverlay, InputSwitchModule, InfiniteScrollModule, NgFor, RatingCardComponent, TableModule, SharedModule, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [RatingsService, DestroyService]
+  providers: [RatingsService, DestroyService],
+  standalone: true
 })
 export class RatedComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

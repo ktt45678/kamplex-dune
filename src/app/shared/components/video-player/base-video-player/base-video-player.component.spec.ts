@@ -8,10 +8,10 @@ describe('BaseVideoPlayerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [BaseVideoPlayerComponent]
+      imports: [BaseVideoPlayerComponent]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(BaseVideoPlayerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

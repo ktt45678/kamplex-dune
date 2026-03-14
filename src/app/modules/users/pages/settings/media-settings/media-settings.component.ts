@@ -1,14 +1,21 @@
-import { animate, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { NgIf } from '@angular/common';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { TranslocoService } from '@ngneat/transloco';
+import { ButtonModule } from 'primeng/button';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { SliderAltModule } from 'primeng/slideralt';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { first, map, takeUntil } from 'rxjs';
 
 import { UserDetails } from '../../../../../core/models';
 import { LanguageOptionDto } from '../../../../../core/dto/common';
 import { AuthService, UsersService, DestroyService } from '../../../../../core/services';
 import { detectFormChange } from '../../../../../core/utils';
+import { SelectOrderComponent } from '../../../../../shared/components/select-order/select-order.component';
+import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface UpdateMediaForm {
   historyLimit: FormControl<number>;
@@ -23,20 +30,22 @@ interface UpdateMediaForm {
   selector: 'app-media-settings',
   templateUrl: './media-settings.component.html',
   styleUrls: ['./media-settings.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, SliderAltModule, DisabledControlDirective, InputSwitchModule, SelectOrderComponent, NgIf, ButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   animations: [
     trigger('updateMediaToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
+    transition(':enter', [
+    style({ transform: 'translateY(100%)', opacity: 0 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
+    ]),
+    transition(':leave', [
+    style({ transform: 'translateY(0)', opacity: 1 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
     ])
-  ]
+    ])
+  ],
+  standalone: true
 })
 export class MediaSettingsComponent implements OnInit {
   currentUser: UserDetails | null = null;

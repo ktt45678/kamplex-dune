@@ -85,11 +85,21 @@ export class QueueUploadService {
           }
           observer.complete();
         }).pipe(concatMap(({ startOffset, endOffset, fileSize, chunk }) => {
-          return this.http.put<{ id: string }>(session.url, chunk, {
-            headers: {
-              'Content-Range': `bytes ${startOffset}-${endOffset}/${fileSize}`,
-              'ngsw-bypass': 'true'
-            },
+          const searchParams = new URL(session.url).searchParams;
+          const isTus = searchParams.get('protocol') === 'tus';
+          const headers: Record<string, string> = isTus ? {
+            'Tus-Resumable': '1.0.0',
+            'Upload-Offset': `${startOffset}`,
+            'Content-Type': 'application/offset+octet-stream',
+            'ngsw-bypass': 'true'
+          } : {
+            'Content-Range': `bytes ${startOffset}-${endOffset}/${fileSize}`,
+            'ngsw-bypass': 'true'
+          };
+          const method = isTus ? 'PATCH' : 'PUT';
+          return this.http.request<{ id: string }>(method, session.url, {
+            body: chunk,
+            headers,
             context: new HttpContext().set(CAN_INTERCEPT, []),
             reportProgress: true,
             responseType: 'json',
@@ -115,11 +125,17 @@ export class QueueUploadService {
               } else if (res.type === HttpEventType.Response) {
                 // Chunk success
                 allChunkUploadedBytes += chunk.size;
-                if (res.status === HttpStatusCode.Created && res.body) {
+                const isCompleted = isTus
+                  ? res.status === HttpStatusCode.NoContent && allChunkUploadedBytes >= queuedUploadFile.file.size
+                  : res.status === HttpStatusCode.Created && res.body;
+                if (isCompleted) {
+                  const fileId = isTus
+                    ? searchParams.get('filePath') ?? ''
+                    : res.body?.id ?? '';
                   queuedUploadFile.updateProgress(100);
                   queuedUploadFile.completed();
                   this._uploadQueue.next(this._files);
-                  observer2.next({ sessionId: session._id, fileId: res.body.id });
+                  observer2.next({ sessionId: session._id, fileId });
                   observer2.complete();
                 }
               }

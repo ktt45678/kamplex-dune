@@ -1,12 +1,20 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { DynamicDialogConfig, DynamicDialogRef, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs';
 
 import { RegexPattern } from '../../../../core/enums';
 import { UserDetails } from '../../../../core/models';
 import { DestroyService, UsersService } from '../../../../core/services';
 import { controlMatches } from '../../../../core/validators';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface UpdatePasswordForm {
   currentPassword: FormControl<string>;
@@ -18,8 +26,10 @@ interface UpdatePasswordForm {
   selector: 'app-update-password',
   templateUrl: './update-password.component.html',
   styleUrls: ['./update-password.component.scss'],
+  imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class UpdatePasswordComponent {
   updatePasswordForm: FormGroup<UpdatePasswordForm>;

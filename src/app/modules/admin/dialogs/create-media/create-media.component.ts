@@ -1,8 +1,17 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, AfterViewInit } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { DOCUMENT, NgIf, NgTemplateOutlet, NgFor } from '@angular/common';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CdkStep, CdkStepperPrevious, CdkStepperNext } from '@angular/cdk/stepper';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputMaskModule } from 'primeng/inputmask';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputTextModule } from 'primeng/inputtext';
+import { ChipModule } from 'primeng/chip';
+import { SharedModule } from 'primeng/api';
 import { EMPTY, first, Observable, switchMap, takeUntil } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
 
@@ -25,6 +34,11 @@ import {
   UPLOAD_BACKDROP_MIN_WIDTH, UPLOAD_BACKDROP_SIZE, UPLOAD_POSTER_ASPECT_HEIGHT, UPLOAD_POSTER_ASPECT_WIDTH, UPLOAD_POSTER_MIN_HEIGHT,
   UPLOAD_POSTER_MIN_WIDTH, UPLOAD_POSTER_SIZE, UPLOAD_SUBTITLE_SIZE
 } from '../../../../../environments/config';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { AltAutoComplete } from '../../../../core/utils/primeng/autocomplete';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface CreateMediaForm {
   type: FormControl<string>;
@@ -50,15 +64,17 @@ interface UpdateMediaForm extends Omit<CreateMediaForm, 'type'> { }
   selector: 'app-create-media',
   templateUrl: './create-media.component.html',
   styleUrls: ['./create-media.component.scss'],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, NgTemplateOutlet, RadioButtonModule, ButtonModule, AltAutoComplete, SharedModule, NgFor, ChipModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
     DestroyService,
     {
-      provide: TRANSLOCO_SCOPE,
-      useValue: 'common'
+    provide: TRANSLOCO_SCOPE,
+    useValue: 'common'
     }
-  ]
+  ],
+  standalone: true
 })
 export class CreateMediaComponent implements OnInit, AfterViewInit {
   @ViewChild('stepper') stepper?: StepperComponent;

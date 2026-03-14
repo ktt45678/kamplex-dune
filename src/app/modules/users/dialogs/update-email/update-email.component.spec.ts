@@ -8,9 +8,9 @@ describe('UpdateEmailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UpdateEmailComponent ]
+      imports: [UpdateEmailComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(UpdateEmailComponent);
     component = fixture.componentInstance;

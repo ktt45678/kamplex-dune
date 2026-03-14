@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { NgIf, AsyncPipe } from '@angular/common';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
 
 import { RouterLoaderService } from './router-loader.service';
@@ -7,11 +8,14 @@ import { RouterLoaderService } from './router-loader.service';
   selector: 'app-router-loader',
   templateUrl: './router-loader.component.html',
   styleUrl: './router-loader.component.scss',
+  imports: [NgIf, AsyncPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.fixed]': 'fixed',
     '[style.color]': 'color',
-  }
+  },
+  standalone: true,
+  providers: [RouterLoaderService]
 })
 export class RouterLoaderComponent implements OnInit {
   @Input() fixed = true;

@@ -1,18 +1,24 @@
 import { Component, ChangeDetectionStrategy, Input, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { NgClass, NgIf } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+
+import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
 
 @Component({
   selector: 'app-file-upload',
   templateUrl: './file-upload.component.html',
   styleUrls: ['./file-upload.component.scss'],
+  imports: [DragDropFileDirective, NgClass, ButtonModule, NgIf],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: FileUploadComponent,
-      multi: true
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: FileUploadComponent,
+    multi: true
     }
-  ]
+  ],
+  standalone: true
 })
 export class FileUploadComponent implements ControlValueAccessor {
   @Input() styleClass: string;

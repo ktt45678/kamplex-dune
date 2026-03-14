@@ -1,13 +1,21 @@
 import { Component, ChangeDetectionStrategy, Input, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { NgIf, NgClass, NgFor, NgStyle } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
 import SwiperCore, { Autoplay, Navigation, Pagination, Swiper, SwiperOptions } from 'swiper';
+import { SwiperModule } from 'swiper/angular';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { Media } from '../../../../core/models';
 import { AuthService } from '../../../../core/services';
 import { track_Id } from '../../../../core/utils';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
+import { RgbColorPipe } from '../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 
 SwiperCore.use([Autoplay, Navigation, Pagination]);
 
@@ -15,7 +23,9 @@ SwiperCore.use([Autoplay, Navigation, Pagination]);
   selector: 'app-featured-media',
   templateUrl: './featured-media.component.html',
   styleUrls: ['./featured-media.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, NgIf, SwiperModule, NgClass, NgFor, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, SkeletonComponent, RgbColorPipe, TimePipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class FeaturedMediaComponent implements OnDestroy {
   track_Id = track_Id;

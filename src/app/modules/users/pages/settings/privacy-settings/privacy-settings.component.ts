@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { RadioButtonModule } from 'primeng/radiobutton';
 import { cloneDeep } from 'lodash-es';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { catchError, debounceTime, first, of, switchMap, takeUntil, tap } from 'rxjs';
 
 import { MediaVisibility, UserVisibility } from '../../../../../core/enums';
 import { UserDetails } from '../../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../../core/services';
+import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface UpdatePrivacyForm {
   historyVisibility: FormControl<number>;
@@ -17,8 +21,10 @@ interface UpdatePrivacyForm {
   selector: 'app-privacy-settings',
   templateUrl: './privacy-settings.component.html',
   styleUrls: ['./privacy-settings.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, RadioButtonModule, DisabledControlDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class PrivacySettingsComponent implements OnInit {
   currentUser: UserDetails | null = null;

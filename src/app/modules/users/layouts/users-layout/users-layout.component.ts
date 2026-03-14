@@ -1,12 +1,19 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { NgIf, NgStyle } from '@angular/common';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
 import { MenuItem } from 'primeng/api';
+import { TabMenuModule } from 'primeng/tabmenu';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { filter, first, map, switchMap, takeUntil } from 'rxjs';
 
 import { UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../core/services';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { SubstringPipe } from '../../../../shared/pipes/string-pipe/substring/substring.pipe';
+import { RgbColorPipe } from '../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
+import { AvatarComponent } from '../../../../shared/components/avatar/avatar.component';
 import { UsersStateService } from '../../services';
 import { SITE_NAME } from '../../../../../environments/config';
 
@@ -14,11 +21,13 @@ import { SITE_NAME } from '../../../../../environments/config';
   selector: 'app-users-layout',
   templateUrl: './users-layout.component.html',
   styleUrls: ['./users-layout.component.scss'],
+  imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, AvatarComponent, TabMenuModule, RouterOutlet, RgbColorPipe, SubstringPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     UsersStateService,
     DestroyService
-  ]
+  ],
+  standalone: true
 })
 export class UsersLayoutComponent implements OnInit, OnDestroy {
   user?: UserDetails;

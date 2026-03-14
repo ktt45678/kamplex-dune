@@ -1,1 +1,1 @@
-export * from './string-pipe.module';
+export * from './string-pipe';

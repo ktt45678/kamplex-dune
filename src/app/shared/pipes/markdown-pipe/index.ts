@@ -1,3 +1,3 @@
 export * from './interfaces';
-export * from './markdown-pipe.module';
+export * from './markdown-pipe';
 export * from './marked';

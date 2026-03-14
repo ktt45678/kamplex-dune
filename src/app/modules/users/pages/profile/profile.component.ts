@@ -1,19 +1,26 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { NgIf, NgFor } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { combineLatest, filter, forkJoin, Observable, takeUntil, tap } from 'rxjs';
 
 import { CursorPaginated, History, Playlist, RatingDetails, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, HistoryService, PlaylistsService, RatingsService } from '../../../../core/services';
-import { UsersStateService } from '../../services';
 import { MediaType } from '../../../../core/enums';
 import { track_Id } from '../../../../core/utils';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { MarkedPipe } from '../../../../shared/pipes/markdown-pipe/marked/marked.pipe';
+import { UsersStateService } from '../../services';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
+  imports: [TranslocoDirective, NgIf, NgFor, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [HistoryService, PlaylistsService, RatingsService, DestroyService]
+  providers: [HistoryService, PlaylistsService, RatingsService, DestroyService],
+  standalone: true
 })
 export class ProfileComponent implements OnInit {
   track_Id = track_Id;

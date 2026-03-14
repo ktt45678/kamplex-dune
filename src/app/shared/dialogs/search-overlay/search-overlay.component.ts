@@ -1,17 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, signal, untracked, viewChild, viewChildren } from '@angular/core';
-import { Router } from '@angular/router';
+import { NgClass, NgIf } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { DynamicDialogModule } from 'primeng/dynamicdialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { debounceTime, distinctUntilChanged, fromEvent, takeUntil } from 'rxjs';
 
 import { DestroyService, MediaService } from '../../../core/services';
 import { Media } from '../../../core/models';
 import { MediaType } from '../../../core/enums';
+import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
 
 @Component({
   selector: 'app-search-overlay',
   templateUrl: './search-overlay.component.html',
   styleUrl: './search-overlay.component.scss',
+  imports: [TranslocoDirective, InputTextModule, DynamicDialogModule, NgClass, RouterLink, NgIf, LazyLoadImageModule, TimePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class SearchOverlayComponent {
   MediaType = MediaType;

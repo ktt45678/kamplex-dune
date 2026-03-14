@@ -8,9 +8,9 @@ describe('UpdateVideoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UpdateVideoComponent ]
+      imports: [UpdateVideoComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

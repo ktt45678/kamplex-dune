@@ -8,9 +8,9 @@ describe('ImageEditorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ImageEditorComponent ]
+      imports: [ImageEditorComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(ImageEditorComponent);
     component = fixture.componentInstance;

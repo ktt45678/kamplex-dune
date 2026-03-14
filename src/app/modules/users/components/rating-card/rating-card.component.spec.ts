@@ -8,9 +8,9 @@ describe('RatingCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ RatingCardComponent ]
+      imports: [RatingCardComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(RatingCardComponent);
     component = fixture.componentInstance;

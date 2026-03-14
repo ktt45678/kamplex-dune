@@ -8,9 +8,9 @@ describe('CreateEpisodeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ CreateEpisodeComponent ]
+      imports: [CreateEpisodeComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

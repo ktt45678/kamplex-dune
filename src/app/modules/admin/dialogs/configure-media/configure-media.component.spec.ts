@@ -8,9 +8,9 @@ describe('ConfigureMediaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ConfigureMediaComponent ]
+      imports: [ConfigureMediaComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

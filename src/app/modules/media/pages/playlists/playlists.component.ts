@@ -1,22 +1,33 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { NgIf, NgStyle, NgFor } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
 
 import { CursorPagePlaylistItems, Media, PlaylistDetails } from '../../../../core/models';
 import { AuthService, DestroyService, PlaylistsService } from '../../../../core/services';
-import { SITE_NAME } from '../../../../../environments/config';
 import { track_Id } from '../../../../core/utils';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { IsTypeOfPipe } from '../../../../shared/pipes/type-pipe/is-type-of/is-type-of.pipe';
+import { RgbColorPipe } from '../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
+import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { SITE_NAME } from '../../../../../environments/config';
 
 @Component({
   selector: 'app-playlists',
   templateUrl: './playlists.component.html',
   styleUrls: ['./playlists.component.scss'],
+  imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, NgFor, RouterLink, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService, DestroyService]
+  providers: [PlaylistsService, DestroyService],
+  standalone: true
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   loadingPlaylist: boolean = false;

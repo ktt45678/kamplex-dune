@@ -1,1 +1,1 @@
-export * from './overlay-panel.module';
+export * from './overlay-panel';

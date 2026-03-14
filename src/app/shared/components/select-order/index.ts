@@ -1,2 +1,2 @@
 export * from './select-order.component';
-export * from './select-order.module';
+export * from './select-order';

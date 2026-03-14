@@ -8,9 +8,9 @@ describe('UpdateProductionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UpdateProductionComponent ]
+      imports: [UpdateProductionComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

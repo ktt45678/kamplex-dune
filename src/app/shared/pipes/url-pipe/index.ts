@@ -1,1 +1,1 @@
-export * from './url-pipe.module';
+export * from './url-pipe';

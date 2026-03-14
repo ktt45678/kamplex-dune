@@ -1,12 +1,23 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
+import { NgIf } from '@angular/common';
+import { AbstractControl, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { InputTextModule } from 'primeng/inputtext';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs';
 
 import { DropdownOptionDto, UpdateMediaVideoDto } from '../../../../core/dto/media';
 import { DestroyService, ItemDataService, MediaService } from '../../../../core/services';
-import { YOUTUBE_EMBED_URL } from '../../../../../environments/config';
 import { MediaDetails, MediaVideo } from '../../../../core/models';
+import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { YOUTUBE_EMBED_URL } from '../../../../../environments/config';
 
 interface UpdateVideoForm {
   name: FormControl<string | null>;
@@ -19,8 +30,10 @@ interface UpdateVideoForm {
   selector: 'app-update-video',
   templateUrl: './update-video.component.html',
   styleUrls: ['./update-video.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputSwitchModule, DropdownModule, NgIf, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [ItemDataService, DestroyService]
+  providers: [ItemDataService, DestroyService],
+  standalone: true
 })
 export class UpdateVideoComponent implements OnInit {
   youtubeUrl = YOUTUBE_EMBED_URL;

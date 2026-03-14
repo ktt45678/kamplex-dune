@@ -1,11 +1,19 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NgIf, NgFor, NgSwitch, NgSwitchCase } from '@angular/common';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { ExtMediaEpisode, ExtMediaInfo, ExtMediaSuggestions } from '../../../../core/models';
 import { MediaService } from '../../../../core/services';
 import { ExtMediaProvider } from '../../../../core/enums';
 import { trackId, trackLabel } from '../../../../core/utils';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface FindExtMediaForm {
   query: FormControl<string>;
@@ -15,7 +23,9 @@ interface FindExtMediaForm {
   selector: 'app-add-ext-streams',
   templateUrl: './add-ext-streams.component.html',
   styleUrls: ['./add-ext-streams.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, ButtonModule, NgIf, NgFor, NgSwitch, NgSwitchCase, LazyLoadImageModule, ProgressSpinnerModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class AddExtStreamsComponent implements OnInit {
   @Output() onSelect = new EventEmitter<ExtStreamSelected>();

@@ -1,12 +1,27 @@
 import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { NgIf, NgFor } from '@angular/common';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { ChipModule } from 'primeng/chip';
+import { ToggleButtonModule } from 'primeng/togglebutton';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { SharedModule } from 'primeng/api';
+import { InputTextModule } from 'primeng/inputtext';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { first } from 'rxjs';
 
 import { DropdownOptionDto, MediaFilterOptionsDto } from '../../../core/dto/media';
 import { Genre, Tag } from '../../../core/models';
 import { GenresService, TagsService } from '../../../core/services';
+import { AltAutoComplete } from '../../../core/utils/primeng/autocomplete';
 import { MediaFilterService } from './media-filter.service';
+import { MenuItemDirective } from '../../directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
 
 interface FilterRecord {
   key: 'genres' | 'tags' | 'search' | 'type' | 'status' | 'originalLanguage' | 'year';
@@ -29,13 +44,15 @@ interface FilterForm {
   selector: 'app-media-filter',
   templateUrl: './media-filter.component.html',
   styleUrls: ['./media-filter.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, AltAutoComplete, SharedModule, DropdownModule, ButtonModule, MenuTriggerDirective, TooltipModule, ToggleButtonModule, NgIf, ChipModule, NgFor, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
-      provide: TRANSLOCO_SCOPE,
-      useValue: 'media'
+    provide: TRANSLOCO_SCOPE,
+    useValue: 'media'
     }
-  ]
+  ],
+  standalone: true
 })
 export class MediaFilterComponent implements OnInit {
   @Output() onChange = new EventEmitter<MediaFilterOptionsDto>();

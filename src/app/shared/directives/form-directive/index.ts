@@ -1,1 +1,1 @@
-export * from './form-directive.module';
+export * from './form-directive';

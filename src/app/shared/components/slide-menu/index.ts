@@ -1,1 +1,1 @@
-export * from './slide-menu.module';
+export * from './slide-menu';

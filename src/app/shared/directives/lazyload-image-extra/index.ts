@@ -1,1 +1,1 @@
-export * from './lazyload-image-extra.module';
+export * from './lazyload-image-extra';

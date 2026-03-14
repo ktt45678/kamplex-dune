@@ -1,7 +1,8 @@
 import { Directive, ElementRef, HostListener } from '@angular/core';
 
 @Directive({
-  selector: '([formGroup])[formAutofocus]'
+    selector: '([formGroup])[formAutofocus]',
+    standalone: true
 })
 export class FormAutofocusDirective {
 

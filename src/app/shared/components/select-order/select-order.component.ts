@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
 import { TranslocoTranslateFn } from '@ngneat/transloco';
 import { remove } from 'lodash-es';
 
@@ -10,14 +12,16 @@ import { SelectOption } from '../../../core/interfaces/primeng';
   selector: 'app-select-order',
   templateUrl: './select-order.component.html',
   styleUrl: './select-order.component.scss',
+  imports: [DropdownModule, CdkDropList, CdkDrag, CdkDragHandle, ButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: SelectOrderComponent,
-      multi: true
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: SelectOrderComponent,
+    multi: true
     }
-  ]
+  ],
+  standalone: true
 })
 export class SelectOrderComponent implements ControlValueAccessor {
   t = input.required<TranslocoTranslateFn>();

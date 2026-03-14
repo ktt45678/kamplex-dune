@@ -1,9 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, OnDestroy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { ConfirmationService } from 'primeng/api';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { ConfirmationService, SharedModule } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
-import { Table } from 'primeng/table';
+import { Table, TableModule } from 'primeng/table';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { first } from 'rxjs';
 
 import { ProductionsService } from '../../../../core/services';
@@ -17,7 +19,9 @@ import { translocoEscape } from '../../../../core/utils';
   selector: 'app-productions',
   templateUrl: './productions.component.html',
   styleUrls: ['./productions.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class ProductionsComponent implements OnInit, OnDestroy {
   @ViewChild('productionTable') productionTable?: Table;

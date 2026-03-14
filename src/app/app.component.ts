@@ -1,17 +1,21 @@
-import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
+import { ActivatedRoute, Event, NavigationEnd, Router, RouterOutlet, Scroll } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, Event, NavigationEnd, Router, Scroll } from '@angular/router';
+import { ToastModule } from 'primeng/toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { EMPTY, filter, first, map, pairwise, switchMap } from 'rxjs';
 
+import { RouterLoaderComponent } from './shared/components/router-loader/router-loader.component';
 import { SITE_NAME } from '../environments/config';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [RouterOutlet, ToastModule, RouterLoaderComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class AppComponent implements OnInit {
   constructor(private router: Router, private title: Title, private viewportScroller: ViewportScroller,

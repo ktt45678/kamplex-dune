@@ -45,13 +45,29 @@ const passiveListenerOptions = normalizePassiveListenerOptions({ passive: true }
  */
 const LONGPRESS_DELAY = 500;
 
+/** @docs-private */
+export function APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER_FACTORY(
+  overlay: Overlay,
+): () => RepositionScrollStrategy {
+  return () => overlay.scrollStrategies.reposition();
+}
+
+/** @docs-private */
+export const APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER = {
+  provide: APP_CONNECTED_OVERLAY_SCROLL_STRATEGY,
+  deps: [Overlay],
+  useFactory: APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER_FACTORY,
+};
+
 /**
  * Directive applied to an element to make it usable as an origin for an Overlay using a
  * ConnectedPositionStrategy.
  */
 @Directive({
   selector: '[appOverlayOrigin]',
-  exportAs: 'appOverlayOrigin'
+  exportAs: 'appOverlayOrigin',
+  standalone: true,
+  providers: [APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER]
 })
 export class AppOverlayOrigin implements AfterViewInit, OnChanges, OnDestroy {
   private injector = inject(Injector);
@@ -839,22 +855,9 @@ export class AppOverlayOrigin implements AfterViewInit, OnChanges, OnDestroy {
  */
 @Directive({
   selector: '[appConnectedOverlay]',
-  exportAs: 'appConnectedOverlay'
+  exportAs: 'appConnectedOverlay',
+  standalone: true
 })
 export class AppConnectedOverlay {
   constructor() { }
 }
-
-/** @docs-private */
-export function APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER_FACTORY(
-  overlay: Overlay,
-): () => RepositionScrollStrategy {
-  return () => overlay.scrollStrategies.reposition();
-}
-
-/** @docs-private */
-export const APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER = {
-  provide: APP_CONNECTED_OVERLAY_SCROLL_STRATEGY,
-  deps: [Overlay],
-  useFactory: APP_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER_FACTORY,
-};

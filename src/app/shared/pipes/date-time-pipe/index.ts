@@ -1,1 +1,1 @@
-export * from './date-time-pipe.module';
+export * from './date-time-pipe';

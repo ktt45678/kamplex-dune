@@ -8,9 +8,9 @@ describe('UpdatePasswordComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UpdatePasswordComponent ]
+      imports: [UpdatePasswordComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(UpdatePasswordComponent);
     component = fixture.componentInstance;

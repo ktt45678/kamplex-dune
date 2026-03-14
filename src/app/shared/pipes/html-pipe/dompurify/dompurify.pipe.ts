@@ -4,7 +4,8 @@ import { SafeHtml } from '@angular/platform-browser';
 import { DompurifyService } from './dompurify.service';
 
 @Pipe({
-  name: 'dompurify'
+  name: 'dompurify',
+  standalone: true
 })
 export class DompurifyPipe implements PipeTransform {
   constructor(private dompurifyService: DompurifyService) { }

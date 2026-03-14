@@ -8,9 +8,9 @@ describe('GenresComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ GenresComponent ]
+      imports: [GenresComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

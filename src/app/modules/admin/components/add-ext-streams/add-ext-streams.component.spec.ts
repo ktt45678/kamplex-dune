@@ -8,9 +8,9 @@ describe('AddExtStreamsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddExtStreamsComponent ]
+      imports: [AddExtStreamsComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(AddExtStreamsComponent);
     component = fixture.componentInstance;

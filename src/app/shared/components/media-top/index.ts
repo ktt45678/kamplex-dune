@@ -1,2 +1,2 @@
 export * from './media-top.component';
-export * from './media-top.module';
+export * from './media-top';

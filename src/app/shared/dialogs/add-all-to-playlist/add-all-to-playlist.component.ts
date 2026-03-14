@@ -1,11 +1,19 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NgIf, NgFor } from '@angular/common';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ButtonModule } from 'primeng/button';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { InputTextModule } from 'primeng/inputtext';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxjs';
 
 import { MediaVisibility } from '../../../core/enums';
 import { Playlist, PlaylistToAdd } from '../../../core/models';
 import { PlaylistsService } from '../../../core/services';
+import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
 
 interface AddAllItemsForm {
   playlistId: FormControl<string | null>;
@@ -16,7 +24,9 @@ interface AddAllItemsForm {
   selector: 'app-add-all-to-playlist',
   templateUrl: './add-all-to-playlist.component.html',
   styleUrls: ['./add-all-to-playlist.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, InputTextModule, NgIf, ReactiveFormsModule, FormHandlerDirective, NgFor, RadioButtonModule, DisabledControlDirective, ButtonModule, ProgressSpinnerModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
   // Listen to input search keyup event with viewchild setter

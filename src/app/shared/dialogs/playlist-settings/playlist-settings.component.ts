@@ -1,21 +1,33 @@
-import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
-import { TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { finalize, first, forkJoin, map, of, takeUntil } from 'rxjs';
+import { DOCUMENT, NgIf, NgClass } from '@angular/common';
+import { FormControl, FormGroup, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
+import { DialogService, DynamicDialogConfig, DynamicDialogRef, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { isEqual } from 'lodash-es';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { finalize, first, forkJoin, map, of, takeUntil } from 'rxjs';
 
-import { ImageEditorComponent } from '../image-editor';
 import { Playlist, PlaylistDetails } from '../../../core/models';
 import { DestroyService, PlaylistsService } from '../../../core/services';
+import { AppErrorCode } from '../../../core/enums';
+import { dataURItoFile, fixNestedDialogFocus } from '../../../core/utils';
+import { UpdatePlaylistDto } from '../../../core/dto/playlists';
+import { ImageEditorComponent } from '../image-editor';
 import {
   IMAGE_PREVIEW_SIZE, UPLOAD_PLAYLIST_THUMBNAIL_MIN_HEIGHT, UPLOAD_PLAYLIST_THUMBNAIL_MIN_WIDTH,
   UPLOAD_PLAYLIST_THUMBNAIL_RATIO, UPLOAD_PLAYLIST_THUMBNAIL_SIZE, UPLOAD_PLAYLIST_THUMBNAIL_TYPES
 } from '../../../../environments/config';
-import { AppErrorCode } from '../../../core/enums';
-import { dataURItoFile, fixNestedDialogFocus } from '../../../core/utils';
-import { UpdatePlaylistDto } from '../../../core/dto/playlists';
+import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { FirstErrorKeyPipe } from '../../pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../directives/form-directive/invalid-control/invalid-control.directive';
+import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
+import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
 
 interface UpdatePlaylistForm {
   name: FormControl<string>;
@@ -27,14 +39,16 @@ interface UpdatePlaylistForm {
   selector: 'app-playlist-settings',
   templateUrl: './playlist-settings.component.html',
   styleUrls: ['./playlist-settings.component.scss'],
+  imports: [DynamicDialogModule, TranslocoDirective, NgIf, DragDropFileDirective, ButtonModule, LazyLoadImageModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DestroyService,
     {
-      provide: TRANSLOCO_SCOPE,
-      useValue: 'common'
+    provide: TRANSLOCO_SCOPE,
+    useValue: 'common'
     }
-  ]
+  ],
+  standalone: true
 })
 export class PlaylistSettingsComponent implements OnInit {
   @ViewChild('updatePlaylistFormEl') updatePlaylistFormEl?: NgForm;

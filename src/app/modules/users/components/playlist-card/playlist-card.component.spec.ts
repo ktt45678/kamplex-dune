@@ -8,9 +8,9 @@ describe('PlaylistCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PlaylistCardComponent ]
+      imports: [PlaylistCardComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(PlaylistCardComponent);
     component = fixture.componentInstance;

@@ -9,15 +9,24 @@ describe('RouterLoaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterLoaderComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(RouterLoaderComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+      })
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+      .compileComponents();
+    
+
+      fixture = TestBed.createComponent(RouterLoaderComponent);
+
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      });
+
+
+      it('should create', () => {
+
+      expect(component).toBeTruthy();
+
+      });
+
+    });

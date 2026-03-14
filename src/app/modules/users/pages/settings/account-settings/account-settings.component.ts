@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Injector, OnDestroy, OnInit, ViewContainerRef } from '@angular/core';
+import { NgIf } from '@angular/common';
 import { DialogService } from 'primeng/dynamicdialog';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { first, takeUntil } from 'rxjs';
 
 import { ShortDate, UserDetails } from '../../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../../core/services';
+import { ShortDatePipe } from '../../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
 import { UpdateBirthdateComponent } from '../../../dialogs/update-birthdate';
 import { UpdateEmailComponent } from '../../../dialogs/update-email';
 import { UpdatePasswordComponent } from '../../../dialogs/update-password';
@@ -13,8 +18,10 @@ import { UpdateUsernameComponent } from '../../../dialogs/update-username';
   selector: 'app-account-settings',
   templateUrl: './account-settings.component.html',
   styleUrls: ['./account-settings.component.scss'],
+  imports: [TranslocoDirective, NgIf, ButtonModule, TooltipModule, ShortDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DialogService, DestroyService]
+  providers: [DialogService, DestroyService],
+  standalone: true
 })
 export class AccountSettingsComponent implements OnInit, OnDestroy {
   currentUser: UserDetails | null = null;

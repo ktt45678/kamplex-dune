@@ -1,10 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, NgIf, NgStyle, NgTemplateOutlet, NgFor, NgClass, DecimalPipe } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { DialogService } from 'primeng/dynamicdialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { DialogModule } from 'primeng/dialog';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
+import { TabViewModule } from 'primeng/tabview';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
 
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
@@ -12,16 +18,26 @@ import { MediaDetails } from '../../../../core/models';
 import { AuthService, MediaService } from '../../../../core/services';
 import { DestroyService } from '../../../../core/services';
 import { MediaBreakpoints, MediaStatus, MediaType } from '../../../../core/enums';
-import { TextResizeOption } from '../../../../shared/directives/text-directive/text-resize/text-resize.directive';
-import { SITE_NAME, SITE_THEME_COLOR, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL } from '../../../../../environments/config';
+import { TextResizeOption, TextResizeDirective } from '../../../../shared/directives/text-directive/text-resize/text-resize.directive';
 import { toHexColor, track_Id } from '../../../../core/utils';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
+import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
+import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
+import { ToStringPipe } from '../../../../shared/pipes/number-pipe/to-string/to-string.pipe';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
+import { CollectionListComponent } from '../../components/collection-list/collection-list.component';
+import { EpisodeListComponent } from '../../../../shared/components/episode-list/episode-list.component';
+import { SITE_NAME, SITE_THEME_COLOR, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL } from '../../../../../environments/config';
 
 @Component({
   selector: 'app-details',
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],
+  imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, NgTemplateOutlet, TextResizeDirective, TabViewModule, NgFor, RouterLink, EpisodeListComponent, CollectionListComponent, NgClass, ButtonModule, TooltipModule, TagModule, DialogModule, SkeletonComponent, DecimalPipe, ToStringPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class DetailsComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

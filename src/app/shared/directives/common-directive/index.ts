@@ -1,1 +1,1 @@
-export * from './common-directive.module';
+export * from './common-directive';

@@ -8,9 +8,9 @@ describe('VerticalTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ VerticalTabComponent ]
+      imports: [VerticalTabComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

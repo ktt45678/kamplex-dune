@@ -8,8 +8,8 @@ describe('ShareMediaLinkComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ShareMediaLinkComponent]
-    });
+    imports: [ShareMediaLinkComponent]
+});
     fixture = TestBed.createComponent(ShareMediaLinkComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

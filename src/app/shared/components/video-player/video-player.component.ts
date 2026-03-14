@@ -1,29 +1,30 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, viewChild, effect, signal, computed, input, output } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Platform } from '@angular/cdk/platform';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { patchState } from '@ngrx/signals';
 import { DeepSignal } from '@ngrx/signals/src/deep-signal';
 import { type TextTrackInit, type MediaPlayEvent, type AudioTrack, type MediaLoadedMetadataEvent, type PlayerSrc, type TextTrack, MediaLoadedDataEvent, MediaCanPlayThroughEvent } from 'vidstack';
-import { debounceTime, filter, first, forkJoin, fromEvent, Observable, of, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
 import { supportsMediaSource } from 'dashjs';
 import { isEqual } from 'lodash-es';
+import { debounceTime, filter, first, forkJoin, fromEvent, Observable, of, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
 
 import type { MediaDetails, MediaStream, UserSettings } from '../../../core/models';
 import type { UpdateUserSettingsDto } from '../../../core/dto/users';
-import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from './interfaces';
 import type { LocalPlayerSettings } from '../../../core/interfaces/video-player';
 import { AuthService, DestroyService, UsersService } from '../../../core/services';
-import { VideoPlayerService } from './video-player.service';
-import { VideoPlayerStore } from './video-player.store';
 import { AudioCodec, MediaStorageType, MediaType, VideoCodec } from '../../../core/enums';
 import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, track_Id } from '../../../core/utils';
+import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from './interfaces';
+import { VideoPlayerService } from './video-player.service';
+import { VideoPlayerStore } from './video-player.store';
 import { BaseVideoPlayerComponent } from './base-video-player/base-video-player.component';
 
 @Component({
   selector: 'app-video-player',
   templateUrl: './video-player.component.html',
   styleUrls: ['./video-player.component.scss'],
+  imports: [TranslocoDirective, BaseVideoPlayerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     VideoPlayerService,
@@ -31,13 +32,14 @@ import { BaseVideoPlayerComponent } from './base-video-player/base-video-player.
     DestroyService,
     UsersService,
     {
-      provide: TRANSLOCO_SCOPE,
-      useValue: ['languages', 'media', 'player']
+    provide: TRANSLOCO_SCOPE,
+    useValue: ['languages', 'media', 'player']
     }
   ],
   host: {
     class: 'tw-block'
-  }
+  },
+  standalone: true
 })
 export class VideoPlayerComponent implements OnInit {
   track_Id = track_Id;

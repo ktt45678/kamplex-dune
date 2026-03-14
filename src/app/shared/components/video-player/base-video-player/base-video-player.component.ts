@@ -1,34 +1,63 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, OnDestroy, OnInit, output, Renderer2, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, OnDestroy, OnInit, output, Renderer2, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
+import { NgStyle, NgTemplateOutlet, NgClass, NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { TooltipModule } from 'primeng/tooltip';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { patchState } from '@ngrx/signals';
 import type { DeepSignal } from '@ngrx/signals/src/deep-signal';
 import { isDASHProvider, isHLSProvider, LibASSTextRenderer } from 'vidstack';
 import type { MediaEndedEvent, MediaPauseRequestEvent, MediaPlayRequestEvent, MediaProviderChangeEvent, MediaProviderSetupEvent, MediaSeekRequestEvent, MediaVolumeChangeEvent, PlayerSrc } from 'vidstack';
 import { MediaPlayerElement, MediaSliderThumbnailElement } from 'vidstack/elements';
 import { TranslocoTranslateFn } from '@ngneat/transloco';
-import { buffer, debounceTime, filter, first, fromEvent, merge, Subject, takeUntil } from 'rxjs';
 import { MediaPlayer as DashMediaPlayer } from 'dashjs';
+import 'vidstack/player';
+import 'vidstack/player/ui';
+import { buffer, debounceTime, filter, first, fromEvent, merge, Subject, takeUntil } from 'rxjs';
 
 import { DestroyService } from '../../../../core/services';
-import type { PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from '../interfaces';
-import { VideoPlayerService } from '../video-player.service';
-import { VideoPlayerStore } from '../video-player.store';
 import { SelectOption } from '../../../../core/interfaces/primeng';
 import { AudioCodec, MediaBreakpoints, VideoCodec } from '../../../../core/enums';
 import { track_Id } from '../../../../core/utils';
+import type { PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from '../interfaces';
+import { VideoPlayerService } from '../video-player.service';
+import { VideoPlayerStore } from '../video-player.store';
 import { SUBTITLE_FALLBACK_FONT } from '../../../../../environments/config';
-
-import 'vidstack/player';
-import 'vidstack/player/ui';
+import { QualityLabelPipe } from '../pipes/quality-label.pipe';
+import { ThumbhashUrlPipe } from '../../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { SplitPipe } from '../../../pipes/string-pipe/split/split.pipe';
+import { SkeletonComponent } from '../../skeleton/skeleton.component';
+import { SlideMenuItemButton } from '../../slide-menu/slide-menu-item-button/slide-menu-item-button';
+import { SlideMenuItemRadio } from '../../slide-menu/slide-menu-item-radio/slide-menu-item-radio';
+import { SlideMenuItem } from '../../slide-menu/slide-menu-item/slide-menu-item';
+import { SlideMenuItemCheckbox } from '../../slide-menu/slide-menu-item-checkbox/slide-menu-item-checkbox';
+import { SlideMenuOverlay } from '../../slide-menu/slide-menu-overlay/slide-menu-overlay';
+import { SettingsIconComponent } from '../icons/settings-icon/settings-icon.component';
+import { SlideMenuTriggerDirective } from '../../slide-menu/slide-menu-trigger/slide-menu-trigger';
+import { SubtitleIconComponent } from '../icons/subtitle-icon/subtitle-icon.component';
+import { PlayIconComponent } from '../icons/play-icon/play-icon.component';
+import { SkipPreviousIconComponent } from '../icons/skip-previous-icon/skip-previous-icon.component';
+import { SkipNextIconComponent } from '../icons/skip-next-icon/skip-next-icon.component';
+import { FullscreenIconComponent } from '../icons/fullscreen-icon/fullscreen-icon.component';
+import { FitWindowIconComponent } from '../icons/fit-window-icon/fit-window-icon.component';
+import { FillIconComponent } from '../icons/fill-icon/fill-icon.component';
+import { MuteIconComponent } from '../icons/mute-icon/mute-icon.component';
+import { PlayCircleIconComponent } from '../icons/play-circle-icon/play-circle-icon.component';
+import { FocusTargetDirective } from '../../../directives/common-directive/focus-target/focus-target.directive';
 
 @Component({
   selector: 'app-base-video-player, [appBaseVideoPlayer]',
   templateUrl: './base-video-player.component.html',
   styleUrl: './base-video-player.component.scss',
+  imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, SlideMenuOverlay, InputSwitchModule, SlideMenuItemCheckbox, ReactiveFormsModule, FormsModule, SlideMenuItem, NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor, SlideMenuItemRadio, SlideMenuItemButton, TooltipModule, SelectButtonModule, SkeletonComponent, SplitPipe, ThumbhashUrlPipe, QualityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

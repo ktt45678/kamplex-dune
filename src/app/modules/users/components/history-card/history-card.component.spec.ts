@@ -8,9 +8,9 @@ describe('HistoryCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ HistoryCardComponent ]
+      imports: [HistoryCardComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(HistoryCardComponent);
     component = fixture.componentInstance;

@@ -1,8 +1,11 @@
-import { animate, style, transition, trigger } from '@angular/animations';
-import { NgStyle } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
+import { NgStyle, NgIf } from '@angular/common';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { SliderAltModule } from 'primeng/slideralt';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { debounceTime, first, takeUntil } from 'rxjs';
 
 import { DropdownOptionDto } from '../../../../../core/dto/media';
@@ -11,6 +14,9 @@ import { FontFamily, FontWeight, TextEdgeStyle } from '../../../../../core/enums
 import { UserDetails } from '../../../../../core/models';
 import { AuthService, UsersService, DestroyService } from '../../../../../core/services';
 import { detectFormChange, getFontFamily, getTextEdgeStyle, prepareColor, scaleFontSize, scaleFontWeight } from '../../../../../core/utils';
+import { ColorPickerComponent } from '../../../../../shared/components/color-picker/color-picker.component';
+import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface UpdateSubtitleForm {
   fontSize: FormControl<number>;
@@ -29,20 +35,22 @@ interface UpdateSubtitleForm {
   selector: 'app-subtitle-settings',
   templateUrl: './subtitle-settings.component.html',
   styleUrls: ['./subtitle-settings.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, SliderAltModule, DisabledControlDirective, DropdownModule, ColorPickerComponent, NgStyle, NgIf, ButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   animations: [
     trigger('updateSubtitleToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
+    transition(':enter', [
+    style({ transform: 'translateY(100%)', opacity: 0 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
+    ]),
+    transition(':leave', [
+    style({ transform: 'translateY(0)', opacity: 1 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
     ])
-  ]
+    ])
+  ],
+  standalone: true
 })
 export class SubtitleSettingsComponent implements OnInit {
   currentUser: UserDetails | null = null;

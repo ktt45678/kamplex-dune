@@ -8,9 +8,9 @@ describe('PrivacySettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PrivacySettingsComponent ]
+      imports: [PrivacySettingsComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(PrivacySettingsComponent);
     component = fixture.componentInstance;

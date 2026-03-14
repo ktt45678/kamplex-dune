@@ -1,1 +1,1 @@
-export * from './cdk-menu-custom.module';
+export * from './cdk-menu-custom';

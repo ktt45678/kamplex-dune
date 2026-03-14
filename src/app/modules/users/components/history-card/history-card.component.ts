@@ -1,15 +1,27 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, Renderer2 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { NgIf, NgClass } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs';
 
 import { HistoryGroupable, Media, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService } from '../../../../core/services';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 
 @Component({
   selector: 'app-history-card [history]',
   templateUrl: './history-card.component.html',
   styleUrls: ['./history-card.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, ProgressBarModule, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, NgClass, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class HistoryCardComponent implements OnInit {
   @Input() history!: HistoryGroupable;

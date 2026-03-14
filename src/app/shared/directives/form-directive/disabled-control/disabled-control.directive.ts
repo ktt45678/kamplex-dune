@@ -2,7 +2,8 @@ import { Directive, Input } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
-  selector: '([formControlName], [formControl])[disabledControl]'
+    selector: '([formControlName], [formControl])[disabledControl]',
+    standalone: true
 })
 export class DisabledControlDirective {
   @Input() set disabledControl(state: boolean) {

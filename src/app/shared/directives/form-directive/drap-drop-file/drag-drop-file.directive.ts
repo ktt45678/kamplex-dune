@@ -2,8 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { Directive, ElementRef, EventEmitter, HostListener, Inject, Input, Output, Renderer2 } from '@angular/core';
 
 @Directive({
-  selector: '[dragDropFile]',
-  exportAs: 'dragDropFile'
+    selector: '[dragDropFile]',
+    exportAs: 'dragDropFile',
+    standalone: true
 })
 export class DragDropFileDirective {
   @Input() disabled: boolean = false;

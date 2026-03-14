@@ -8,9 +8,9 @@ describe('RatedComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ RatedComponent ]
+      imports: [RatedComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(RatedComponent);
     component = fixture.componentInstance;

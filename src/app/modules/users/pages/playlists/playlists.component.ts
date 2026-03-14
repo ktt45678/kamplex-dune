@@ -1,25 +1,40 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2, ViewContainerRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { ConfirmationService } from 'primeng/api';
+import { NgIf, NgFor, NgSwitch, NgSwitchCase, DecimalPipe } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ConfirmationService, SharedModule } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
+import { TableModule } from 'primeng/table';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { ButtonModule } from 'primeng/button';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { first, takeUntil } from 'rxjs';
 
-import { PlaylistCardComponent } from '../../components/playlist-card';
-import { CreatePlaylistComponent } from '../../dialogs/create-playlist';
-import { AddAllToPlaylistComponent } from '../../../../shared/dialogs/add-all-to-playlist';
 import { CursorPaginated, Playlist, PlaylistDetails, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, PlaylistsService } from '../../../../core/services';
 import { track_Id, translocoEscape } from '../../../../core/utils';
 import { MediaVisibility } from '../../../../core/enums';
+import { AddAllToPlaylistComponent } from '../../../../shared/dialogs/add-all-to-playlist';
 import { PlaylistSettingsComponent } from '../../../../shared/dialogs/playlist-settings';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { DateAltPipe } from '../../../../shared/pipes/date-time-pipe/date-alt/date-alt.pipe';
+import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { PlaylistCardComponent } from '../../components/playlist-card';
+import { CreatePlaylistComponent } from '../../dialogs/create-playlist';
 
 @Component({
   selector: 'app-playlists',
   templateUrl: './playlists.component.html',
   styleUrls: ['./playlists.component.scss'],
+  imports: [TranslocoDirective, NgIf, ButtonModule, SelectButtonModule, InfiniteScrollModule, NgFor, PlaylistCardComponent, TableModule, SharedModule, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService, DestroyService]
+  providers: [PlaylistsService, DestroyService],
+  standalone: true
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

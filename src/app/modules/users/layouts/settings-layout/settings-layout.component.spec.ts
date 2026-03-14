@@ -8,9 +8,9 @@ describe('SettingsLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SettingsLayoutComponent ]
+      imports: [SettingsLayoutComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(SettingsLayoutComponent);
     component = fixture.componentInstance;

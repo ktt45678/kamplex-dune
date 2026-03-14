@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { NgIf } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { map, takeUntil } from 'rxjs';
 
 import { CursorPageMediaDto, OffsetPageMediaDto } from '../../../../core/dto/media';
@@ -9,6 +11,7 @@ import { CursorPaginated, Media } from '../../../../core/models';
 import { DestroyService, GenresService, MediaService, ProductionsService, TagsService, CollectionService } from '../../../../core/services';
 import { SITE_NAME } from '../../../../../environments/config';
 import { MediaType } from '../../../../core/enums';
+import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
 
 type ListPath = 'movie' | 'tv' | 'added' | 'updated' | 'newReleases' | 'mostViewed' | 'topRated' | 'genre' | 'studio' | 'producer'
   | 'tag' | 'collection' | 'year';
@@ -36,8 +39,10 @@ interface HandleListSubPath extends HandleListBase {
   selector: 'app-list',
   templateUrl: './list.component.html',
   styleUrls: ['./list.component.scss'],
+  imports: [TranslocoDirective, NgIf, InfiniteScrollModule, MediaListComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class ListComponent implements OnInit, OnDestroy {
   itemsPerPage: number = 30;

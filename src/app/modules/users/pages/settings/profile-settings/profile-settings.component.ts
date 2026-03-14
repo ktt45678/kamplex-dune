@@ -1,15 +1,33 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { NgIf, NgStyle } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DialogService } from 'primeng/dynamicdialog';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { debounceTime, finalize, first, forkJoin, map, of, takeUntil } from 'rxjs';
 
 import { AppErrorCode } from '../../../../../core/enums';
 import { UserDetails } from '../../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../../core/services';
-import { ImageEditorComponent } from '../../../../../shared/dialogs/image-editor';
 import { dataURItoFile, detectFormChange } from '../../../../../core/utils';
+import { ImageEditorComponent } from '../../../../../shared/dialogs/image-editor';
+import { ThumbhashUrlPipe } from '../../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { SubstringPipe } from '../../../../../shared/pipes/string-pipe/substring/substring.pipe';
+import { MarkedPipe } from '../../../../../shared/pipes/markdown-pipe/marked/marked.pipe';
+import { FirstErrorKeyPipe } from '../../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { RgbColorPipe } from '../../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
+import { InvalidControlDirective } from '../../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { AvatarComponent } from '../../../../../shared/components/avatar/avatar.component';
+import { MenuItemDirective } from '../../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { ContextMenuTriggerDirective } from '../../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 import {
   IMAGE_PREVIEW_SIZE, UPLOAD_AVATAR_MIN_HEIGHT, UPLOAD_AVATAR_MIN_WIDTH, UPLOAD_AVATAR_RATIO, UPLOAD_AVATAR_SIZE,
   UPLOAD_AVATAR_TYPES, UPLOAD_BANNER_MIN_HEIGHT, UPLOAD_BANNER_MIN_WIDTH, UPLOAD_BANNER_SIZE, UPLOAD_BANNER_TYPES
@@ -24,26 +42,28 @@ interface UpdateProfileForm {
   selector: 'app-profile-settings',
   templateUrl: './profile-settings.component.html',
   styleUrls: ['./profile-settings.component.scss'],
+  imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, ContextMenuTriggerDirective, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, AvatarComponent, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RgbColorPipe, FirstErrorKeyPipe, MarkedPipe, SubstringPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DestroyService,
     {
-      provide: TRANSLOCO_SCOPE,
-      useValue: 'common'
+    provide: TRANSLOCO_SCOPE,
+    useValue: 'common'
     }
   ],
   animations: [
     trigger('updateProfileToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
+    transition(':enter', [
+    style({ transform: 'translateY(100%)', opacity: 0 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
+    ]),
+    transition(':leave', [
+    style({ transform: 'translateY(0)', opacity: 1 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
     ])
-  ]
+    ])
+  ],
+  standalone: true
 })
 export class ProfileSettingsComponent implements OnInit, OnDestroy {
   currentUser: UserDetails | null = null;

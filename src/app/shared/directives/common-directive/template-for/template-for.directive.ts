@@ -1,7 +1,8 @@
 import { Directive, input, TemplateRef } from '@angular/core';
 
 @Directive({
-  selector: '[appTemplateFor]'
+    selector: '[appTemplateFor]',
+    standalone: true
 })
 export class TemplateForDirective {
   type = input<string | undefined>();

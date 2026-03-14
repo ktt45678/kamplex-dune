@@ -8,7 +8,8 @@ export interface TextResizeOption {
 }
 
 @Directive({
-  selector: '[appTextResize]'
+    selector: '[appTextResize]',
+    standalone: true
 })
 export class TextResizeDirective implements OnChanges {
   _originalSize: string | null = null;

@@ -1,20 +1,26 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
+import { DialogService } from 'primeng/dynamicdialog';
 import { withCache } from '@ngneat/cashew';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { merge, tap } from 'rxjs';
 
 import { Media, Paginated } from '../../../../core/models';
 import { MediaService } from '../../../../core/services';
 import { CacheKey } from '../../../../core/enums';
-import { merge, tap } from 'rxjs';
 import { SITE_NAME } from '../../../../../environments/config';
-import { DialogService } from 'primeng/dynamicdialog';
+import { MediaTopComponent } from '../../../../shared/components/media-top/media-top.component';
+import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
+import { FeaturedMediaComponent } from '../../components/featured-media/featured-media.component';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
+  imports: [TranslocoDirective, FeaturedMediaComponent, MediaListComponent, MediaTopComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DialogService]
+  providers: [DialogService],
+  standalone: true
 })
 export class HomeComponent implements OnInit, OnDestroy {
   loadingFeaturedMedia: boolean = false;

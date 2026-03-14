@@ -1,1 +1,1 @@
-export * from './placeholder-pipe.module';
+export * from './placeholder-pipe';

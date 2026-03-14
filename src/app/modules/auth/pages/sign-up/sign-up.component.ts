@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NgClass, NgIf } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { finalize, interval, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
 
 import { RegexPattern } from '../../../../core/enums';
@@ -8,6 +14,12 @@ import { AuthService, DestroyService, ItemDataService } from '../../../../core/s
 import { shortDate } from '../../../../core/validators';
 import { DropdownOptionDto } from '../../../../core/dto/media';
 import { ShortDateForm } from '../../../../core/interfaces/forms';
+import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { SEND_CONFIRM_EMAIL_LIMIT_TTL } from '../../../../../environments/config';
 
 interface SignUpForm {
@@ -21,8 +33,10 @@ interface SignUpForm {
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
   styleUrls: ['./sign-up.component.scss'],
+  imports: [TranslocoDirective, ProgressBarModule, NgClass, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, DropdownModule, RouterLink, FirstErrorKeyPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [ItemDataService, DestroyService]
+  providers: [ItemDataService, DestroyService],
+  standalone: true
 })
 export class SignUpComponent implements OnInit {
   signUpForm: FormGroup<SignUpForm>;

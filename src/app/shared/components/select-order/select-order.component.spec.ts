@@ -8,10 +8,10 @@ describe('SelectOrderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectOrderComponent]
+      imports: [SelectOrderComponent]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(SelectOrderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

@@ -1,15 +1,27 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, Renderer2, SimpleChanges } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { NgIf, NgStyle } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs';
 
 import { Playlist, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService } from '../../../../core/services';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { HslColorPipe } from '../../../../shared/pipes/number-pipe/hsl-color/hsl-color.pipe';
+import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 
 @Component({
   selector: 'app-playlist-card [playlist]',
   templateUrl: './playlist-card.component.html',
   styleUrls: ['./playlist-card.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, NgStyle, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class PlaylistCardComponent implements OnInit, OnChanges {
   @Input() playlist!: Playlist;

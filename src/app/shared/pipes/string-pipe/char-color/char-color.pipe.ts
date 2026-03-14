@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'charColor'
+    name: 'charColor',
+    standalone: true
 })
 export class CharColorPipe implements PipeTransform {
 

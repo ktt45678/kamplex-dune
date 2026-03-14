@@ -1,9 +1,5 @@
-/** @type {import('tailwindcss').Config} */
-import { guessProductionMode } from '@ngneat/tailwind';
 import plugin from 'tailwindcss/plugin';
 import _ from 'lodash-es';
-
-process.env.TAILWIND_MODE = guessProductionMode() ? 'build' : 'watch';
 
 export default {
   prefix: 'tw-',

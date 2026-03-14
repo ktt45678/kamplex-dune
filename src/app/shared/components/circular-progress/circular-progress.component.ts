@@ -1,10 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy, Input } from '@angular/core';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-circular-progress',
   templateUrl: './circular-progress.component.html',
   styleUrls: ['./circular-progress.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [NgClass],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class CircularProgressComponent implements OnInit {
   _radius: number = 80;

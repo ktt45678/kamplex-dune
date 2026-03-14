@@ -1,8 +1,14 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { NavigationEnd, Router } from '@angular/router';
+import { DOCUMENT, NgClass, NgIf, NgTemplateOutlet, NgFor } from '@angular/common';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AutoComplete } from 'primeng/autocomplete';
 import { DialogService } from 'primeng/dynamicdialog';
+import { SharedModule } from 'primeng/api';
+import { SidebarModule } from 'primeng/sidebar';
+import { ButtonModule } from 'primeng/button';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { filter, first, Subscription, takeUntil } from 'rxjs';
 
 import { CursorPaginated, Genre, Media, UserDetails } from '../../../core/models';
@@ -10,13 +16,23 @@ import { AuthService, DestroyService, GenresService, MediaService } from '../../
 import { MediaType, UserPermission } from '../../../core/enums';
 import { track_Id } from '../../../core/utils';
 import { SearchOverlayComponent } from '../../dialogs/search-overlay';
+import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { SubstringPipe } from '../../pipes/string-pipe/substring/substring.pipe';
+import { IsGrantedPipe } from '../../pipes/permission-pipe/is-granted/is-granted.pipe';
+import { AvatarComponent } from '../avatar/avatar.component';
+import { SkeletonComponent } from '../skeleton/skeleton.component';
+import { MenuItemDirective } from '../../directives/cdk-menu-custom/menu-item/menu-item.directive';
+import { MenuDirective } from '../../directives/cdk-menu-custom/menu/menu.directive';
+import { MenuTriggerDirective } from '../../directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
 
 @Component({
   selector: 'app-home-header',
   templateUrl: './home-header.component.html',
   styleUrls: ['./home-header.component.scss'],
+  imports: [TranslocoDirective, NgClass, ButtonModule, MenuTriggerDirective, RouterLink, RouterLinkActive, NgIf, NgTemplateOutlet, MenuDirective, MenuItemDirective, InfiniteScrollModule, NgFor, SkeletonComponent, SidebarModule, SharedModule, LazyLoadImageModule, AvatarComponent, IsGrantedPipe, SubstringPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class HomeHeaderComponent implements OnInit {
   @ViewChild('mediaSearch') mediaSearch?: AutoComplete;

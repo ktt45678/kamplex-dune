@@ -1,9 +1,17 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, ViewChild, Inject } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { DOCUMENT, NgIf } from '@angular/common';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CdkStep, CdkStepperPrevious, CdkStepperNext } from '@angular/cdk/stepper';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { addDays } from 'date-fns';
+import { ButtonModule } from 'primeng/button';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputMaskModule } from 'primeng/inputmask';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { EMPTY, first, Observable, switchMap, takeUntil } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
 
@@ -11,18 +19,23 @@ import { AddSubtitleComponent } from '../add-subtitle';
 import { StepperComponent } from '../../../../shared/components/stepper';
 import { FileUploadComponent } from '../../../../shared/components/file-upload';
 import { ImageEditorComponent } from '../../../../shared/dialogs/image-editor';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { AddTVEpisodeDto, DropdownOptionDto, UpdateTVEpisodeDto } from '../../../../core/dto/media';
 import { MediaDetails, MediaSubtitle, ShortDate, TVEpisode, TVEpisodeDetails } from '../../../../core/models';
 import { DestroyService, ItemDataService, MediaService, QueueUploadService } from '../../../../core/services';
 import { shortDate } from '../../../../core/validators';
 import { ShortDateForm } from '../../../../core/interfaces/forms';
 import { AppErrorCode } from '../../../../core/enums';
+import { ExtStreamSelected } from '../../../../core/interfaces/events';
 import { dataURItoBlob, detectFormChange, fixNestedDialogFocus, replaceDialogHideMethod, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
 import {
   IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_STILL_ASPECT_HEIGHT, UPLOAD_STILL_ASPECT_WIDTH, UPLOAD_STILL_MIN_HEIGHT,
   UPLOAD_STILL_MIN_WIDTH, UPLOAD_STILL_SIZE, UPLOAD_SUBTITLE_SIZE
 } from '../../../../../environments/config';
-import { ExtStreamSelected } from '../../../../core/interfaces/events';
 
 interface CreateEpisodeForm {
   episodeNumber: FormControl<number>;
@@ -39,15 +52,17 @@ interface UpdateEpisodeForm extends CreateEpisodeForm { }
   selector: 'app-create-episode',
   templateUrl: './create-episode.component.html',
   styleUrls: ['./create-episode.component.scss'],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, NgIf, ReactiveFormsModule, FormHandlerDirective, InputNumberModule, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, InputMaskModule, InputTextModule, InputTextareaModule, DropdownModule, RadioButtonModule, ButtonModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
     DestroyService,
     {
-      provide: TRANSLOCO_SCOPE,
-      useValue: 'common'
+    provide: TRANSLOCO_SCOPE,
+    useValue: 'common'
     }
-  ]
+  ],
+  standalone: true
 })
 export class CreateEpisodeComponent implements OnInit {
   @ViewChild('stepper') stepper?: StepperComponent;

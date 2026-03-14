@@ -1,20 +1,33 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NgIf, NgFor } from '@angular/common';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig } from 'primeng/dynamicdialog';
-import { Checkbox } from 'primeng/checkbox';
+import { Checkbox, CheckboxModule } from 'primeng/checkbox';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxjs';
 
 import { Media, PlaylistToAdd } from '../../../core/models';
 import { PlaylistsService } from '../../../core/services';
 import { MediaVisibility } from '../../../core/enums';
 import { CreatePlaylistForm } from '../../../core/interfaces/forms';
-import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxjs';
+import { FirstErrorKeyPipe } from '../../pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../directives/form-directive/invalid-control/invalid-control.directive';
+import { AutofocusDirective } from '../../directives/form-directive/autofocus/autofocus.directive';
+import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
 
 @Component({
   selector: 'app-add-to-playlist',
   templateUrl: './add-to-playlist.component.html',
   styleUrls: ['./add-to-playlist.component.scss'],
+  imports: [TranslocoDirective, InputTextModule, NgIf, NgFor, CheckboxModule, ButtonModule, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService]
+  providers: [PlaylistsService],
+  standalone: true
 })
 export class AddToPlaylistComponent implements OnInit, OnDestroy {
   // Listen to input search keyup event with viewchild setter

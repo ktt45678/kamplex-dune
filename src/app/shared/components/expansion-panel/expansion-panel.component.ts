@@ -1,14 +1,14 @@
-import { CommonModule } from '@angular/common';
 import { AfterContentInit, ChangeDetectionStrategy, Component, contentChildren, input, OnInit, signal, TemplateRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 import { TemplateForDirective } from '../../directives/common-directive/template-for';
 
 @Component({
   selector: 'app-expansion-panel',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './expansion-panel.component.html',
   styleUrl: './expansion-panel.component.scss',
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExpansionPanelComponent implements OnInit, AfterContentInit {

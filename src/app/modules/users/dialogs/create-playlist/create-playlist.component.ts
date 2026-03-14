@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputTextModule } from 'primeng/inputtext';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs';
 
 import { CreatePlaylistForm } from '../../../../core/interfaces/forms';
 import { DestroyService, PlaylistsService } from '../../../../core/services';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
+import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface CreatePlaylistWithDescForm extends CreatePlaylistForm {
   description: FormControl<string | null>;
@@ -14,8 +23,10 @@ interface CreatePlaylistWithDescForm extends CreatePlaylistForm {
   selector: 'app-create-playlist',
   templateUrl: './create-playlist.component.html',
   styleUrls: ['./create-playlist.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RadioButtonModule, ButtonModule, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService, DestroyService]
+  providers: [PlaylistsService, DestroyService],
+  standalone: true
 })
 export class CreatePlaylistComponent {
   createPlaylistForm: FormGroup<CreatePlaylistWithDescForm>;

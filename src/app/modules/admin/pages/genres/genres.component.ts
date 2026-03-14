@@ -1,9 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, OnDestroy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { ConfirmationService } from 'primeng/api';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { ConfirmationService, SharedModule } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
-import { Table } from 'primeng/table';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { Table, TableModule } from 'primeng/table';
 import { first } from 'rxjs';
 
 import { PaginateGenresDto } from '../../../../core/dto/genres';
@@ -17,7 +19,9 @@ import { translocoEscape } from '../../../../core/utils';
   selector: 'app-genres',
   templateUrl: './genres.component.html',
   styleUrls: ['./genres.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class GenresComponent implements OnInit, OnDestroy {
   @ViewChild('genreTable') genreTable?: Table;

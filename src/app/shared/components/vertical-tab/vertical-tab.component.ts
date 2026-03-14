@@ -1,31 +1,34 @@
 import { Component, ChangeDetectionStrategy, ContentChildren, QueryList, AfterContentInit, Input, Renderer2, ViewChild, SimpleChanges, OnChanges, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { NgClass, NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { MenuItem } from 'primeng/api';
-import { Menu } from 'primeng/menu';
-import { TabMenu } from 'primeng/tabmenu';
+import { Menu, MenuModule } from 'primeng/menu';
+import { TabMenu, TabMenuModule } from 'primeng/tabmenu';
 
-import { PanelToastDirective } from './panel-toast.directive';
-import { TabPanelDirective } from './tab-panel.directive';
 import { VerticalTabChange } from '../../../core/interfaces/events';
 import { trackId, trackTabId } from '../../../core/utils';
+import { PanelToastDirective } from './panel-toast.directive';
+import { TabPanelDirective } from './tab-panel.directive';
 
 @Component({
   selector: 'app-vertical-tab',
   templateUrl: './vertical-tab.component.html',
   styleUrls: ['./vertical-tab.component.scss'],
+  imports: [TabMenuModule, MenuModule, NgClass, NgFor, NgIf, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [
     trigger('tabPanelToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
+    transition(':enter', [
+    style({ transform: 'translateY(100%)', opacity: 0 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
+    ]),
+    transition(':leave', [
+    style({ transform: 'translateY(0)', opacity: 1 }),
+    animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
     ])
-  ]
+    ])
+  ],
+  standalone: true
 })
 export class VerticalTabComponent implements AfterViewInit, AfterContentInit {
   trackId = trackId;

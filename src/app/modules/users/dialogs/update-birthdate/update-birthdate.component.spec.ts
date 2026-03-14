@@ -8,9 +8,9 @@ describe('UpdateBirthdateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UpdateBirthdateComponent ]
+      imports: [UpdateBirthdateComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(UpdateBirthdateComponent);
     component = fixture.componentInstance;

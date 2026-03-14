@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform, QueryList } from '@angular/core';
 
 @Pipe({
-  name: 'queryListFind'
+    name: 'queryListFind',
+    standalone: true
 })
 export class QueryListFindPipe implements PipeTransform {
 

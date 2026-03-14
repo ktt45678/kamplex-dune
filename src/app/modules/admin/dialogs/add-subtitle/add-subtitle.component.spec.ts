@@ -8,9 +8,9 @@ describe('AddSubtitleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddSubtitleComponent ]
+      imports: [AddSubtitleComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

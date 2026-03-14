@@ -1,1 +1,1 @@
-export * from './template-pipe.module';
+export * from './template-pipe';

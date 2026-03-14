@@ -4,7 +4,8 @@ import { PermissionPipeService } from '../permission-pipe.service';
 import { User, UserDetails } from '../../../../core/models';
 
 @Pipe({
-  name: 'hasPermission'
+  name: 'hasPermission',
+  standalone: true
 })
 export class HasPermissionPipe implements PipeTransform {
   constructor(private permissionPipeService: PermissionPipeService) { }

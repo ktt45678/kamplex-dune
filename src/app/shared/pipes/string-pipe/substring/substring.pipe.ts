@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'substring'
+    name: 'substring',
+    standalone: true
 })
 export class SubstringPipe implements PipeTransform {
 

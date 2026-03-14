@@ -1,11 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, OnDestroy } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgIf, NgSwitch, NgSwitchCase } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
-import { ConfirmationService } from 'primeng/api';
+import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { ConfirmationService, SharedModule } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
-import { Table } from 'primeng/table';
-import { Menu } from 'primeng/menu';
+import { Table, TableModule } from 'primeng/table';
+import { Menu, MenuModule } from 'primeng/menu';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { first, map, merge, Observable, of, takeUntil, tap } from 'rxjs';
 
 import { DestroyService, MediaService, QueueUploadService } from '../../../../core/services';
@@ -21,13 +26,18 @@ import { AddVideoComponent } from '../../dialogs/add-video';
 import { AddSubtitleComponent } from '../../dialogs/add-subtitle';
 import { AddSourceComponent } from '../../dialogs/add-source';
 import { translocoEscape } from '../../../../core/utils';
+import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
+import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
 
 @Component({
   selector: 'app-media',
   templateUrl: './media.component.html',
   styleUrls: ['./media.component.scss'],
+  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, NgIf, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, ConfirmDialogModule, MenuModule, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [DestroyService],
+  standalone: true
 })
 export class MediaComponent implements OnInit, OnDestroy {
   MediaType = MediaType;

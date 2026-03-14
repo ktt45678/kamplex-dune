@@ -1,10 +1,14 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'app-home-footer',
   templateUrl: './home-footer.component.html',
   styleUrls: ['./home-footer.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class HomeFooterComponent implements OnInit {
 

@@ -8,9 +8,9 @@ describe('MediaSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MediaSettingsComponent ]
+      imports: [MediaSettingsComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(MediaSettingsComponent);
     component = fixture.componentInstance;
