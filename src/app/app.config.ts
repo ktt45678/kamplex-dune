@@ -4,7 +4,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideServiceWorker } from '@angular/service-worker';
 import { FullscreenOverlayContainer, OverlayContainer } from '@angular/cdk/overlay';
-import { HttpCacheInterceptorModule } from '@ngneat/cashew';
+import { provideHttpCache, withHttpCacheInterceptor } from '@ngneat/cashew';
 import { RecaptchaSettings, RECAPTCHA_SETTINGS } from 'ng-recaptcha';
 import { DialogService } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
@@ -27,20 +27,20 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(
-      withInterceptors([baseUrlInterceptor, httpErrorInterceptor])
+      withInterceptors([baseUrlInterceptor, httpErrorInterceptor, withHttpCacheInterceptor()])
     ),
     provideAnimations(),
     provideServiceWorker('ngsw-worker.js', {
       enabled: environment.production,
       registrationStrategy: 'registerWhenStable:30000'
     }),
+    provideHttpCache({
+      ttl: HTTP_CACHE_TTL,
+      responseSerializer(body: any) {
+        return cloneDeep(body);
+      }
+    }),
     importProvidersFrom(
-      HttpCacheInterceptorModule.forRoot({
-        ttl: HTTP_CACHE_TTL,
-        responseSerializer(body) {
-          return cloneDeep(body);
-        }
-      }),
       TranslocoRootModule
     ),
     DialogService,
