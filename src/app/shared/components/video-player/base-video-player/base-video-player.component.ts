@@ -49,15 +49,14 @@ import { PlayCircleIconComponent } from '../icons/play-circle-icon/play-circle-i
 import { FocusTargetDirective } from '../../../directives/common-directive/focus-target/focus-target.directive';
 
 @Component({
-  selector: 'app-base-video-player, [appBaseVideoPlayer]',
-  templateUrl: './base-video-player.component.html',
-  styleUrl: './base-video-player.component.scss',
-  imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, SlideMenuOverlay, InputSwitchModule, SlideMenuItemCheckbox, ReactiveFormsModule, FormsModule, SlideMenuItem, NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor, SlideMenuItemRadio, SlideMenuItemButton, TooltipModule, SelectButtonModule, SkeletonComponent, SplitPipe, ThumbhashUrlPipe, QualityLabelPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  encapsulation: ViewEncapsulation.None,
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'app-base-video-player, [appBaseVideoPlayer]',
+    templateUrl: './base-video-player.component.html',
+    styleUrl: './base-video-player.component.scss',
+    imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, SlideMenuOverlay, InputSwitchModule, SlideMenuItemCheckbox, ReactiveFormsModule, FormsModule, SlideMenuItem, NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor, SlideMenuItemRadio, SlideMenuItemButton, TooltipModule, SelectButtonModule, SkeletonComponent, SplitPipe, ThumbhashUrlPipe, QualityLabelPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService],
+    encapsulation: ViewEncapsulation.None,
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

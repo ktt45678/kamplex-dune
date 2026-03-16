@@ -11,18 +11,17 @@ import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thu
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 @Component({
-  selector: 'app-media-top',
-  templateUrl: './media-top.component.html',
-  styleUrls: ['./media-top.component.scss'],
-  imports: [TranslocoDirective, NgIf, NgFor, RouterLink, LazyLoadImageModule, SkeletonComponent, DecimalPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: 'media'
-    }
-  ],
-  standalone: true
+    selector: 'app-media-top',
+    templateUrl: './media-top.component.html',
+    styleUrls: ['./media-top.component.scss'],
+    imports: [TranslocoDirective, NgIf, NgFor, RouterLink, LazyLoadImageModule, SkeletonComponent, DecimalPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: 'media'
+        }
+    ]
 })
 export class MediaTopComponent implements OnInit {
   MediaType = MediaType;

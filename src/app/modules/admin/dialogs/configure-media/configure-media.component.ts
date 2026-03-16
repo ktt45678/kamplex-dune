@@ -82,20 +82,19 @@ interface UpdateMediaForm {
 }
 
 @Component({
-  selector: 'app-configure-media',
-  templateUrl: './configure-media.component.html',
-  styleUrls: ['./configure-media.component.scss'],
-  imports: [TranslocoDirective, ButtonModule, NgIf, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, AltAutoComplete, SharedModule, NgFor, ChipModule, RadioButtonModule, InputSwitchModule, PanelToastDirective, LazyLoadImageModule, TableModule, DialogModule, FileUploadComponent, NgSwitch, NgSwitchCase, NgTemplateOutlet, VideoPlayerComponent, TooltipModule, ConfirmDialogModule, MenuModule, ProgressSpinnerModule, FirstErrorKeyPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    ItemDataService,
-    DestroyService,
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: ['common', 'languages']
-    }
-  ],
-  standalone: true
+    selector: 'app-configure-media',
+    templateUrl: './configure-media.component.html',
+    styleUrls: ['./configure-media.component.scss'],
+    imports: [TranslocoDirective, ButtonModule, NgIf, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, AltAutoComplete, SharedModule, NgFor, ChipModule, RadioButtonModule, InputSwitchModule, PanelToastDirective, LazyLoadImageModule, TableModule, DialogModule, FileUploadComponent, NgSwitch, NgSwitchCase, NgTemplateOutlet, VideoPlayerComponent, TooltipModule, ConfirmDialogModule, MenuModule, ProgressSpinnerModule, FirstErrorKeyPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        ItemDataService,
+        DestroyService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: ['common', 'languages']
+        }
+    ]
 })
 export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('subtitleFileUpload') subtitleFileUpload?: FileUploadComponent;

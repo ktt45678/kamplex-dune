@@ -20,12 +20,11 @@ interface FindExtMediaForm {
 }
 
 @Component({
-  selector: 'app-add-ext-streams',
-  templateUrl: './add-ext-streams.component.html',
-  styleUrls: ['./add-ext-streams.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, ButtonModule, NgIf, NgFor, NgSwitch, NgSwitchCase, LazyLoadImageModule, ProgressSpinnerModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-add-ext-streams',
+    templateUrl: './add-ext-streams.component.html',
+    styleUrls: ['./add-ext-streams.component.scss'],
+    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, ButtonModule, NgIf, NgFor, NgSwitch, NgSwitchCase, LazyLoadImageModule, ProgressSpinnerModule],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddExtStreamsComponent implements OnInit {
   @Output() onSelect = new EventEmitter<ExtStreamSelected>();

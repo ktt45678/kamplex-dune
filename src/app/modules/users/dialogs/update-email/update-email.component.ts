@@ -21,13 +21,12 @@ interface UpdateEmailForm {
 }
 
 @Component({
-  selector: 'app-update-email',
-  templateUrl: './update-email.component.html',
-  styleUrls: ['./update-email.component.scss'],
-  imports: [DynamicDialogModule, TranslocoDirective, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-update-email',
+    templateUrl: './update-email.component.html',
+    styleUrls: ['./update-email.component.scss'],
+    imports: [DynamicDialogModule, TranslocoDirective, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class UpdateEmailComponent {
   updateEmailForm: FormGroup<UpdateEmailForm>;

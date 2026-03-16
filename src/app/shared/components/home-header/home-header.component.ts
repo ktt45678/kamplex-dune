@@ -26,13 +26,12 @@ import { MenuDirective } from '../../directives/cdk-menu-custom/menu/menu.direct
 import { MenuTriggerDirective } from '../../directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
 
 @Component({
-  selector: 'app-home-header',
-  templateUrl: './home-header.component.html',
-  styleUrls: ['./home-header.component.scss'],
-  imports: [TranslocoDirective, NgClass, ButtonModule, MenuTriggerDirective, RouterLink, RouterLinkActive, NgIf, NgTemplateOutlet, MenuDirective, MenuItemDirective, InfiniteScrollModule, NgFor, SkeletonComponent, SidebarModule, SharedModule, LazyLoadImageModule, AvatarComponent, IsGrantedPipe, SubstringPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-home-header',
+    templateUrl: './home-header.component.html',
+    styleUrls: ['./home-header.component.scss'],
+    imports: [TranslocoDirective, NgClass, ButtonModule, MenuTriggerDirective, RouterLink, RouterLinkActive, NgIf, NgTemplateOutlet, MenuDirective, MenuItemDirective, InfiniteScrollModule, NgFor, SkeletonComponent, SidebarModule, SharedModule, LazyLoadImageModule, AvatarComponent, IsGrantedPipe, SubstringPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class HomeHeaderComponent implements OnInit {
   @ViewChild('mediaSearch') mediaSearch?: AutoComplete;

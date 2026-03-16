@@ -21,25 +21,24 @@ import { VideoPlayerStore } from './video-player.store';
 import { BaseVideoPlayerComponent } from './base-video-player/base-video-player.component';
 
 @Component({
-  selector: 'app-video-player',
-  templateUrl: './video-player.component.html',
-  styleUrls: ['./video-player.component.scss'],
-  imports: [TranslocoDirective, BaseVideoPlayerComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    VideoPlayerService,
-    VideoPlayerStore,
-    DestroyService,
-    UsersService,
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: ['languages', 'media', 'player']
+    selector: 'app-video-player',
+    templateUrl: './video-player.component.html',
+    styleUrls: ['./video-player.component.scss'],
+    imports: [TranslocoDirective, BaseVideoPlayerComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        VideoPlayerService,
+        VideoPlayerStore,
+        DestroyService,
+        UsersService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: ['languages', 'media', 'player']
+        }
+    ],
+    host: {
+        class: 'tw-block'
     }
-  ],
-  host: {
-    class: 'tw-block'
-  },
-  standalone: true
 })
 export class VideoPlayerComponent implements OnInit {
   track_Id = track_Id;

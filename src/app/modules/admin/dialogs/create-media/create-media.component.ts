@@ -61,20 +61,19 @@ interface CreateMediaForm {
 interface UpdateMediaForm extends Omit<CreateMediaForm, 'type'> { }
 
 @Component({
-  selector: 'app-create-media',
-  templateUrl: './create-media.component.html',
-  styleUrls: ['./create-media.component.scss'],
-  imports: [TranslocoDirective, StepperComponent, CdkStep, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, NgTemplateOutlet, RadioButtonModule, ButtonModule, AltAutoComplete, SharedModule, NgFor, ChipModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    ItemDataService,
-    DestroyService,
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: 'common'
-    }
-  ],
-  standalone: true
+    selector: 'app-create-media',
+    templateUrl: './create-media.component.html',
+    styleUrls: ['./create-media.component.scss'],
+    imports: [TranslocoDirective, StepperComponent, CdkStep, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, NgTemplateOutlet, RadioButtonModule, ButtonModule, AltAutoComplete, SharedModule, NgFor, ChipModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        ItemDataService,
+        DestroyService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: 'common'
+        }
+    ]
 })
 export class CreateMediaComponent implements OnInit, AfterViewInit {
   @ViewChild('stepper') stepper?: StepperComponent;

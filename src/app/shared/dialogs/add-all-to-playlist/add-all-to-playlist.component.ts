@@ -21,12 +21,11 @@ interface AddAllItemsForm {
 }
 
 @Component({
-  selector: 'app-add-all-to-playlist',
-  templateUrl: './add-all-to-playlist.component.html',
-  styleUrls: ['./add-all-to-playlist.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, NgIf, ReactiveFormsModule, FormHandlerDirective, NgFor, RadioButtonModule, DisabledControlDirective, ButtonModule, ProgressSpinnerModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-add-all-to-playlist',
+    templateUrl: './add-all-to-playlist.component.html',
+    styleUrls: ['./add-all-to-playlist.component.scss'],
+    imports: [TranslocoDirective, InputTextModule, NgIf, ReactiveFormsModule, FormHandlerDirective, NgFor, RadioButtonModule, DisabledControlDirective, ButtonModule, ProgressSpinnerModule],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
   // Listen to input search keyup event with viewchild setter

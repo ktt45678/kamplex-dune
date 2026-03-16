@@ -28,13 +28,12 @@ import { AppOverlayOrigin, AppConnectedOverlay } from '../../../../shared/direct
 import { RatingCardComponent } from '../../components/rating-card/rating-card.component';
 
 @Component({
-  selector: 'app-rated',
-  templateUrl: './rated.component.html',
-  styleUrls: ['./rated.component.scss'],
-  imports: [TranslocoDirective, NgIf, ButtonModule, AppOverlayOrigin, SelectButtonModule, ReactiveFormsModule, FormsModule, AppConnectedOverlay, InputSwitchModule, InfiniteScrollModule, NgFor, RatingCardComponent, TableModule, SharedModule, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [RatingsService, DestroyService],
-  standalone: true
+    selector: 'app-rated',
+    templateUrl: './rated.component.html',
+    styleUrls: ['./rated.component.scss'],
+    imports: [TranslocoDirective, NgIf, ButtonModule, AppOverlayOrigin, SelectButtonModule, ReactiveFormsModule, FormsModule, AppConnectedOverlay, InputSwitchModule, InfiniteScrollModule, NgFor, RatingCardComponent, TableModule, SharedModule, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [RatingsService, DestroyService]
 })
 export class RatedComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

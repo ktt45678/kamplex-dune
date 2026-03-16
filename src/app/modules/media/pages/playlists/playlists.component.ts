@@ -21,13 +21,12 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { SITE_NAME } from '../../../../../environments/config';
 
 @Component({
-  selector: 'app-playlists',
-  templateUrl: './playlists.component.html',
-  styleUrls: ['./playlists.component.scss'],
-  imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, NgFor, RouterLink, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService, DestroyService],
-  standalone: true
+    selector: 'app-playlists',
+    templateUrl: './playlists.component.html',
+    styleUrls: ['./playlists.component.scss'],
+    imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, NgFor, RouterLink, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [PlaylistsService, DestroyService]
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   loadingPlaylist: boolean = false;

@@ -17,13 +17,12 @@ interface CreateGenreForm {
 }
 
 @Component({
-  selector: 'app-create-genre',
-  templateUrl: './create-genre.component.html',
-  styleUrls: ['./create-genre.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-create-genre',
+    templateUrl: './create-genre.component.html',
+    styleUrls: ['./create-genre.component.scss'],
+    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class CreateGenreComponent {
   createGenreForm: FormGroup<CreateGenreForm>;

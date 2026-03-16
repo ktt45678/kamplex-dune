@@ -16,13 +16,12 @@ import { HslColorPipe } from '../../../../shared/pipes/number-pipe/hsl-color/hsl
 import { NgLetDirective } from '../../../../shared/directives/common-directive/ng-let/ng-let.directive';
 
 @Component({
-  selector: 'app-collection-list',
-  templateUrl: './collection-list.component.html',
-  styleUrl: './collection-list.component.scss',
-  imports: [NgLetDirective, NgClass, NgStyle, NgIf, LazyLoadImageModule, TextResizeDirective, RouterLink, ButtonModule, HslColorPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-collection-list',
+    templateUrl: './collection-list.component.html',
+    styleUrl: './collection-list.component.scss',
+    imports: [NgLetDirective, NgClass, NgStyle, NgIf, LazyLoadImageModule, TextResizeDirective, RouterLink, ButtonModule, HslColorPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class CollectionListComponent implements OnInit {
   t = input.required<TranslocoTranslateFn>();

@@ -16,12 +16,11 @@ import { UpdateGenreComponent } from '../../dialogs/update-genre';
 import { translocoEscape } from '../../../../core/utils';
 
 @Component({
-  selector: 'app-genres',
-  templateUrl: './genres.component.html',
-  styleUrls: ['./genres.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-genres',
+    templateUrl: './genres.component.html',
+    styleUrls: ['./genres.component.scss'],
+    imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GenresComponent implements OnInit, OnDestroy {
   @ViewChild('genreTable') genreTable?: Table;

@@ -31,13 +31,12 @@ import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe
 import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
 
 @Component({
-  selector: 'app-media',
-  templateUrl: './media.component.html',
-  styleUrls: ['./media.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, NgIf, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, ConfirmDialogModule, MenuModule, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-media',
+    templateUrl: './media.component.html',
+    styleUrls: ['./media.component.scss'],
+    imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, NgIf, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, ConfirmDialogModule, MenuModule, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class MediaComponent implements OnInit, OnDestroy {
   MediaType = MediaType;

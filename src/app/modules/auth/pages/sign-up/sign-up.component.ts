@@ -30,13 +30,12 @@ interface SignUpForm {
 }
 
 @Component({
-  selector: 'app-sign-up',
-  templateUrl: './sign-up.component.html',
-  styleUrls: ['./sign-up.component.scss'],
-  imports: [TranslocoDirective, ProgressBarModule, NgClass, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, DropdownModule, RouterLink, FirstErrorKeyPipe, TimePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [ItemDataService, DestroyService],
-  standalone: true
+    selector: 'app-sign-up',
+    templateUrl: './sign-up.component.html',
+    styleUrls: ['./sign-up.component.scss'],
+    imports: [TranslocoDirective, ProgressBarModule, NgClass, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, DropdownModule, RouterLink, FirstErrorKeyPipe, TimePipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [ItemDataService, DestroyService]
 })
 export class SignUpComponent implements OnInit {
   signUpForm: FormGroup<SignUpForm>;

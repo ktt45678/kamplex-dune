@@ -15,17 +15,18 @@ let nextId = 0;
  * This class can be extended to create custom menu types.
  */
 @Directive({
-  host: {
-    'role': 'menu',
-    'class': '', // reset the css class added by the super-class
-    '[tabindex]': '_getTabIndex()',
-    '[id]': 'id',
-    '[attr.aria-orientation]': 'orientation',
-    '[attr.data-cdk-menu-stack-id]': 'menuStack.id',
-    /*'(focus)': 'focusFirstItem()',*/
-    '(focusin)': 'menuStack.setHasFocus(true)',
-    '(focusout)': 'menuStack.setHasFocus(false)',
-  }
+    host: {
+        'role': 'menu',
+        'class': '', // reset the css class added by the super-class
+        '[tabindex]': '_getTabIndex()',
+        '[id]': 'id',
+        '[attr.aria-orientation]': 'orientation',
+        '[attr.data-cdk-menu-stack-id]': 'menuStack.id',
+        /*'(focus)': 'focusFirstItem()',*/
+        '(focusin)': 'menuStack.setHasFocus(true)',
+        '(focusout)': 'menuStack.setHasFocus(false)',
+    },
+    standalone: false
 })
 export abstract class MenuBase
   extends CdkMenuGroup

@@ -52,7 +52,6 @@ let nextId = 0;
         { provide: SLIDE_MENU, useExisting: SlideMenuOverlay },
         PARENT_OR_NEW_INLINE_SLIDE_MENU_STACK_PROVIDER('vertical'),
     ],
-    standalone: true,
     imports: [NgIf, SlideMenuItemButton, SlideMenuTriggerDirective]
 })
 export class SlideMenuOverlay extends CdkMenuGroup implements SlideMenu, AfterContentInit, OnDestroy {

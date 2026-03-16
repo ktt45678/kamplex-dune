@@ -22,8 +22,8 @@ export const AUTOCOMPLETE_VALUE_ACCESSOR: any = {
 };
 
 @Component({
-  selector: 'p-altAutoComplete',
-  template: `
+    selector: 'p-altAutoComplete',
+    template: `
         <div #container [ngClass]="containerClass" [ngStyle]="style" [class]="styleClass!" (click)="onContainerClick($event)">
             <input
                 *ngIf="!multiple"
@@ -232,19 +232,18 @@ export const AUTOCOMPLETE_VALUE_ACCESSOR: any = {
             </p-overlay>
         </div>
     `,
-  animations: [trigger('overlayAnimation', [transition(':enter', [style({ opacity: 0, transform: 'scaleY(0.8)' }), animate('{{showTransitionParams}}')]), transition(':leave', [animate('{{hideTransitionParams}}', style({ opacity: 0 }))])])],
-  host: {
-    class: 'p-element p-inputwrapper',
-    '[class.p-inputwrapper-filled]': 'filled',
-    '[class.p-inputwrapper-focus]': '((focus && !disabled) || autofocus) || overlayVisible',
-    '[class.p-autocomplete-clearable]': 'showClear && !disabled'
-  },
-  providers: [AUTOCOMPLETE_VALUE_ACCESSOR],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
-  styleUrls: ['../../../../../node_modules/primeng/resources/components/autocomplete/autocomplete.css'],
-  standalone: true,
-  imports: [NgClass, NgStyle, NgIf, AutoFocusModule, TimesIcon, NgTemplateOutlet, SpinnerIcon, ButtonModule, RippleModule, ChevronDownIcon, OverlayModule, ScrollerModule, NgFor]
+    animations: [trigger('overlayAnimation', [transition(':enter', [style({ opacity: 0, transform: 'scaleY(0.8)' }), animate('{{showTransitionParams}}')]), transition(':leave', [animate('{{hideTransitionParams}}', style({ opacity: 0 }))])])],
+    host: {
+        class: 'p-element p-inputwrapper',
+        '[class.p-inputwrapper-filled]': 'filled',
+        '[class.p-inputwrapper-focus]': '((focus && !disabled) || autofocus) || overlayVisible',
+        '[class.p-autocomplete-clearable]': 'showClear && !disabled'
+    },
+    providers: [AUTOCOMPLETE_VALUE_ACCESSOR],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    encapsulation: ViewEncapsulation.None,
+    styleUrls: ['../../../../../node_modules/primeng/resources/components/autocomplete/autocomplete.css'],
+    imports: [NgClass, NgStyle, NgIf, AutoFocusModule, TimesIcon, NgTemplateOutlet, SpinnerIcon, ButtonModule, RippleModule, ChevronDownIcon, OverlayModule, ScrollerModule, NgFor]
 })
 export class AltAutoComplete extends AutoComplete {
   modelLength: Signal<number> = computed(() => this.modelValue()?.length || 0);

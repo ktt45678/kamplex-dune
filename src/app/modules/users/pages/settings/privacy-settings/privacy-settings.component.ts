@@ -18,13 +18,12 @@ interface UpdatePrivacyForm {
 }
 
 @Component({
-  selector: 'app-privacy-settings',
-  templateUrl: './privacy-settings.component.html',
-  styleUrls: ['./privacy-settings.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, RadioButtonModule, DisabledControlDirective],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-privacy-settings',
+    templateUrl: './privacy-settings.component.html',
+    styleUrls: ['./privacy-settings.component.scss'],
+    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, RadioButtonModule, DisabledControlDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class PrivacySettingsComponent implements OnInit {
   currentUser: UserDetails | null = null;

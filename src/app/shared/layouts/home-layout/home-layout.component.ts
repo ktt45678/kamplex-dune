@@ -6,12 +6,11 @@ import { HomeFooterComponent } from '../../components/home-footer/home-footer.co
 import { HomeHeaderComponent } from '../../components/home-header/home-header.component';
 
 @Component({
-  selector: 'app-home-layout',
-  templateUrl: './home-layout.component.html',
-  styleUrls: ['./home-layout.component.scss'],
-  imports: [HomeHeaderComponent, RouterOutlet, HomeFooterComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-home-layout',
+    templateUrl: './home-layout.component.html',
+    styleUrls: ['./home-layout.component.scss'],
+    imports: [HomeHeaderComponent, RouterOutlet, HomeFooterComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HomeLayoutComponent implements OnInit {
   fixedNavbarSpacing: boolean = true;

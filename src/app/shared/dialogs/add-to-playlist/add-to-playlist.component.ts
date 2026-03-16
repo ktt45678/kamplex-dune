@@ -21,13 +21,12 @@ import { DisabledControlDirective } from '../../directives/form-directive/disabl
 import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
 
 @Component({
-  selector: 'app-add-to-playlist',
-  templateUrl: './add-to-playlist.component.html',
-  styleUrls: ['./add-to-playlist.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, NgIf, NgFor, CheckboxModule, ButtonModule, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService],
-  standalone: true
+    selector: 'app-add-to-playlist',
+    templateUrl: './add-to-playlist.component.html',
+    styleUrls: ['./add-to-playlist.component.scss'],
+    imports: [TranslocoDirective, InputTextModule, NgIf, NgFor, CheckboxModule, ButtonModule, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [PlaylistsService]
 })
 export class AddToPlaylistComponent implements OnInit, OnDestroy {
   // Listen to input search keyup event with viewchild setter

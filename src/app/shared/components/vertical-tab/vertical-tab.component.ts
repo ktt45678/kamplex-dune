@@ -11,24 +11,23 @@ import { PanelToastDirective } from './panel-toast.directive';
 import { TabPanelDirective } from './tab-panel.directive';
 
 @Component({
-  selector: 'app-vertical-tab',
-  templateUrl: './vertical-tab.component.html',
-  styleUrls: ['./vertical-tab.component.scss'],
-  imports: [TabMenuModule, MenuModule, NgClass, NgFor, NgIf, NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('tabPanelToast', [
-    transition(':enter', [
-    style({ transform: 'translateY(100%)', opacity: 0 }),
-    animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-    ]),
-    transition(':leave', [
-    style({ transform: 'translateY(0)', opacity: 1 }),
-    animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-    ])
-    ])
-  ],
-  standalone: true
+    selector: 'app-vertical-tab',
+    templateUrl: './vertical-tab.component.html',
+    styleUrls: ['./vertical-tab.component.scss'],
+    imports: [TabMenuModule, MenuModule, NgClass, NgFor, NgIf, NgTemplateOutlet],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    animations: [
+        trigger('tabPanelToast', [
+            transition(':enter', [
+                style({ transform: 'translateY(100%)', opacity: 0 }),
+                animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
+            ]),
+            transition(':leave', [
+                style({ transform: 'translateY(0)', opacity: 1 }),
+                animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
+            ])
+        ])
+    ]
 })
 export class VerticalTabComponent implements AfterViewInit, AfterContentInit {
   trackId = trackId;

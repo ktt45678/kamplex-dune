@@ -29,13 +29,12 @@ import { ExpansionPanelComponent } from '../../../../shared/components/expansion
 import { SITE_NAME, SITE_THEME_COLOR } from '../../../../../environments/config';
 
 @Component({
-  selector: 'app-watch',
-  templateUrl: './watch.component.html',
-  styleUrls: ['./watch.component.scss'],
-  imports: [TranslocoDirective, NgClass, VideoPlayerComponent, ButtonModule, StarRatingComponent, LazyLoadImageModule, TagModule, RouterLink, ExpansionPanelComponent, TemplateForDirective, CollectionMediaListComponent, EpisodeListComponent, MediaListComponent, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [HistoryService, RatingsService, DestroyService],
-  standalone: true
+    selector: 'app-watch',
+    templateUrl: './watch.component.html',
+    styleUrls: ['./watch.component.scss'],
+    imports: [TranslocoDirective, NgClass, VideoPlayerComponent, ButtonModule, StarRatingComponent, LazyLoadImageModule, TagModule, RouterLink, ExpansionPanelComponent, TemplateForDirective, CollectionMediaListComponent, EpisodeListComponent, MediaListComponent, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [HistoryService, RatingsService, DestroyService]
 })
 export class WatchComponent implements OnInit, OnDestroy {
   track_Id = trackId;

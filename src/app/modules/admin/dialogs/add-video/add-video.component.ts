@@ -22,13 +22,12 @@ interface AddVideoForm {
 }
 
 @Component({
-  selector: 'app-add-video',
-  templateUrl: './add-video.component.html',
-  styleUrls: ['./add-video.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, NgIf, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-add-video',
+    templateUrl: './add-video.component.html',
+    styleUrls: ['./add-video.component.scss'],
+    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, NgIf, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class AddVideoComponent implements OnInit {
   youtubeUrl = YOUTUBE_EMBED_URL;

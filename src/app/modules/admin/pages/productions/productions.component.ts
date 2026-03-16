@@ -16,12 +16,11 @@ import { UpdateProductionComponent } from '../../dialogs/update-production';
 import { translocoEscape } from '../../../../core/utils';
 
 @Component({
-  selector: 'app-productions',
-  templateUrl: './productions.component.html',
-  styleUrls: ['./productions.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-productions',
+    templateUrl: './productions.component.html',
+    styleUrls: ['./productions.component.scss'],
+    imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductionsComponent implements OnInit, OnDestroy {
   @ViewChild('productionTable') productionTable?: Table;

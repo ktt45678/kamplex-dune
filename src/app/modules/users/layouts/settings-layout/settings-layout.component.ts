@@ -12,13 +12,12 @@ import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom
 import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
 
 @Component({
-  selector: 'app-settings-layout',
-  templateUrl: './settings-layout.component.html',
-  styleUrls: ['./settings-layout.component.scss'],
-  imports: [TranslocoDirective, NgIf, TabMenuModule, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive, RouterOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-settings-layout',
+    templateUrl: './settings-layout.component.html',
+    styleUrls: ['./settings-layout.component.scss'],
+    imports: [TranslocoDirective, NgIf, TabMenuModule, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive, RouterOutlet],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class SettingsLayoutComponent implements OnInit {
   settingItems: MenuItem[] = [];

@@ -54,20 +54,19 @@ interface UpdateEpisodeForm {
 }
 
 @Component({
-  selector: 'app-configure-episode',
-  templateUrl: './configure-episode.component.html',
-  styleUrls: ['./configure-episode.component.scss'],
-  imports: [TranslocoDirective, ButtonModule, NgIf, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, InputNumberModule, DisabledControlDirective, InvalidControlDirective, InputMaskModule, InputTextModule, LazyLoadImageModule, InputTextareaModule, DropdownModule, RadioButtonModule, PanelToastDirective, FileUploadComponent, TableModule, SharedModule, NgSwitch, NgSwitchCase, NgTemplateOutlet, VideoPlayerComponent, ConfirmDialogModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    ItemDataService,
-    DestroyService,
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: ['common', 'media', 'languages']
-    }
-  ],
-  standalone: true
+    selector: 'app-configure-episode',
+    templateUrl: './configure-episode.component.html',
+    styleUrls: ['./configure-episode.component.scss'],
+    imports: [TranslocoDirective, ButtonModule, NgIf, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, InputNumberModule, DisabledControlDirective, InvalidControlDirective, InputMaskModule, InputTextModule, LazyLoadImageModule, InputTextareaModule, DropdownModule, RadioButtonModule, PanelToastDirective, FileUploadComponent, TableModule, SharedModule, NgSwitch, NgSwitchCase, NgTemplateOutlet, VideoPlayerComponent, ConfirmDialogModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        ItemDataService,
+        DestroyService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: ['common', 'media', 'languages']
+        }
+    ]
 })
 export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
   @ViewChild('subtitleFileUpload') subtitleFileUpload?: FileUploadComponent;

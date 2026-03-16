@@ -11,13 +11,12 @@ import { Media, Paginated } from '../../../../core/models';
 import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
 
 @Component({
-  selector: 'app-search',
-  templateUrl: './search.component.html',
-  styleUrls: ['./search.component.scss'],
-  imports: [MediaFilterComponent, MediaListComponent, NgIf, PaginatorModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [MediaService, DestroyService],
-  standalone: true
+    selector: 'app-search',
+    templateUrl: './search.component.html',
+    styleUrls: ['./search.component.scss'],
+    imports: [MediaFilterComponent, MediaListComponent, NgIf, PaginatorModule],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [MediaService, DestroyService]
 })
 export class SearchComponent implements OnInit, AfterViewInit {
   @ViewChild('mediaFilter') mediaFilter?: MediaFilterComponent;

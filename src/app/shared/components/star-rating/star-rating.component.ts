@@ -2,12 +2,11 @@ import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, Input, EventEmit
 import { NgStyle, NgClass, NgFor } from '@angular/common';
 
 @Component({
-  selector: 'app-star-rating',
-  templateUrl: './star-rating.component.html',
-  styleUrls: ['./star-rating.component.scss'],
-  imports: [NgStyle, NgClass, NgFor],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-star-rating',
+    templateUrl: './star-rating.component.html',
+    styleUrls: ['./star-rating.component.scss'],
+    imports: [NgStyle, NgClass, NgFor],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class StarRatingComponent implements OnInit, OnDestroy {
 

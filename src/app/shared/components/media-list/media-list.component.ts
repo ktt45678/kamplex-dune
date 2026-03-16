@@ -21,19 +21,18 @@ import { AppOverlayOrigin, AppConnectedOverlay } from '../../directives/overlay-
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 @Component({
-  selector: 'app-media-list',
-  templateUrl: './media-list.component.html',
-  styleUrls: ['./media-list.component.scss'],
-  imports: [TranslocoDirective, SkeletonComponent, NgTemplateOutlet, RouterLink, AppOverlayOrigin, LazyLoadImageModule, ButtonModule, MenuTriggerDirective, AppConnectedOverlay, MenuDirective, MenuItemDirective, DecimalPipe, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    DialogService,
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: 'media'
-    }
-  ],
-  standalone: true
+    selector: 'app-media-list',
+    templateUrl: './media-list.component.html',
+    styleUrls: ['./media-list.component.scss'],
+    imports: [TranslocoDirective, SkeletonComponent, NgTemplateOutlet, RouterLink, AppOverlayOrigin, LazyLoadImageModule, ButtonModule, MenuTriggerDirective, AppConnectedOverlay, MenuDirective, MenuItemDirective, DecimalPipe, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        DialogService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: 'media'
+        }
+    ]
 })
 export class MediaListComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

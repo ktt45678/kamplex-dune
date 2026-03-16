@@ -14,13 +14,12 @@ import { MarkedPipe } from '../../../../shared/pipes/markdown-pipe/marked/marked
 import { UsersStateService } from '../../services';
 
 @Component({
-  selector: 'app-profile',
-  templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.scss'],
-  imports: [TranslocoDirective, NgIf, NgFor, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [HistoryService, PlaylistsService, RatingsService, DestroyService],
-  standalone: true
+    selector: 'app-profile',
+    templateUrl: './profile.component.html',
+    styleUrls: ['./profile.component.scss'],
+    imports: [TranslocoDirective, NgIf, NgFor, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [HistoryService, PlaylistsService, RatingsService, DestroyService]
 })
 export class ProfileComponent implements OnInit {
   track_Id = track_Id;

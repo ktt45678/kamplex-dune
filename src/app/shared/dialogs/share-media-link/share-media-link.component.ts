@@ -9,12 +9,11 @@ import { trackLabel } from '../../../core/utils';
 import { SharingOption } from './interfaces';
 
 @Component({
-  selector: 'app-share-media-link',
-  templateUrl: './share-media-link.component.html',
-  styleUrls: ['./share-media-link.component.scss'],
-  imports: [NgFor, NgClass, InputTextModule, ButtonModule, CdkCopyToClipboard],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-share-media-link',
+    templateUrl: './share-media-link.component.html',
+    styleUrls: ['./share-media-link.component.scss'],
+    imports: [NgFor, NgClass, InputTextModule, ButtonModule, CdkCopyToClipboard],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShareMediaLinkComponent {
   trackLabel = trackLabel;

@@ -4,12 +4,11 @@ import { CommonModule } from '@angular/common';
 import { TemplateForDirective } from '../../directives/common-directive/template-for';
 
 @Component({
-  selector: 'app-expansion-panel',
-  standalone: true,
-  templateUrl: './expansion-panel.component.html',
-  styleUrl: './expansion-panel.component.scss',
-  imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'app-expansion-panel',
+    templateUrl: './expansion-panel.component.html',
+    styleUrl: './expansion-panel.component.scss',
+    imports: [CommonModule],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExpansionPanelComponent implements OnInit, AfterContentInit {
   templates = contentChildren(TemplateForDirective);

@@ -36,19 +36,18 @@ interface UpdatePlaylistForm {
 }
 
 @Component({
-  selector: 'app-playlist-settings',
-  templateUrl: './playlist-settings.component.html',
-  styleUrls: ['./playlist-settings.component.scss'],
-  imports: [DynamicDialogModule, TranslocoDirective, NgIf, DragDropFileDirective, ButtonModule, LazyLoadImageModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    DestroyService,
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: 'common'
-    }
-  ],
-  standalone: true
+    selector: 'app-playlist-settings',
+    templateUrl: './playlist-settings.component.html',
+    styleUrls: ['./playlist-settings.component.scss'],
+    imports: [DynamicDialogModule, TranslocoDirective, NgIf, DragDropFileDirective, ButtonModule, LazyLoadImageModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        DestroyService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: 'common'
+        }
+    ]
 })
 export class PlaylistSettingsComponent implements OnInit {
   @ViewChild('updatePlaylistFormEl') updatePlaylistFormEl?: NgForm;

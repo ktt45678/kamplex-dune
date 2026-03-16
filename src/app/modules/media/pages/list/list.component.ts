@@ -36,13 +36,12 @@ interface HandleListSubPath extends HandleListBase {
 }
 
 @Component({
-  selector: 'app-list',
-  templateUrl: './list.component.html',
-  styleUrls: ['./list.component.scss'],
-  imports: [TranslocoDirective, NgIf, InfiniteScrollModule, MediaListComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  standalone: true
+    selector: 'app-list',
+    templateUrl: './list.component.html',
+    styleUrls: ['./list.component.scss'],
+    imports: [TranslocoDirective, NgIf, InfiniteScrollModule, MediaListComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [DestroyService]
 })
 export class ListComponent implements OnInit, OnDestroy {
   itemsPerPage: number = 30;

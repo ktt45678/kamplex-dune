@@ -28,13 +28,12 @@ import { PlaylistCardComponent } from '../../components/playlist-card';
 import { CreatePlaylistComponent } from '../../dialogs/create-playlist';
 
 @Component({
-  selector: 'app-playlists',
-  templateUrl: './playlists.component.html',
-  styleUrls: ['./playlists.component.scss'],
-  imports: [TranslocoDirective, NgIf, ButtonModule, SelectButtonModule, InfiniteScrollModule, NgFor, PlaylistCardComponent, TableModule, SharedModule, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [PlaylistsService, DestroyService],
-  standalone: true
+    selector: 'app-playlists',
+    templateUrl: './playlists.component.html',
+    styleUrls: ['./playlists.component.scss'],
+    imports: [TranslocoDirective, NgIf, ButtonModule, SelectButtonModule, InfiniteScrollModule, NgFor, PlaylistCardComponent, TableModule, SharedModule, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [PlaylistsService, DestroyService]
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

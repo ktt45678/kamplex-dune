@@ -6,7 +6,6 @@ import { CommonDirectiveModule } from '../common-directive.module';
 
 @Component({
     template: '<div><ng-container *ngLet="value as data">{{data}}</ng-container><ng-container *ngLet="value; let data">{{data}}</ng-container></div>',
-    standalone: true,
     imports: [CommonDirectiveModule]
 })
 class TestSimpleComponent {
@@ -39,7 +38,6 @@ describe('NgLet: simple', () => {
 
 @Component({
     template: '<div *ngLet="value | async as data">{{data}}</div>',
-    standalone: true,
     imports: [CommonDirectiveModule]
 })
 class TestAsyncComponent {
@@ -73,7 +71,6 @@ describe('NgLet: async', () => {
 // tslint:disable-next-line: max-line-length
 @Component({
     template: '<div *ngLet="value as data"><ng-container *ngLet="nestedValue as nestedData">{{data}}-{{nestedData}}</ng-container></div>',
-    standalone: true,
     imports: [CommonDirectiveModule]
 })
 class TestNestedComponent {

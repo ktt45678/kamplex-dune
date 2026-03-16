@@ -18,16 +18,15 @@ import { UsersStateService } from '../../services';
 import { SITE_NAME } from '../../../../../environments/config';
 
 @Component({
-  selector: 'app-users-layout',
-  templateUrl: './users-layout.component.html',
-  styleUrls: ['./users-layout.component.scss'],
-  imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, AvatarComponent, TabMenuModule, RouterOutlet, RgbColorPipe, SubstringPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    UsersStateService,
-    DestroyService
-  ],
-  standalone: true
+    selector: 'app-users-layout',
+    templateUrl: './users-layout.component.html',
+    styleUrls: ['./users-layout.component.scss'],
+    imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, AvatarComponent, TabMenuModule, RouterOutlet, RgbColorPipe, SubstringPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        UsersStateService,
+        DestroyService
+    ]
 })
 export class UsersLayoutComponent implements OnInit, OnDestroy {
   user?: UserDetails;

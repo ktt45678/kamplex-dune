@@ -6,19 +6,18 @@ import { ButtonModule } from 'primeng/button';
 import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
 
 @Component({
-  selector: 'app-file-upload',
-  templateUrl: './file-upload.component.html',
-  styleUrls: ['./file-upload.component.scss'],
-  imports: [DragDropFileDirective, NgClass, ButtonModule, NgIf],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-    provide: NG_VALUE_ACCESSOR,
-    useExisting: FileUploadComponent,
-    multi: true
-    }
-  ],
-  standalone: true
+    selector: 'app-file-upload',
+    templateUrl: './file-upload.component.html',
+    styleUrls: ['./file-upload.component.scss'],
+    imports: [DragDropFileDirective, NgClass, ButtonModule, NgIf],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: FileUploadComponent,
+            multi: true
+        }
+    ]
 })
 export class FileUploadComponent implements ControlValueAccessor {
   @Input() styleClass: string;

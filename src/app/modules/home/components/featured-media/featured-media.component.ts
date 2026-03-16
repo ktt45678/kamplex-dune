@@ -20,12 +20,11 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
 SwiperCore.use([Autoplay, Navigation, Pagination]);
 
 @Component({
-  selector: 'app-featured-media',
-  templateUrl: './featured-media.component.html',
-  styleUrls: ['./featured-media.component.scss'],
-  imports: [TranslocoDirective, NgIf, SwiperModule, NgClass, NgFor, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, SkeletonComponent, RgbColorPipe, TimePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-featured-media',
+    templateUrl: './featured-media.component.html',
+    styleUrls: ['./featured-media.component.scss'],
+    imports: [TranslocoDirective, NgIf, SwiperModule, NgClass, NgFor, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, SkeletonComponent, RgbColorPipe, TimePipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FeaturedMediaComponent implements OnDestroy {
   track_Id = track_Id;

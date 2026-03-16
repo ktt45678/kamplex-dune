@@ -12,18 +12,17 @@ import { ShortDatePipe } from '../../pipes/date-time-pipe/short-date/short-date.
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 @Component({
-  selector: 'app-episode-list',
-  templateUrl: './episode-list.component.html',
-  styleUrls: ['./episode-list.component.scss'],
-  imports: [TranslocoDirective, NgIf, NgFor, RouterLinkActive, RouterLink, NgClass, LazyLoadImageModule, SkeletonComponent, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-    provide: TRANSLOCO_SCOPE,
-    useValue: 'media'
-    }
-  ],
-  standalone: true
+    selector: 'app-episode-list',
+    templateUrl: './episode-list.component.html',
+    styleUrls: ['./episode-list.component.scss'],
+    imports: [TranslocoDirective, NgIf, NgFor, RouterLinkActive, RouterLink, NgClass, LazyLoadImageModule, SkeletonComponent, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useValue: 'media'
+        }
+    ]
 })
 export class EpisodeListComponent implements OnInit {
   @Input() media?: MediaDetails;

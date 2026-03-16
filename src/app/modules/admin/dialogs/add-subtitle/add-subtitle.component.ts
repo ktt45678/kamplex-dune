@@ -20,13 +20,12 @@ import { FormHandlerDirective } from '../../../../shared/directives/form-directi
 import { UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE } from '../../../../../environments/config';
 
 @Component({
-  selector: 'app-add-subtitle',
-  templateUrl: './add-subtitle.component.html',
-  styleUrls: ['./add-subtitle.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DropdownModule, DisabledControlDirective, InvalidControlDirective, FileUploadComponent, ButtonModule, FirstErrorKeyPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [ItemDataService, DestroyService],
-  standalone: true
+    selector: 'app-add-subtitle',
+    templateUrl: './add-subtitle.component.html',
+    styleUrls: ['./add-subtitle.component.scss'],
+    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DropdownModule, DisabledControlDirective, InvalidControlDirective, FileUploadComponent, ButtonModule, FirstErrorKeyPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [ItemDataService, DestroyService]
 })
 export class AddSubtitleComponent implements OnInit {
   languages?: DropdownOptionDto[];

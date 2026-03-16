@@ -16,12 +16,11 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 
 @Component({
-  selector: 'app-playlist-card [playlist]',
-  templateUrl: './playlist-card.component.html',
-  styleUrls: ['./playlist-card.component.scss'],
-  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, NgStyle, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-playlist-card [playlist]',
+    templateUrl: './playlist-card.component.html',
+    styleUrls: ['./playlist-card.component.scss'],
+    imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, NgStyle, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlaylistCardComponent implements OnInit, OnChanges {
   @Input() playlist!: Playlist;

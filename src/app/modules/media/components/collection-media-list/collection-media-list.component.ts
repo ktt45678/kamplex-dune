@@ -16,12 +16,11 @@ import { AppOverlayOrigin, AppConnectedOverlay } from '../../../../shared/direct
 import { NgLetDirective } from '../../../../shared/directives/common-directive/ng-let/ng-let.directive';
 
 @Component({
-  selector: 'app-collection-media-list',
-  templateUrl: './collection-media-list.component.html',
-  styleUrl: './collection-media-list.component.scss',
-  imports: [NgLetDirective, AppOverlayOrigin, RouterLink, LazyLoadImageModule, AppConnectedOverlay, ButtonModule, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true
+    selector: 'app-collection-media-list',
+    templateUrl: './collection-media-list.component.html',
+    styleUrl: './collection-media-list.component.scss',
+    imports: [NgLetDirective, AppOverlayOrigin, RouterLink, LazyLoadImageModule, AppConnectedOverlay, ButtonModule, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CollectionMediaListComponent implements OnInit, OnDestroy {
   MediaType = MediaType;
