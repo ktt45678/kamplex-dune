@@ -14,7 +14,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { ToggleButtonModule } from 'primeng/togglebutton';
-import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { first, takeUntil } from 'rxjs';

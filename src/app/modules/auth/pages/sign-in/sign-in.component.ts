@@ -5,7 +5,7 @@ import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ProgressBarModule } from 'primeng/progressbar';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { RecaptchaComponent, RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { finalize, takeUntil, timer } from 'rxjs';

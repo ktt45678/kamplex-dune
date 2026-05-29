@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, viewChild, effect, signal, computed, input, output } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Platform } from '@angular/cdk/platform';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { patchState } from '@ngrx/signals';
 import { type DeepSignal } from '@ngrx/signals';
 import { type TextTrackInit, type MediaPlayEvent, type AudioTrack, type MediaLoadedMetadataEvent, type PlayerSrc, type TextTrack, MediaCanPlayThroughEvent } from 'vidstack';

@@ -7,7 +7,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { isEqual } from 'lodash-es';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { finalize, first, forkJoin, map, of, takeUntil } from 'rxjs';

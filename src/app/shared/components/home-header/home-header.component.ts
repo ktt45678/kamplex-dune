@@ -8,7 +8,7 @@ import { SidebarModule } from 'primeng/sidebar';
 import { ButtonModule } from 'primeng/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, first, Subscription, takeUntil } from 'rxjs';
 
 import { CursorPaginated, Genre, Media, UserDetails } from '../../../core/models';

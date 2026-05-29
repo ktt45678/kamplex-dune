@@ -3,7 +3,7 @@ import { NgStyle } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
 import { Playlist, UserDetails } from '../../../../core/models';

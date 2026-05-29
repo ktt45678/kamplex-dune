@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, fromEvent, takeUntil } from 'rxjs';
 
 import { DestroyService, MediaService } from '../../../core/services';

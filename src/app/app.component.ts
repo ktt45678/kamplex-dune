@@ -3,7 +3,7 @@ import { ViewportScroller } from '@angular/common';
 import { ActivatedRoute, Event, NavigationEnd, Router, RouterOutlet, Scroll } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { ToastModule } from 'primeng/toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EMPTY, filter, first, map, pairwise, switchMap } from 'rxjs';
 
 import { RouterLoaderComponent } from './shared/components/router-loader/router-loader.component';

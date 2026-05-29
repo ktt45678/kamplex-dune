@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { cloneDeep } from 'lodash-es';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { catchError, debounceTime, first, of, switchMap, takeUntil, tap } from 'rxjs';
 
 import { MediaVisibility, UserVisibility } from '../../../../../core/enums';

@@ -12,7 +12,7 @@ import { type DeepSignal } from '@ngrx/signals';
 import { isDASHProvider, isHLSProvider, LibASSTextRenderer, VideoQuality } from 'vidstack';
 import type { MediaEndedEvent, MediaPauseRequestEvent, MediaPlayRequestEvent, MediaProviderChangeEvent, MediaProviderSetupEvent, MediaSeekRequestEvent, MediaVolumeChangeEvent, PlayerSrc } from 'vidstack';
 import { MediaPlayerElement, MediaSliderThumbnailElement } from 'vidstack/elements';
-import { TranslocoTranslateFn } from '@ngneat/transloco';
+import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { MediaPlayer as DashMediaPlayer } from 'dashjs';
 import 'vidstack/player';
 import 'vidstack/player/ui';

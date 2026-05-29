@@ -15,8 +15,7 @@ import { SlideMenuItem } from '../slide-menu-item/slide-menu-item';
     exportAs: 'slideMenuItemButton',
     host: {
         'role': 'menuitembutton',
-        '[class.slide-menu-button]': 'true',
-        '[class.slide-menu-button-checked]': '!!checked'
+        '[class.slide-menu-button]': 'true'
     },
     providers: [
         { provide: SlideMenuItem, useExisting: SlideMenuItemButton }

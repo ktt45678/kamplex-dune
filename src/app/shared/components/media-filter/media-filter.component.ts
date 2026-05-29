@@ -8,7 +8,7 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { SharedModule } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
-import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { first } from 'rxjs';
 
 import { DropdownOptionDto, MediaFilterOptionsDto } from '../../../core/dto/media';

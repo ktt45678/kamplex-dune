@@ -6,7 +6,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { ProgressBarModule } from 'primeng/progressbar';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { finalize, interval, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
 
 import { RegexPattern } from '../../../../core/enums';

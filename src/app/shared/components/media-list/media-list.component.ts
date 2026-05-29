@@ -3,7 +3,7 @@ import { NgTemplateOutlet, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
-import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { Media } from '../../../core/models';

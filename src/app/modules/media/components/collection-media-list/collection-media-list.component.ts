@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, Renderer2, OnDestroy, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoService, TranslocoTranslateFn } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTranslateFn } from '@jsverse/transloco';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';

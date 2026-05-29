@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { combineLatest, filter, forkJoin, Observable, takeUntil, tap } from 'rxjs';
 
 import { CursorPaginated, History, Playlist, RatingDetails, UserDetails } from '../../../../core/models';

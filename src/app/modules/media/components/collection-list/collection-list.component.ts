@@ -3,7 +3,7 @@ import { NgClass, NgStyle } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ButtonModule } from 'primeng/button';
-import { TranslocoTranslateFn } from '@ngneat/transloco';
+import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
 

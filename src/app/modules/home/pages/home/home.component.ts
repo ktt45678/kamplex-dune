@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { Meta } from '@angular/platform-browser';
 import { DialogService } from 'primeng/dynamicdialog';
 import { withCache } from '@ngneat/cashew';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { merge, tap } from 'rxjs';
 
 import { Media, Paginated } from '../../../../core/models';

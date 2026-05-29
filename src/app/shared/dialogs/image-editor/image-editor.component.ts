@@ -5,7 +5,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ButtonModule } from 'primeng/button';
 import { SliderAltModule } from 'primeng/slideralt';
 import { ImageCroppedEvent, ImageCropperComponent, ImageTransform, LoadedImage, OutputFormat, ImageCropperModule } from '@ktt45678/ngx-image-cropper';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 
 import { getImageFormat } from '../../../core/utils';
 import { ImageEditorConfig } from './image-editor-config.interface';

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { RouterLinkActive, RouterLink } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { MediaDetails, TVEpisode } from '../../../core/models';

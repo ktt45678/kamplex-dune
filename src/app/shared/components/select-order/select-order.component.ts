@@ -3,7 +3,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
-import { TranslocoTranslateFn } from '@ngneat/transloco';
+import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { remove } from 'lodash-es';
 
 import { SelectOption } from '../../../core/interfaces/primeng';
