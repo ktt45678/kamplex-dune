@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -24,12 +24,13 @@ interface RecoverPasswordForm {
 }
 
 @Component({
-    selector: 'app-forgot-password',
-    templateUrl: './forgot-password.component.html',
-    styleUrls: ['./forgot-password.component.scss'],
-    imports: [TranslocoDirective, ProgressBarModule, NgClass, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, RecaptchaModule, RecaptchaFormsModule, ButtonModule, RouterLink, FirstErrorKeyPipe, TimePipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-forgot-password',
+  templateUrl: './forgot-password.component.html',
+  styleUrls: ['./forgot-password.component.scss'],
+  imports: [TranslocoDirective, ProgressBarModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, RecaptchaModule, RecaptchaFormsModule, ButtonModule, RouterLink, FirstErrorKeyPipe, TimePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class ForgotPasswordComponent implements OnInit {
   @ViewChild('reCaptcha') reCaptcha?: RecaptchaComponent;

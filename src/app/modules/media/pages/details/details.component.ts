@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { Location, NgIf, NgStyle, NgTemplateOutlet, NgFor, NgClass, DecimalPipe } from '@angular/common';
+import { Location, NgStyle, NgTemplateOutlet, NgClass, DecimalPipe } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -9,6 +9,7 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { ButtonModule } from 'primeng/button';
 import { TabViewModule } from 'primeng/tabview';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
@@ -31,12 +32,13 @@ import { EpisodeListComponent } from '../../../../shared/components/episode-list
 import { SITE_NAME, SITE_THEME_COLOR, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL } from '../../../../../environments/config';
 
 @Component({
-    selector: 'app-details',
-    templateUrl: './details.component.html',
-    styleUrls: ['./details.component.scss'],
-    imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, NgTemplateOutlet, TextResizeDirective, TabViewModule, NgFor, RouterLink, EpisodeListComponent, CollectionListComponent, NgClass, ButtonModule, TooltipModule, TagModule, DialogModule, SkeletonComponent, DecimalPipe, ToStringPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-details',
+  templateUrl: './details.component.html',
+  styleUrls: ['./details.component.scss'],
+  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, NgTemplateOutlet, TextResizeDirective, TabViewModule, RouterLink, EpisodeListComponent, CollectionListComponent, NgClass, ButtonModule, TooltipModule, TagModule, DialogModule, SkeletonComponent, DecimalPipe, ToStringPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe, ProgressSpinnerModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class DetailsComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

@@ -251,10 +251,15 @@
       <button slideMenuItem [slideMenuTriggerFor]="playbackSpeedMenu">
         <i class="ms ms-slow-motion-video"></i>
         <span class="tw-mr-8">{{ t()('player.menu.speed') }}</span>
-        <span [ngSwitch]="playerSettings.activeSpeedValue()"
-          class="tw-ml-auto tw-min-w-24 tw-text-sm tw-font-normal tw-text-right">
-          <ng-container *ngSwitchCase="1">{{ t()('player.speed.normal') }}</ng-container>
-          <ng-container *ngSwitchDefault>{{ playerSettings.activeSpeedValue() }}</ng-container>
+        <span class="tw-ml-auto tw-min-w-24 tw-text-sm tw-font-normal tw-text-right">
+          @switch (playerSettings.activeSpeedValue()) {
+            @case (1) {
+              {{ t()('player.speed.normal') }}
+            }
+            @default {
+              {{ playerSettings.activeSpeedValue() }}
+            }
+          }
         </span>
         <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
       </button>
@@ -300,14 +305,22 @@
   <ng-template #playbackSpeedMenu>
     <app-slide-menu class="media-menu" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
       [backLabel]="t()('player.menu.speed')">
-      <button *ngFor="let speed of playerSettings.playbackSpeeds()" slideMenuItemRadio
-        [menuItemChecked]="playerSettings.activeSpeedValue() === speed" (menuItemTriggered)="setPlaybackSpeed(speed)">
-        <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
-        <span [ngSwitch]="speed">
-          <ng-container *ngSwitchCase="1">{{ t()('player.speed.normal') }}</ng-container>
-          <ng-container *ngSwitchDefault>{{ speed }}</ng-container>
-        </span>
-      </button>
+      @for (speed of playerSettings.playbackSpeeds(); track speed) {
+        <button slideMenuItemRadio [menuItemChecked]="playerSettings.activeSpeedValue() === speed"
+          (menuItemTriggered)="setPlaybackSpeed(speed)">
+          <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
+          <span>
+            @switch (speed) {
+              @case (1) {
+                {{ t()('player.speed.normal') }}
+              }
+              @default {
+                {{ speed }}
+              }
+            }
+          </span>
+        </button>
+      }
     </app-slide-menu>
   </ng-template>
   <ng-template #audioMenu>
@@ -315,15 +328,16 @@
       [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }" [backLabel]="t()('player.menu.audio')">
       <button ngProjectAs="header-options" class="slide-menu-options !tw-text-xs !tw-px-2" slideMenuItemButton
         [slideMenuTriggerFor]="audioOptionsMenu">Options</button>
-      <button *ngFor="let audio of playerStore.audioTracks(); let i = index; trackBy: track_Id" slideMenuItemRadio
-        [menuItemChecked]="audio.selected" (menuItemTriggered)="changeAudioTrack(i)">
-        <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
-        <span>{{ audio.label | split:' - ':1 }}</span>
-        <span class="tw-ml-auto tw-pl-2 tw-text-sm">
-          <span>{{ t()('languages.' + audio.language) }}</span>
-          @if (audio.label | split:' - ':4; as audioTrackTitle) { <span> ({{ audioTrackTitle }})</span> }
-        </span>
-      </button>
+      @for (audio of playerStore.audioTracks(); track track_Id(i, audio); let i = $index) {
+        <button slideMenuItemRadio [menuItemChecked]="audio.selected" (menuItemTriggered)="changeAudioTrack(i)">
+          <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
+          <span>{{ audio.label | split:' - ':1 }}</span>
+          <span class="tw-ml-auto tw-pl-2 tw-text-sm">
+            <span>{{ t()('languages.' + audio.language) }}</span>
+            @if (audio.label | split:' - ':4; as audioTrackTitle) { <span> ({{ audioTrackTitle }})</span> }
+          </span>
+        </button>
+      }
     </app-slide-menu>
   </ng-template>
   <ng-template #audioOptionsMenu>
@@ -371,12 +385,13 @@
   <ng-template #qualityMenu>
     <app-slide-menu class="media-menu tw-max-h-80"
       [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }" [backLabel]="t()('player.menu.quality')">
-      <button *ngFor="let quality of playerStore.qualities(); trackBy: track_Id" slideMenuItemRadio
-        [menuItemChecked]="quality.selected && !playerStore.autoQuality()"
-        (menuItemTriggered)="changeVideoQualityById(quality.id)">
-        <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
-        <span>{{ quality.height | qualityLabel:quality.bitrate:quality.id }}</span>
-      </button>
+      @for (quality of playerStore.qualities(); track track_Id($index, quality)) {
+        <button slideMenuItemRadio [menuItemChecked]="quality.selected && !playerStore.autoQuality()"
+          (menuItemTriggered)="changeVideoQualityById(quality.id)">
+          <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
+          <span>{{ quality.height | qualityLabel:quality.bitrate:quality.id }}</span>
+        </button>
+      }
       <button slideMenuItemRadio [menuItemChecked]="playerStore.autoQuality()"
         (menuItemTriggered)="changeVideoQuality(0)">
         <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
@@ -392,12 +407,14 @@
         <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
         <span>{{ t()('player.subtitles.off') }}</span>
       </button>
-      <button *ngFor="let track of playerSettings.subtitleTracks(); trackBy: track_Id" slideMenuItemRadio
-        [menuItemChecked]="playerSettings.showSubtitle() && playerSettings.activeTrackValue() === track.lang"
-        (menuItemTriggered)="setPlayerTrack(track.lang)">
-        <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
-        <span>{{ track.label }}</span>
-      </button>
+      @for (track of playerSettings.subtitleTracks(); track track_Id($index, track)) {
+        <button slideMenuItemRadio
+          [menuItemChecked]="playerSettings.showSubtitle() && playerSettings.activeTrackValue() === track.lang"
+          (menuItemTriggered)="setPlayerTrack(track.lang)">
+          <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
+          <span>{{ track.label }}</span>
+        </button>
+      }
     </app-slide-menu>
   </ng-template>
 </media-player>

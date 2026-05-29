@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
-import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { map, takeUntil } from 'rxjs';
 
 import { CursorPageMediaDto, OffsetPageMediaDto } from '../../../../core/dto/media';
@@ -36,12 +36,13 @@ interface HandleListSubPath extends HandleListBase {
 }
 
 @Component({
-    selector: 'app-list',
-    templateUrl: './list.component.html',
-    styleUrls: ['./list.component.scss'],
-    imports: [TranslocoDirective, NgIf, InfiniteScrollModule, MediaListComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-list',
+  templateUrl: './list.component.html',
+  styleUrls: ['./list.component.scss'],
+  imports: [TranslocoDirective, InfiniteScrollDirective, MediaListComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class ListComponent implements OnInit, OnDestroy {
   itemsPerPage: number = 30;

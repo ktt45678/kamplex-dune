@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center tw-mb-4">{{ t('admin.addMediaVideo.formHeader')
-    }}</h3>
+  }}</h3>
   <form [formGroup]="addVideoForm" formHandler (ngSubmit)="onAddVideoFormSubmit()">
     <div class="tw-flex tw-flex-wrap">
       <div class="tw-w-full md:tw-w-2/5">
@@ -20,18 +20,18 @@
           [disabledControl]="isAddingVideo" autofocus>
         <small id="url-error" class="p-error tw-text-xs tw-block tw-my-2"
           [invalidControl]="addVideoForm.controls.url">{{ addVideoForm.controls.url.errors |
-          firstErrorKey:'addMediaVideo':'url' }}</small>
+            firstErrorKey:'addMediaVideo':'url' }}</small>
       </div>
     </div>
     <div class="tw-aspect-w-16 tw-aspect-h-9 tw-mt-2">
-      <iframe *ngIf="previewVideoKey; else noPreviewVideo"
-        [src]="youtubeUrl + previewVideoKey + '?autoplay=0' | safeUrl: 'resourceUrl'" allowfullscreen width="100%"
-        height="auto" class="tw-rounded-md"></iframe>
-      <ng-template #noPreviewVideo>
+      @if (previewVideoKey) {
+        <iframe [src]="youtubeUrl + previewVideoKey + '?autoplay=0' | safeUrl: 'resourceUrl'" allowfullscreen
+          width="100%" height="auto" class="tw-rounded-md"></iframe>
+      } @else {
         <div class="tw-flex tw-justify-center tw-items-center tw-rounded-md tw-border-2">
           <span>{{ t('admin.addMediaVideo.previewVideo') }}</span>
         </div>
-      </ng-template>
+      }
     </div>
     <div class="tw-flex tw-mt-4">
       <div class="tw-ml-auto">

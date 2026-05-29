@@ -23,30 +23,32 @@
             tabindex="0" [routerLink]="['/details', media._id]" (mousemove)="selectedIndex.set(i)">
             <div class="tw-w-14">
               <div class="tw-aspect-w-2 tw-aspect-h-3 tw-rounded-sm tw-overflow-hidden">
-                <img *ngIf="media.smallPosterUrl; else noPoster" class="tw-object-cover"
-                  [lazyLoad]="media.smallPosterUrl" [defaultImage]="media.posterPlaceholder | thumbhashUrl"
-                  [alt]="media.title" errorImage="assets/images/media-poster-sm.png">
-                <ng-template #noPoster>
+                @if (media.smallPosterUrl) {
+                  <img class="tw-object-cover" [lazyLoad]="media.smallPosterUrl"
+                    [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
+                    errorImage="assets/images/media-poster-sm.png">
+                } @else {
                   <img class="tw-object-cover" src="assets/images/media-poster-sm.png" loading="lazy"
                     [alt]="media.title">
-                </ng-template>
+                }
               </div>
             </div>
             <div class="tw-text-white tw-flex-1 tw-m-2 tw-text-sm">
               <p class="tw-font-bold tw-whitespace-normal tw-line-clamp-2">{{ media.title }}</p>
               <p class="tw-text-gray-400 tw-text-xs tw-font-bold tw-mt-1">{{ media.type === MediaType.MOVIE ?
-                t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</p>
+                    t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</p>
               <div class="tw-flex tw-items-center tw-text-xs tw-text-gray-400 tw-mt-1">
                 <span class="ms ms-calendar-today ms-icon-xs tw-mr-1.5"></span>
                 <p class="tw-font-bold tw-mr-2">{{ media.releaseDate.year }}</p>
                 <span class="ms ms-schedule ms-icon-xs tw-mr-1.5"></span>
                 <p class="tw-font-bold tw-mr-2">{{ media.runtime * 1000 | time:{ display:'short' }
-                }}</p>
+                      }}</p>
               </div>
             </div>
-            <span *ngIf="selectedIndex() === i"
-              class="ms ms-subdirectory-arrow-left tw-self-center tw-mr-3 tw-opacity-75">
-            </span>
+            @if (selectedIndex() === i) {
+              <span class="ms ms-subdirectory-arrow-left tw-self-center tw-mr-3 tw-opacity-75">
+              </span>
+            }
           </a>
         }
       </div>

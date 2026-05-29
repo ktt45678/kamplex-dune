@@ -1,5 +1,5 @@
-import { DOCUMENT, NgIf, NgSwitch, NgSwitchCase, NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy, Inject, ChangeDetectorRef, Renderer2, ViewChild, AfterViewInit } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy, Inject, ChangeDetectorRef, Renderer2, ViewChild, AfterViewInit, DOCUMENT } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -54,19 +54,20 @@ interface UpdateEpisodeForm {
 }
 
 @Component({
-    selector: 'app-configure-episode',
-    templateUrl: './configure-episode.component.html',
-    styleUrls: ['./configure-episode.component.scss'],
-    imports: [TranslocoDirective, ButtonModule, NgIf, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, InputNumberModule, DisabledControlDirective, InvalidControlDirective, InputMaskModule, InputTextModule, LazyLoadImageModule, InputTextareaModule, DropdownModule, RadioButtonModule, PanelToastDirective, FileUploadComponent, TableModule, SharedModule, NgSwitch, NgSwitchCase, NgTemplateOutlet, VideoPlayerComponent, ConfirmDialogModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        ItemDataService,
-        DestroyService,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useValue: ['common', 'media', 'languages']
-        }
-    ]
+  standalone: true,
+  selector: 'app-configure-episode',
+  templateUrl: './configure-episode.component.html',
+  styleUrls: ['./configure-episode.component.scss'],
+  imports: [TranslocoDirective, ButtonModule, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, InputNumberModule, DisabledControlDirective, InvalidControlDirective, InputMaskModule, InputTextModule, LazyLoadImageModule, InputTextareaModule, DropdownModule, RadioButtonModule, PanelToastDirective, FileUploadComponent, TableModule, SharedModule, NgTemplateOutlet, VideoPlayerComponent, ConfirmDialogModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    ItemDataService,
+    DestroyService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: ['common', 'media', 'languages']
+    }
+  ]
 })
 export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
   @ViewChild('subtitleFileUpload') subtitleFileUpload?: FileUploadComponent;

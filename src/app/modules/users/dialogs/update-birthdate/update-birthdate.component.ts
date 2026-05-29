@@ -21,12 +21,13 @@ interface UpdateBirthdateForm {
 }
 
 @Component({
-    selector: 'app-update-birthdate',
-    templateUrl: './update-birthdate.component.html',
-    styleUrls: ['./update-birthdate.component.scss'],
-    imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DropdownModule, DisabledControlDirective, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ItemDataService, DestroyService]
+  standalone: true,
+  selector: 'app-update-birthdate',
+  templateUrl: './update-birthdate.component.html',
+  styleUrls: ['./update-birthdate.component.scss'],
+  imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DropdownModule, DisabledControlDirective, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ItemDataService, DestroyService]
 })
 export class UpdateBirthdateComponent {
   updateBirthdateForm: FormGroup<UpdateBirthdateForm>;

@@ -24,12 +24,13 @@ interface UpdateGenreForm {
 }
 
 @Component({
-    selector: 'app-update-genre',
-    templateUrl: './update-genre.component.html',
-    styleUrls: ['./update-genre.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputSwitchModule, DropdownModule, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ItemDataService, DestroyService]
+  standalone: true,
+  selector: 'app-update-genre',
+  templateUrl: './update-genre.component.html',
+  styleUrls: ['./update-genre.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputSwitchModule, DropdownModule, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ItemDataService, DestroyService]
 })
 export class UpdateGenreComponent implements OnInit {
   updateGenreForm: FormGroup<UpdateGenreForm>;

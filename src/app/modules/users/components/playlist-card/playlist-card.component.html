@@ -4,12 +4,13 @@
     <a #playlistLink [routerLink]="['/playlists', playlist._id]" class="tw-block">
       <div class="tw-relative">
         <div class="tw-aspect-w-16 tw-aspect-h-9 [&>*]:tw-rounded-md">
-          <img *ngIf="thumbnailUrl; else noBackdrop" class="tw-object-cover" [lazyLoad]="thumbnailUrl"
-            [defaultImage]="thumbnailPlaceholder | thumbhashUrl" [alt]="playlist.name"
-            errorImage="assets/images/media-backdrop-md.png">
-          <ng-template #noBackdrop>
+          @if (thumbnailUrl) {
+            <img class="tw-object-cover" [lazyLoad]="thumbnailUrl"
+              [defaultImage]="thumbnailPlaceholder | thumbhashUrl" [alt]="playlist.name"
+              errorImage="assets/images/media-backdrop-md.png">
+          } @else {
             <img class="tw-object-cover" src="assets/images/media-backdrop-md.png" loading="lazy" [alt]="playlist.name">
-          </ng-template>
+          }
         </div>
         <div class="tw-text-white tw-flex tw-absolute tw-left-0 tw-right-0 tw-bottom-0 tw-px-4 sm:tw-px-8" [ngStyle]="{
           'background-color': thumbnailBgColor ? (thumbnailBgColor | hslColor:{ opacity: 80, lightness: 40 }) :
@@ -40,7 +41,7 @@
           <i class="ms ms-playlist-add"></i>
           <span>{{ t('media.playlists.addAllToPlaylists') }}</span>
         </button>
-        <ng-container *ngIf="currentUser && currentUser._id === userId">
+        @if (currentUser && currentUser._id === userId) {
           <button appMenuItem (click)="onPlaylistSettings.emit(playlist)">
             <i class="ms ms-settings"></i>
             <span>{{ t('media.playlists.settings') }}</span>
@@ -49,7 +50,7 @@
             <i class="ms ms-delete"></i>
             <span>{{ t('media.playlists.delete') }}</span>
           </button>
-        </ng-container>
+        }
       </div>
     </ng-template>
   </div>

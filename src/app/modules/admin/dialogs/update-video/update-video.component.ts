@@ -1,5 +1,4 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { NgIf } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
@@ -27,12 +26,13 @@ interface UpdateVideoForm {
 }
 
 @Component({
-    selector: 'app-update-video',
-    templateUrl: './update-video.component.html',
-    styleUrls: ['./update-video.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputSwitchModule, DropdownModule, NgIf, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ItemDataService, DestroyService]
+  standalone: true,
+  selector: 'app-update-video',
+  templateUrl: './update-video.component.html',
+  styleUrls: ['./update-video.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputSwitchModule, DropdownModule, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ItemDataService, DestroyService]
 })
 export class UpdateVideoComponent implements OnInit {
   youtubeUrl = YOUTUBE_EMBED_URL;

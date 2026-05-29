@@ -9,18 +9,19 @@ import { remove } from 'lodash-es';
 import { SelectOption } from '../../../core/interfaces/primeng';
 
 @Component({
-    selector: 'app-select-order',
-    templateUrl: './select-order.component.html',
-    styleUrl: './select-order.component.scss',
-    imports: [DropdownModule, CdkDropList, CdkDrag, CdkDragHandle, ButtonModule],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        {
-            provide: NG_VALUE_ACCESSOR,
-            useExisting: SelectOrderComponent,
-            multi: true
-        }
-    ]
+  standalone: true,
+  selector: 'app-select-order',
+  templateUrl: './select-order.component.html',
+  styleUrl: './select-order.component.scss',
+  imports: [DropdownModule, CdkDropList, CdkDrag, CdkDragHandle, ButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: SelectOrderComponent,
+      multi: true
+    }
+  ]
 })
 export class SelectOrderComponent implements ControlValueAccessor {
   t = input.required<TranslocoTranslateFn>();
@@ -48,7 +49,7 @@ export class SelectOrderComponent implements ControlValueAccessor {
       const selectedOptions = this.getSelectedOptions(this._lazyInitValue, options, optionValue);
       this.selectedOptions.set(selectedOptions);
       lazyInitValueEffect.destroy();
-    }, { allowSignalWrites: true, manualCleanup: true });
+    }, { manualCleanup: true });
   }
 
   getAvailableOptions(options: SelectOption[], selectedOptions: SelectOption[]) {

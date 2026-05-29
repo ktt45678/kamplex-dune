@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { NgIf, NgStyle, NgFor } from '@angular/common';
+import { NgStyle } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
@@ -21,12 +21,13 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { SITE_NAME } from '../../../../../environments/config';
 
 @Component({
-    selector: 'app-playlists',
-    templateUrl: './playlists.component.html',
-    styleUrls: ['./playlists.component.scss'],
-    imports: [TranslocoDirective, NgIf, LazyLoadImageModule, NgStyle, NgFor, RouterLink, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PlaylistsService, DestroyService]
+  standalone: true,
+  selector: 'app-playlists',
+  templateUrl: './playlists.component.html',
+  styleUrls: ['./playlists.component.scss'],
+  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [PlaylistsService, DestroyService]
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   loadingPlaylist: boolean = false;

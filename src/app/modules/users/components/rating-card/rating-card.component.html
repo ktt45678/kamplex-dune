@@ -6,14 +6,15 @@
         <div class="tw-flex-grow-0 tw-flex-shrink-0">
           <div class="tw-w-24">
             <div class="tw-aspect-w-2 tw-aspect-h-3 [&>*]:tw-rounded-md">
-              <img *ngIf="rating.media.thumbnailPosterUrl && rating.media.thumbnailPosterUrl; else noPoster"
-                class="tw-object-cover" [lazyLoad]="rating.media.thumbnailPosterUrl"
-                [defaultImage]="rating.media.posterPlaceholder | thumbhashUrl" [alt]="rating.media.title"
-                errorImage="assets/images/media-poster-md.png">
-              <ng-template #noPoster>
+              @if (rating.media.thumbnailPosterUrl && rating.media.thumbnailPosterUrl) {
+                <img
+                  class="tw-object-cover" [lazyLoad]="rating.media.thumbnailPosterUrl"
+                  [defaultImage]="rating.media.posterPlaceholder | thumbhashUrl" [alt]="rating.media.title"
+                  errorImage="assets/images/media-poster-md.png">
+              } @else {
                 <img class="tw-object-cover" src="assets/images/media-poster-md.png" loading="lazy"
                   [alt]="rating.media.title">
-              </ng-template>
+              }
             </div>
           </div>
         </div>
@@ -40,12 +41,12 @@
           <i class="ms ms-playlist-add"></i>
           <span>{{ t('media.playlists.addToPlaylist') }}</span>
         </button>
-        <ng-container *ngIf="currentUser">
+        @if (currentUser) {
           <button appMenuItem (click)="onDelete.emit(rating)">
             <i class="ms ms-delete"></i>
             <span>{{ t('media.rating.delete') }}</span>
           </button>
-        </ng-container>
+        }
       </div>
     </ng-template>
   </div>

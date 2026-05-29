@@ -1,22 +1,22 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, AfterViewInit } from '@angular/core';
-import { NgIf } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaginatorModule } from 'primeng/paginator';
 import { takeUntil } from 'rxjs';
 
-import { MediaFilterComponent } from '../../../../shared/components/media-filter';
+import { MediaFilterComponent, MediaFilterService } from '../../../../shared/components/media-filter';
 import { DestroyService, MediaService } from '../../../../core/services';
 import { MediaFilterOptionsDto, PaginateMediaDto } from '../../../../core/dto/media';
 import { Media, Paginated } from '../../../../core/models';
 import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
 
 @Component({
-    selector: 'app-search',
-    templateUrl: './search.component.html',
-    styleUrls: ['./search.component.scss'],
-    imports: [MediaFilterComponent, MediaListComponent, NgIf, PaginatorModule],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [MediaService, DestroyService]
+  standalone: true,
+  selector: 'app-search',
+  templateUrl: './search.component.html',
+  styleUrls: ['./search.component.scss'],
+  imports: [MediaFilterComponent, MediaListComponent, PaginatorModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [MediaFilterService, MediaService, DestroyService]
 })
 export class SearchComponent implements OnInit, AfterViewInit {
   @ViewChild('mediaFilter') mediaFilter?: MediaFilterComponent;

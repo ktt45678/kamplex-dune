@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NgFor, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
 import { DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
@@ -9,11 +9,12 @@ import { trackLabel } from '../../../core/utils';
 import { SharingOption } from './interfaces';
 
 @Component({
-    selector: 'app-share-media-link',
-    templateUrl: './share-media-link.component.html',
-    styleUrls: ['./share-media-link.component.scss'],
-    imports: [NgFor, NgClass, InputTextModule, ButtonModule, CdkCopyToClipboard],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-share-media-link',
+  templateUrl: './share-media-link.component.html',
+  styleUrls: ['./share-media-link.component.scss'],
+  imports: [NgClass, InputTextModule, ButtonModule, CdkCopyToClipboard],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShareMediaLinkComponent {
   trackLabel = trackLabel;

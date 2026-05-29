@@ -1,11 +1,11 @@
-import { Component, ChangeDetectionStrategy, Input, OnDestroy } from '@angular/core';
-import { NgIf, NgClass, NgFor, NgStyle } from '@angular/common';
+import { Component, ChangeDetectionStrategy, Input, OnDestroy, CUSTOM_ELEMENTS_SCHEMA, ViewChild, ElementRef } from '@angular/core';
+import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
-import SwiperCore, { Autoplay, Navigation, Pagination, Swiper, SwiperOptions } from 'swiper';
-import { SwiperModule } from 'swiper/angular';
+import { Swiper, SwiperOptions } from 'swiper/types';
+import { register } from 'swiper/element/bundle';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { Media } from '../../../../core/models';
@@ -17,14 +17,16 @@ import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe
 import { RgbColorPipe } from '../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
 import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 
-SwiperCore.use([Autoplay, Navigation, Pagination]);
+register();
 
 @Component({
-    selector: 'app-featured-media',
-    templateUrl: './featured-media.component.html',
-    styleUrls: ['./featured-media.component.scss'],
-    imports: [TranslocoDirective, NgIf, SwiperModule, NgClass, NgFor, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, SkeletonComponent, RgbColorPipe, TimePipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-featured-media',
+  standalone: true,
+  templateUrl: './featured-media.component.html',
+  styleUrls: ['./featured-media.component.scss'],
+  imports: [TranslocoDirective, NgClass, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, SkeletonComponent, RgbColorPipe, TimePipe, ThumbhashUrlPipe, NgTemplateOutlet],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FeaturedMediaComponent implements OnDestroy {
   track_Id = track_Id;
@@ -34,6 +36,16 @@ export class FeaturedMediaComponent implements OnDestroy {
   activeTabIndex: number = 0;
   previousSlide?: Element;
   swiperConfig: SwiperOptions;
+
+  private _swiperRef?: ElementRef;
+  
+  @ViewChild('swiperRef', { static: false }) set swiperRef(ref: ElementRef | undefined) {
+    if (ref && !this._swiperRef) {
+      this._swiperRef = ref;
+      Object.assign(this._swiperRef.nativeElement, this.swiperConfig);
+      this._swiperRef.nativeElement.initialize();
+    }
+  }
 
   constructor(private router: Router, private dialogService: DialogService, private translocoService: TranslocoService,
     private authService: AuthService) {
@@ -56,7 +68,11 @@ export class FeaturedMediaComponent implements OnDestroy {
     };
   }
 
-  onSwiperSlideChange([swiper]: [Swiper]): void {
+
+  onSwiperSlideChange(event: Event): void {
+    const swiper = (event.target as any).swiper as Swiper;
+    if (!swiper) return;
+
     if (this.previousSlide) {
       const buttons = this.previousSlide.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>('button, a');
       buttons.forEach(button => {
@@ -64,11 +80,13 @@ export class FeaturedMediaComponent implements OnDestroy {
       });
     }
     const slide = swiper.slides[swiper.activeIndex];
-    const buttons = slide.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>('button, a');
-    buttons.forEach(button => {
-      button.tabIndex = 0;
-    });
-    this.previousSlide = slide;
+    if (slide) {
+      const buttons = slide.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>('button, a');
+      buttons.forEach(button => {
+        button.tabIndex = 0;
+      });
+      this.previousSlide = slide;
+    }
   }
 
   showAddToPlaylistDialog(media: Media) {

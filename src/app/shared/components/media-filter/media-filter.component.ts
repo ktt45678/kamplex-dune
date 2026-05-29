@@ -1,5 +1,4 @@
 import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { NgIf, NgFor } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ChipModule } from 'primeng/chip';
@@ -41,17 +40,18 @@ interface FilterForm {
 }
 
 @Component({
-    selector: 'app-media-filter',
-    templateUrl: './media-filter.component.html',
-    styleUrls: ['./media-filter.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, AltAutoComplete, SharedModule, DropdownModule, ButtonModule, MenuTriggerDirective, TooltipModule, ToggleButtonModule, NgIf, ChipModule, NgFor, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useValue: 'media'
-        }
-    ]
+  standalone: true,
+  selector: 'app-media-filter',
+  templateUrl: './media-filter.component.html',
+  styleUrls: ['./media-filter.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, AltAutoComplete, SharedModule, DropdownModule, ButtonModule, MenuTriggerDirective, TooltipModule, ToggleButtonModule, ChipModule, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: 'media'
+    }
+  ]
 })
 export class MediaFilterComponent implements OnInit {
   @Output() onChange = new EventEmitter<MediaFilterOptionsDto>();

@@ -3,8 +3,8 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { Platform } from '@angular/cdk/platform';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { patchState } from '@ngrx/signals';
-import { DeepSignal } from '@ngrx/signals/src/deep-signal';
-import { type TextTrackInit, type MediaPlayEvent, type AudioTrack, type MediaLoadedMetadataEvent, type PlayerSrc, type TextTrack, MediaLoadedDataEvent, MediaCanPlayThroughEvent } from 'vidstack';
+import { type DeepSignal } from '@ngrx/signals';
+import { type TextTrackInit, type MediaPlayEvent, type AudioTrack, type MediaLoadedMetadataEvent, type PlayerSrc, type TextTrack, MediaCanPlayThroughEvent } from 'vidstack';
 import { supportsMediaSource } from 'dashjs';
 import { isEqual } from 'lodash-es';
 import { debounceTime, filter, first, forkJoin, fromEvent, Observable, of, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
@@ -15,30 +15,31 @@ import type { LocalPlayerSettings } from '../../../core/interfaces/video-player'
 import { AuthService, DestroyService, UsersService } from '../../../core/services';
 import { AudioCodec, MediaStorageType, MediaType, VideoCodec } from '../../../core/enums';
 import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, track_Id } from '../../../core/utils';
-import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from './interfaces';
+import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailFrame, ThumbnailStore } from './interfaces';
 import { VideoPlayerService } from './video-player.service';
 import { VideoPlayerStore } from './video-player.store';
 import { BaseVideoPlayerComponent } from './base-video-player/base-video-player.component';
 
 @Component({
-    selector: 'app-video-player',
-    templateUrl: './video-player.component.html',
-    styleUrls: ['./video-player.component.scss'],
-    imports: [TranslocoDirective, BaseVideoPlayerComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        VideoPlayerService,
-        VideoPlayerStore,
-        DestroyService,
-        UsersService,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useValue: ['languages', 'media', 'player']
-        }
-    ],
-    host: {
-        class: 'tw-block'
+  standalone: true,
+  selector: 'app-video-player',
+  templateUrl: './video-player.component.html',
+  styleUrls: ['./video-player.component.scss'],
+  imports: [TranslocoDirective, BaseVideoPlayerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    VideoPlayerService,
+    VideoPlayerStore,
+    DestroyService,
+    UsersService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: ['languages', 'media', 'player']
     }
+  ],
+  host: {
+    class: 'tw-block'
+  }
 })
 export class VideoPlayerComponent implements OnInit {
   track_Id = track_Id;
@@ -143,13 +144,13 @@ export class VideoPlayerComponent implements OnInit {
       if (this.streamData === stream) return;
       this.streamData = stream;
       this.setPlayerData(stream);
-    }, { allowSignalWrites: true });
+    });
     // Set init play time
     effect(() => {
       const initPlaytime = this.initPlaytime();
       if (initPlaytime == null) return;
       patchState(this.videoPlayerStore.settingsState, { initPlaytime });
-    }, { allowSignalWrites: true });
+    });
     // On user settings change
     toObservable(this.pendingUpdateSettings).pipe(
       filter(() => this.userSettingsLoaded),
@@ -309,7 +310,7 @@ export class VideoPlayerComponent implements OnInit {
     //const lastSubtitleLanguage = this.player.textTracks.selected?.language;
     // Remove all existing subtitles
     const oldSubtitles = player.textTracks.getByKind('subtitles');
-    oldSubtitles.forEach(s => {
+    oldSubtitles.forEach((s: TextTrack) => {
       player.textTracks.remove(s);
     });
     const subtitleTracks = this.playerSettings.subtitleTracks();
@@ -427,8 +428,9 @@ export class VideoPlayerComponent implements OnInit {
 
   onActiveThumbnailChange() {
     patchState(this.videoPlayerStore.settingsState, { activeThumbPlaceholder: null });
-    if (this.thumbnailStore.activeThumbnail() && this.playerSettings.thumbnailFrames().length) {
-      const activeFrame = this.playerSettings.thumbnailFrames().find(f => f.startTime === this.thumbnailStore.activeThumbnail()!.startTime);
+    const activeThumbnail = this.thumbnailStore.activeThumbnail();
+    if (activeThumbnail && this.playerSettings.thumbnailFrames().length) {
+      const activeFrame = this.playerSettings.thumbnailFrames().find((f: ThumbnailFrame) => f.startTime === activeThumbnail.startTime);
       patchState(this.videoPlayerStore.settingsState, { activeThumbPlaceholder: activeFrame ? activeFrame.placeholder : null });
       //this.setThumbnailPlaceholderSize();
     }
@@ -492,11 +494,11 @@ export class VideoPlayerComponent implements OnInit {
     }
     // Select exact audio by codec
     if (!audioTrack && codec !== null) {
-      audioTrack = audioTracks.find(a => Number(a.label.split(' - ')[2]) === codec);
+      audioTrack = audioTracks.find((a: AudioTrack) => Number(a.label.split(' - ')[2]) === codec);
     }
     // Fallback option to select any stereo or surround track
     if (!audioTrack && surroundAudio !== null) {
-      audioTrack = audioTracks.find(a => {
+      audioTrack = audioTracks.find((a: AudioTrack) => {
         const aCodec = Number(a.label.split(' - ')[2]);
         if (surroundAudio)
           return [AudioCodec.AAC_SURROUND, AudioCodec.OPUS_SURROUND].includes(aCodec);
@@ -505,8 +507,10 @@ export class VideoPlayerComponent implements OnInit {
     }
     if (!audioTrack)
       audioTrack = audioTracks[0];
-    audioTrack.selected = true;
-    patchState(this.videoPlayerStore.settingsState, { activeAudioLang: audioTrack.language });
+    if (audioTrack) {
+      audioTrack.selected = true;
+      patchState(this.videoPlayerStore.settingsState, { activeAudioLang: audioTrack.language });
+    }
   }
 
   setAudioTrackByLang(lang: string, codec?: number | null): void {
@@ -514,15 +518,17 @@ export class VideoPlayerComponent implements OnInit {
     if (!player || player.audioTracks.readonly) return;
     const audioTracks = player.audioTracks.toArray();
     // Get all audio track with selected languages
-    const filteredAudioTracks = audioTracks.filter(a => a.language === lang);
+    const filteredAudioTracks = audioTracks.filter((a: AudioTrack) => a.language === lang);
     if (!filteredAudioTracks.length) return;
     let audioTrack: AudioTrack | undefined;
     // Select exact audio by codec
     if (codec != null)
-      audioTrack = filteredAudioTracks.find(a => Number(a.label.split(' - ')[2]) === codec);
+      audioTrack = filteredAudioTracks.find((a: AudioTrack) => Number(a.label.split(' - ')[2]) === codec);
     if (!audioTrack)
       audioTrack = filteredAudioTracks[0];
-    audioTrack.selected = true;
+    if (audioTrack) {
+      audioTrack.selected = true;
+    }
   }
 
   toggleNext(): void {
@@ -560,7 +566,7 @@ export class VideoPlayerComponent implements OnInit {
       const prefLanguage = preferredLanguages[i];
       if (prefLanguage === 'default')
         return null;
-      const track = trackList.find(t => t.lang === prefLanguage);
+      const track = trackList.find((t: KPSubtitleTrack) => t.lang === prefLanguage);
       if (track)
         return track;
     }

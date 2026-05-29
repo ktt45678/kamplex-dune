@@ -21,12 +21,13 @@ interface AddSourceForm {
 }
 
 @Component({
-    selector: 'app-add-source',
-    templateUrl: './add-source.component.html',
-    styleUrls: ['./add-source.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, FileUploadComponent, DisabledControlDirective, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-add-source',
+  templateUrl: './add-source.component.html',
+  styleUrls: ['./add-source.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, FileUploadComponent, DisabledControlDirective, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class AddSourceComponent implements OnInit {
   @ViewChild('addSourceFormElement') addSourceFormElement?: NgForm;

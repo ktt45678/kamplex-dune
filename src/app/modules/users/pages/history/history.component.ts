@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { NgIf, NgClass, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService, SharedModule } from 'primeng/api';
@@ -16,7 +16,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { first, takeUntil } from 'rxjs';
 
 import { CursorPageHistoryDto } from '../../../../core/dto/history';
@@ -47,12 +47,13 @@ interface FilterHistoryForm {
 }
 
 @Component({
-    selector: 'app-history',
-    templateUrl: './history.component.html',
-    styleUrls: ['./history.component.scss'],
-    providers: [HistoryService, ItemDataService, DestroyService],
-    imports: [TranslocoDirective, ToggleButtonModule, TooltipModule, SelectButtonModule, NgIf, ReactiveFormsModule, FormHandlerDirective, CalendarModule, DisabledControlDirective, AltAutoComplete, RadioButtonModule, DropdownModule, ButtonModule, NgClass, InfiniteScrollModule, NgFor, HistoryCardComponent, TableModule, SharedModule, LazyLoadImageModule, ProgressBarModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, RelativeDatePipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-history',
+  templateUrl: './history.component.html',
+  styleUrls: ['./history.component.scss'],
+  providers: [HistoryService, ItemDataService, DestroyService],
+  imports: [TranslocoDirective, ToggleButtonModule, TooltipModule, SelectButtonModule, ReactiveFormsModule, FormHandlerDirective, CalendarModule, DisabledControlDirective, AltAutoComplete, RadioButtonModule, DropdownModule, ButtonModule, NgClass, InfiniteScrollDirective, HistoryCardComponent, TableModule, SharedModule, LazyLoadImageModule, ProgressBarModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, RelativeDatePipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HistoryComponent implements OnInit, OnDestroy {
   filterHistoryForm: FormGroup<FilterHistoryForm>;

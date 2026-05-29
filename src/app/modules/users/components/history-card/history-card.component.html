@@ -5,19 +5,22 @@
       [queryParams]="{ ep: history.episode?.epNumber, t: history.time }" class="tw-block">
       <div class="tw-relative">
         <div class="tw-aspect-w-2 tw-aspect-h-3 [&>*]:tw-rounded-md">
-          <img *ngIf="history.media.thumbnailPosterUrl; else noPoster" class="tw-object-cover"
-            [lazyLoad]="history.media.thumbnailPosterUrl"
-            [defaultImage]="history.media.posterPlaceholder | thumbhashUrl" [alt]="history.media.title"
-            errorImage="assets/images/media-poster-error-md.png">
-          <ng-template #noPoster>
+          @if (history.media.thumbnailPosterUrl) {
+            <img class="tw-object-cover"
+              [lazyLoad]="history.media.thumbnailPosterUrl"
+              [defaultImage]="history.media.posterPlaceholder | thumbhashUrl" [alt]="history.media.title"
+              errorImage="assets/images/media-poster-error-md.png">
+          } @else {
             <img class="tw-object-cover" src="assets/images/media-poster-md.png" loading="lazy"
               [alt]="history.media.title">
-          </ng-template>
+          }
         </div>
         <div class="tw-absolute tw-left-0 tw-bottom-0 tw-right-0 tw-rounded-b-md">
-          <div *ngIf="history.paused" class="tw-w-full tw-text-right">
-            <i class="ms ms-pause ms-icon-sm tw-mr-1"></i>
-          </div>
+          @if (history.paused) {
+            <div class="tw-w-full tw-text-right">
+              <i class="ms ms-pause ms-icon-sm tw-mr-1"></i>
+            </div>
+          }
           <p-progressBar
             [value]="history.time / (history.episode && history.episode.runtime || history.media.runtime) * 100"
             styleClass="tw-h-1 tw-rounded-b-md"></p-progressBar>
@@ -28,11 +31,12 @@
       <div class="tw-flex-grow tw-cursor-pointer" (click)="mediaLink.click()">
         <p class="tw-text-xs sm:tw-text-sm tw-font-medium tw-line-clamp-2">{{ history.media.title }}</p>
         <p class="tw-text-orange-400 tw-text-xs sm:tw-text-sm tw-font-medium tw-mt-2">
-          <span *ngIf="history.episode; else movieTag" class="tw-bg-white tw-bg-opacity-10 tw-rounded-md tw-px-1">{{
-            t('media.episode.episodePrefix') }} {{ history.episode.epNumber }}</span>
-          <ng-template #movieTag>
+          @if (history.episode) {
+            <span class="tw-bg-white tw-bg-opacity-10 tw-rounded-md tw-px-1">{{
+              t('media.episode.episodePrefix') }} {{ history.episode.epNumber }}</span>
+          } @else {
             <span class="tw-bg-white tw-bg-opacity-10 tw-rounded-md tw-px-1">{{ t('media.mediaTypes.movie') }}</span>
-          </ng-template>
+          }
         </p>
       </div>
       <button pButton [appMenuTriggerFor]="historyMenu" icon="ms ms-more-vert" type="button"
@@ -49,19 +53,20 @@
           <i class="ms ms-playlist-add"></i>
           <span>{{ t('media.playlists.addToPlaylist') }}</span>
         </button>
-        <ng-container *ngIf="currentUser && currentUser._id === userId">
+        @if (currentUser && currentUser._id === userId) {
           <button appMenuItem (click)="onPauseAndUnpause.emit({ history: history, originalEvent: $event })">
             <i class="ms" [ngClass]="history.paused ? 'ms-resume' : 'ms-pause'"></i>
-            <span *ngIf="!history.paused; else isPaused">{{ t('users.history.pauseHistory') }}</span>
-            <ng-template #isPaused>
+            @if (!history.paused) {
+              <span>{{ t('users.history.pauseHistory') }}</span>
+            } @else {
               <span>{{ t('users.history.unpauseHistory') }}</span>
-            </ng-template>
+            }
           </button>
           <button appMenuItem (click)="onDelete.emit(history)">
             <i class="ms ms-delete"></i>
             <span>{{ t('users.history.delete') }}</span>
           </button>
-        </ng-container>
+        }
       </div>
     </ng-template>
   </div>

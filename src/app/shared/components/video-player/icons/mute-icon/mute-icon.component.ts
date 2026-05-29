@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { NgIf } from '@angular/common';
 
 @Component({
-    selector: 'player-mute-icon',
-    templateUrl: './mute-icon.component.html',
-    styles: [],
-    imports: [NgIf],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'player-mute-icon',
+  standalone: true,
+  templateUrl: './mute-icon.component.html',
+  styles: [],
+  imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MuteIconComponent {
   @Input() muted: boolean = false;

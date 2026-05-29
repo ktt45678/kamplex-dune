@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ButtonModule } from 'primeng/button';
@@ -11,17 +11,18 @@ import { getImageFormat } from '../../../core/utils';
 import { ImageEditorConfig } from './image-editor-config.interface';
 
 @Component({
-    selector: 'app-image-editor',
-    templateUrl: './image-editor.component.html',
-    styleUrls: ['./image-editor.component.scss'],
-    imports: [TranslocoDirective, NgIf, ImageCropperModule, SliderAltModule, ButtonModule, ProgressSpinnerModule],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useValue: 'common'
-        }
-    ]
+  standalone: true,
+  selector: 'app-image-editor',
+  templateUrl: './image-editor.component.html',
+  styleUrls: ['./image-editor.component.scss'],
+  imports: [TranslocoDirective, ImageCropperModule, SliderAltModule, ButtonModule, ProgressSpinnerModule, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: 'common'
+    }
+  ]
 })
 export class ImageEditorComponent {
   @ViewChild(ImageCropperComponent) imageCropper?: ImageCropperComponent;

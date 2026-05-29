@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { NgIf, NgFor } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ConfirmationService, SharedModule } from 'primeng/api';
@@ -11,7 +10,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { ButtonModule } from 'primeng/button';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { takeUntil } from 'rxjs';
 
 import { CursorPaginated, Media, RatingDetails, UserDetails } from '../../../../core/models';
@@ -28,12 +27,13 @@ import { AppOverlayOrigin, AppConnectedOverlay } from '../../../../shared/direct
 import { RatingCardComponent } from '../../components/rating-card/rating-card.component';
 
 @Component({
-    selector: 'app-rated',
-    templateUrl: './rated.component.html',
-    styleUrls: ['./rated.component.scss'],
-    imports: [TranslocoDirective, NgIf, ButtonModule, AppOverlayOrigin, SelectButtonModule, ReactiveFormsModule, FormsModule, AppConnectedOverlay, InputSwitchModule, InfiniteScrollModule, NgFor, RatingCardComponent, TableModule, SharedModule, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [RatingsService, DestroyService]
+  standalone: true,
+  selector: 'app-rated',
+  templateUrl: './rated.component.html',
+  styleUrls: ['./rated.component.scss'],
+  imports: [TranslocoDirective, ButtonModule, AppOverlayOrigin, SelectButtonModule, ReactiveFormsModule, FormsModule, AppConnectedOverlay, InputSwitchModule, InfiniteScrollDirective, RatingCardComponent, TableModule, SharedModule, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [RatingsService, DestroyService]
 })
 export class RatedComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

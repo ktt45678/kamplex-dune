@@ -1,5 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, OnDestroy } from '@angular/core';
-import { DOCUMENT, NgIf, NgSwitch, NgSwitchCase } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, OnDestroy, DOCUMENT } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { ConfirmationService, SharedModule } from 'primeng/api';
@@ -31,12 +30,13 @@ import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe
 import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
 
 @Component({
-    selector: 'app-media',
-    templateUrl: './media.component.html',
-    styleUrls: ['./media.component.scss'],
-    imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, NgIf, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, ConfirmDialogModule, MenuModule, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-media',
+  templateUrl: './media.component.html',
+  styleUrls: ['./media.component.scss'],
+  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, LazyLoadImageModule, TooltipModule, ConfirmDialogModule, MenuModule, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class MediaComponent implements OnInit, OnDestroy {
   MediaType = MediaType;

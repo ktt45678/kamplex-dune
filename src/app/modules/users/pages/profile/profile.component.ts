@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { NgIf, NgFor } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { TranslocoDirective } from '@ngneat/transloco';
@@ -10,16 +9,18 @@ import { AuthService, DestroyService, HistoryService, PlaylistsService, RatingsS
 import { MediaType } from '../../../../core/enums';
 import { track_Id } from '../../../../core/utils';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { MarkedPipe } from '../../../../shared/pipes/markdown-pipe/marked/marked.pipe';
+import { MarkedPipe, MarkedService } from '../../../../shared/pipes/markdown-pipe';
+import { DompurifyService } from '../../../../shared/pipes/html-pipe';
 import { UsersStateService } from '../../services';
 
 @Component({
-    selector: 'app-profile',
-    templateUrl: './profile.component.html',
-    styleUrls: ['./profile.component.scss'],
-    imports: [TranslocoDirective, NgIf, NgFor, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [HistoryService, PlaylistsService, RatingsService, DestroyService]
+  standalone: true,
+  selector: 'app-profile',
+  templateUrl: './profile.component.html',
+  styleUrls: ['./profile.component.scss'],
+  imports: [TranslocoDirective, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [HistoryService, PlaylistsService, RatingsService, DompurifyService, MarkedService, DestroyService]
 })
 export class ProfileComponent implements OnInit {
   track_Id = track_Id;

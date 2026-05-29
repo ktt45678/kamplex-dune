@@ -1,23 +1,24 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { NgIf, NgFor, NgClass, NgStyle } from '@angular/common';
+import { NgClass, NgStyle } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ColorPickerModule } from 'primeng/colorpicker';
 
 import { ColorPickerData } from '../../../core/interfaces/options';
 
 @Component({
-    selector: 'app-color-picker',
-    templateUrl: './color-picker.component.html',
-    styleUrls: ['./color-picker.component.scss'],
-    imports: [NgIf, ColorPickerModule, NgFor, NgClass, NgStyle],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        {
-            provide: NG_VALUE_ACCESSOR,
-            useExisting: ColorPickerComponent,
-            multi: true
-        }
-    ]
+  standalone: true,
+  selector: 'app-color-picker',
+  templateUrl: './color-picker.component.html',
+  styleUrls: ['./color-picker.component.scss'],
+  imports: [ColorPickerModule, NgClass, NgStyle],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: ColorPickerComponent,
+      multi: true
+    }
+  ]
 })
 export class ColorPickerComponent implements ControlValueAccessor {
   @Input() styleClass?: string;

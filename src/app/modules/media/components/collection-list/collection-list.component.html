@@ -8,14 +8,14 @@
 
       <div class="tw-w-1/5">
         <div class="tw-aspect-w-2 tw-aspect-h-3">
-          <img *ngIf="collection.thumbnailPosterUrl; else noPoster"
-            class="tw-object-cover tw-rounded-lg tw-m-2 2md:tw-rounded-none 2md:tw-m-0"
-            [lazyLoad]="collection.thumbnailPosterUrl" [defaultImage]="collection.posterPlaceholder | thumbhashUrl"
-            [alt]="collection.name" errorImage="assets/images/media-poster-md.png">
-          <ng-template #noPoster>
+          @if (collection.thumbnailPosterUrl) {
+            <img class="tw-object-cover tw-rounded-lg tw-m-2 2md:tw-rounded-none 2md:tw-m-0"
+              [lazyLoad]="collection.thumbnailPosterUrl" [defaultImage]="collection.posterPlaceholder | thumbhashUrl"
+              [alt]="collection.name" errorImage="assets/images/media-poster-md.png">
+          } @else {
             <img class="tw-object-cover" lazyLoad="assets/images/media-poster-md.png"
               defaultImage="assets/images/media-poster-sm.png" [alt]="collection.name">
-          </ng-template>
+          }
         </div>
       </div>
 

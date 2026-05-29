@@ -6,8 +6,8 @@ import { SanitizeOptions } from '../interfaces';
 import { MarkedService } from './marked.service';
 
 @Pipe({
-    name: 'marked',
-    standalone: true
+  name: 'marked',
+  standalone: true,
 })
 export class MarkedPipe implements PipeTransform {
   constructor(private markedService: MarkedService) { }

@@ -20,12 +20,13 @@ interface CreateProductionForm {
 }
 
 @Component({
-    selector: 'app-create-production',
-    templateUrl: './create-production.component.html',
-    styleUrls: ['./create-production.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, DropdownModule, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ItemDataService, DestroyService]
+  standalone: true,
+  selector: 'app-create-production',
+  templateUrl: './create-production.component.html',
+  styleUrls: ['./create-production.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, DropdownModule, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ItemDataService, DestroyService]
 })
 export class CreateProductionComponent implements OnInit {
   createProductionForm: FormGroup<CreateProductionForm>;

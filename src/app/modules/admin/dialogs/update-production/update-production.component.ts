@@ -21,12 +21,13 @@ interface UpdateProductionForm {
 }
 
 @Component({
-    selector: 'app-update-production',
-    templateUrl: './update-production.component.html',
-    styleUrls: ['./update-production.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, DropdownModule, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [ItemDataService, DestroyService]
+  standalone: true,
+  selector: 'app-update-production',
+  templateUrl: './update-production.component.html',
+  styleUrls: ['./update-production.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, DropdownModule, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ItemDataService, DestroyService]
 })
 export class UpdateProductionComponent implements OnInit {
   isUpdatingProduction: boolean = false;

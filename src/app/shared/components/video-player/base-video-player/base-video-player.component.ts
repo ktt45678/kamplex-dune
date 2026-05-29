@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, OnDestroy, OnInit, output, Renderer2, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
-import { NgStyle, NgTemplateOutlet, NgClass, NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor } from '@angular/common';
+import { NgStyle, NgTemplateOutlet, NgClass } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -8,8 +8,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { patchState } from '@ngrx/signals';
-import type { DeepSignal } from '@ngrx/signals/src/deep-signal';
-import { isDASHProvider, isHLSProvider, LibASSTextRenderer } from 'vidstack';
+import { type DeepSignal } from '@ngrx/signals';
+import { isDASHProvider, isHLSProvider, LibASSTextRenderer, VideoQuality } from 'vidstack';
 import type { MediaEndedEvent, MediaPauseRequestEvent, MediaPlayRequestEvent, MediaProviderChangeEvent, MediaProviderSetupEvent, MediaSeekRequestEvent, MediaVolumeChangeEvent, PlayerSrc } from 'vidstack';
 import { MediaPlayerElement, MediaSliderThumbnailElement } from 'vidstack/elements';
 import { TranslocoTranslateFn } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ import { DestroyService } from '../../../../core/services';
 import { SelectOption } from '../../../../core/interfaces/primeng';
 import { AudioCodec, MediaBreakpoints, VideoCodec } from '../../../../core/enums';
 import { track_Id } from '../../../../core/utils';
-import type { PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from '../interfaces';
+import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from '../interfaces';
 import { VideoPlayerService } from '../video-player.service';
 import { VideoPlayerStore } from '../video-player.store';
 import { SUBTITLE_FALLBACK_FONT } from '../../../../../environments/config';
@@ -49,14 +49,15 @@ import { PlayCircleIconComponent } from '../icons/play-circle-icon/play-circle-i
 import { FocusTargetDirective } from '../../../directives/common-directive/focus-target/focus-target.directive';
 
 @Component({
-    selector: 'app-base-video-player, [appBaseVideoPlayer]',
-    templateUrl: './base-video-player.component.html',
-    styleUrl: './base-video-player.component.scss',
-    imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, SlideMenuOverlay, InputSwitchModule, SlideMenuItemCheckbox, ReactiveFormsModule, FormsModule, SlideMenuItem, NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor, SlideMenuItemRadio, SlideMenuItemButton, TooltipModule, SelectButtonModule, SkeletonComponent, SplitPipe, ThumbhashUrlPipe, QualityLabelPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService],
-    encapsulation: ViewEncapsulation.None,
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'app-base-video-player, [appBaseVideoPlayer]',
+  standalone: true,
+  templateUrl: './base-video-player.component.html',
+  styleUrl: './base-video-player.component.scss',
+  imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, SlideMenuOverlay, InputSwitchModule, SlideMenuItemCheckbox, ReactiveFormsModule, FormsModule, SlideMenuItem, SlideMenuItemRadio, SlideMenuItemButton, TooltipModule, SelectButtonModule, SkeletonComponent, SplitPipe, ThumbhashUrlPipe, QualityLabelPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService],
+  encapsulation: ViewEncapsulation.None,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
   track_Id = track_Id;
@@ -116,7 +117,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       if (!player) return;
       this.onPlayerAttach();
       this.playerInit.emit(player);
-    }, { allowSignalWrites: true });
+    });
     effect(() => {
       const playToastAnimEndSub = untracked(this.playerSettings.playToastAnimEndSub);
       if (playToastAnimEndSub)
@@ -127,7 +128,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
         this.renderer.removeClass(mediaPlayToastEl, 'media-play-toast-active');
       });
       patchState(this.videoPlayerStore.settingsState, { playToastAnimEndSub: animEndSub });
-    }, { allowSignalWrites: true });
+    });
   }
 
   ngOnInit(): void {
@@ -325,7 +326,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
     const player = this.player()!;
     if (!(isDASHProvider(player.provider) || isHLSProvider(player.provider))) return;
     const controlsAttributeName = 'data-touch-controls';
-    const click$ = fromEvent<MouseEvent>(player.provider.video, 'click');
+    const click$ = fromEvent<MouseEvent>(player.provider.video as HTMLVideoElement, 'click');
     const clearControlsTimeoutFn = () => {
       const touchControlsTimeout = this.playerSettings.touchControlsTimeout();
       if (touchControlsTimeout) {
@@ -412,7 +413,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       this.setPlayerTrack(null);
     } else if (this.playerSettings.subtitleTracks()) {
       const nextTrack = this.playerSettings.activeTrackValue() ?
-        this.playerSettings.subtitleTracks().find(t => t.lang === this.playerSettings.activeTrackValue()) :
+        this.playerSettings.subtitleTracks().find((t: KPSubtitleTrack) => t.lang === this.playerSettings.activeTrackValue()) :
         this.playerSettings.subtitleTracks()[0];
       if (nextTrack) {
         player.textTracks.getById(nextTrack._id)!.mode = 'showing';
@@ -488,7 +489,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       player.qualities.autoSelect();
       patchState(this.videoPlayerStore.settingsState, { activeQualityValue: 0 });
     } else {
-      const quality = this.playerStore.qualities().find(q => q.height === height)
+      const quality = this.playerStore.qualities().find((q: VideoQuality) => q.height === height)
       // Fallback to auto if quality not found
       if (!quality)
         return player.qualities.autoSelect();
@@ -504,7 +505,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       player.qualities.autoSelect();
       patchState(this.videoPlayerStore.settingsState, { activeQualityValue: 0 });
     } else {
-      const quality = this.playerStore.qualities().find(q => q.id === id)
+      const quality = this.playerStore.qualities().find((q: VideoQuality) => q.id === id)
       // Fallback to auto if quality not found
       if (!quality)
         return player.qualities.autoSelect();
@@ -521,7 +522,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       patchState(this.videoPlayerStore.settingsState, { showSubtitle: false });
     }
     if (lang !== null) {
-      const nextTrack = this.playerSettings.subtitleTracks().find(t => t.lang === lang);
+      const nextTrack = this.playerSettings.subtitleTracks().find((t: KPSubtitleTrack) => t.lang === lang);
       if (nextTrack) {
         player.textTracks.getById(nextTrack._id)!.mode = 'showing';
         patchState(this.videoPlayerStore.settingsState, { activeTrackValue: lang, showSubtitle: true });

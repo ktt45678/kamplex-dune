@@ -10,11 +10,12 @@ import { RouterLoaderComponent } from './shared/components/router-loader/router-
 import { SITE_NAME } from '../environments/config';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    imports: [RouterOutlet, ToastModule, RouterLoaderComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  imports: [RouterOutlet, ToastModule, RouterLoaderComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent implements OnInit {
   constructor(private router: Router, private title: Title, private viewportScroller: ViewportScroller,

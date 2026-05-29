@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, Renderer2 } from '@angular/core';
-import { NgIf, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
@@ -16,11 +16,12 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 
 @Component({
-    selector: 'app-history-card [history]',
-    templateUrl: './history-card.component.html',
-    styleUrls: ['./history-card.component.scss'],
-    imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, ProgressBarModule, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, NgClass, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-history-card [history]',
+  templateUrl: './history-card.component.html',
+  styleUrls: ['./history-card.component.scss'],
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, ProgressBarModule, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, NgClass, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HistoryCardComponent implements OnInit {
   @Input() history!: HistoryGroupable;

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, signal, untracked, viewChild, viewChildren } from '@angular/core';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -14,12 +14,13 @@ import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thu
 import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
 
 @Component({
-    selector: 'app-search-overlay',
-    templateUrl: './search-overlay.component.html',
-    styleUrl: './search-overlay.component.scss',
-    imports: [TranslocoDirective, InputTextModule, DynamicDialogModule, NgClass, RouterLink, NgIf, LazyLoadImageModule, TimePipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-search-overlay',
+  templateUrl: './search-overlay.component.html',
+  styleUrl: './search-overlay.component.scss',
+  imports: [TranslocoDirective, InputTextModule, DynamicDialogModule, NgClass, RouterLink, LazyLoadImageModule, TimePipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class SearchOverlayComponent {
   MediaType = MediaType;

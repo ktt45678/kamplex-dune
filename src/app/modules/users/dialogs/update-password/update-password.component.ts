@@ -23,12 +23,13 @@ interface UpdatePasswordForm {
 }
 
 @Component({
-    selector: 'app-update-password',
-    templateUrl: './update-password.component.html',
-    styleUrls: ['./update-password.component.scss'],
-    imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-update-password',
+  templateUrl: './update-password.component.html',
+  styleUrls: ['./update-password.component.scss'],
+  imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class UpdatePasswordComponent {
   updatePasswordForm: FormGroup<UpdatePasswordForm>;

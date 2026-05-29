@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, Renderer2, SimpleChanges } from '@angular/core';
-import { NgIf, NgStyle } from '@angular/common';
+import { NgStyle } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
@@ -16,11 +16,12 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 
 @Component({
-    selector: 'app-playlist-card [playlist]',
-    templateUrl: './playlist-card.component.html',
-    styleUrls: ['./playlist-card.component.scss'],
-    imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, NgStyle, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-playlist-card [playlist]',
+  templateUrl: './playlist-card.component.html',
+  styleUrls: ['./playlist-card.component.scss'],
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, NgStyle, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlaylistCardComponent implements OnInit, OnChanges {
   @Input() playlist!: Playlist;

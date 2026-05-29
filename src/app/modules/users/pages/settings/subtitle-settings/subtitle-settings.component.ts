@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { NgStyle, NgIf } from '@angular/common';
+import { NgStyle } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -32,24 +32,25 @@ interface UpdateSubtitleForm {
 }
 
 @Component({
-    selector: 'app-subtitle-settings',
-    templateUrl: './subtitle-settings.component.html',
-    styleUrls: ['./subtitle-settings.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, SliderAltModule, DisabledControlDirective, DropdownModule, ColorPickerComponent, NgStyle, NgIf, ButtonModule],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService],
-    animations: [
-        trigger('updateSubtitleToast', [
-            transition(':enter', [
-                style({ transform: 'translateY(100%)', opacity: 0 }),
-                animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-            ]),
-            transition(':leave', [
-                style({ transform: 'translateY(0)', opacity: 1 }),
-                animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-            ])
-        ])
-    ]
+  standalone: true,
+  selector: 'app-subtitle-settings',
+  templateUrl: './subtitle-settings.component.html',
+  styleUrls: ['./subtitle-settings.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, SliderAltModule, DisabledControlDirective, DropdownModule, ColorPickerComponent, NgStyle, ButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService],
+  animations: [
+    trigger('updateSubtitleToast', [
+      transition(':enter', [
+        style({ transform: 'translateY(100%)', opacity: 0 }),
+        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
+      ]),
+      transition(':leave', [
+        style({ transform: 'translateY(0)', opacity: 1 }),
+        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
+      ])
+    ])
+  ]
 })
 export class SubtitleSettingsComponent implements OnInit {
   currentUser: UserDetails | null = null;

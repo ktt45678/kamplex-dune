@@ -1,16 +1,16 @@
 <ng-container *transloco="let t">
   <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center">{{ t('admin.createEpisode.formHeader')
-    }}</h3>
+  }}</h3>
   <app-stepper #stepper [linear]="true" headerStyleClass="tw-mx-5 tw-my-4" aria-label="Create episode">
     <cdk-step [label]="t('admin.createEpisode.step1')" [stepControl]="createEpisodeForm" [completed]="!!episode"
       [editable]="true">
-      <ng-container *ngIf="!episode; else showUpdateEpisodeForm">
+      @if (!episode) {
         <form [formGroup]="createEpisodeForm" formHandler (ngSubmit)="onCreateEpisodeFormSubmit()">
           <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
             <div class="tw-flex tw-flex-wrap">
               <div class="tw-w-full md:tw-w-1/2">
                 <label for="episode-number" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
-                  t('admin.createEpisode.episodeNumber') }}</label>
+                t('admin.createEpisode.episodeNumber') }}</label>
                 <p-inputNumber formControlName="episodeNumber" class="tw-w-full" styleClass="tw-w-full"
                   id="episode-number" aria-describedby="episode-number-error" [min]="0" [max]="10000"
                   [showButtons]="true" inputId="minmax-buttons"
@@ -19,22 +19,22 @@
                 <small id="episode-number-error" class="p-error tw-text-xs tw-block tw-my-2"
                   [invalidControl]="createEpisodeForm.controls.episodeNumber">{{
                   createEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'createEpisode':'episodeNumber'
-                  }}</small>
+                }}</small>
               </div>
               <div class="tw-w-full md:tw-w-1/2 md:tw-pl-2">
                 <label for="runtime" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
-                  t('admin.createEpisode.runtime') }}</label>
+                t('admin.createEpisode.runtime') }}</label>
                 <p-inputMask formControlName="runtime" styleClass="tw-w-full" id="runtime"
                   aria-describedby="runtime-error" mask="99:99:99" slotChar="00:00:00"
                   [placeholder]="t('admin.createEpisode.runtimePlaceholder')">
                 </p-inputMask>
                 <small id="runtime-error" class="p-error tw-text-xs tw-block tw-my-2"
                   [invalidControl]="createEpisodeForm.controls.runtime">{{ createEpisodeForm.controls.runtime.errors
-                  | firstErrorKey:'createEpisode':'runtime' }}</small>
+                | firstErrorKey:'createEpisode':'runtime' }}</small>
               </div>
             </div>
             <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
-              t('admin.createEpisode.name') }}</label>
+            t('admin.createEpisode.name') }}</label>
             <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error"
               [placeholder]="t('admin.createEpisode.namePlaceholder')" pInputText>
             <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
@@ -96,8 +96,7 @@
             </div>
           </div>
         </form>
-      </ng-container>
-      <ng-template #showUpdateEpisodeForm>
+      } @else {
         <form [formGroup]="updateEpisodeForm" formHandler (ngSubmit)="onUpdateEpisodeFormSubmit()">
           <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
             <div class="tw-flex tw-flex-wrap">
@@ -111,7 +110,7 @@
                 </p-inputNumber>
                 <small id="episode-number-error" class="p-error tw-text-xs tw-block tw-my-2"
                   [invalidControl]="updateEpisodeForm.controls.episodeNumber">{{
-                  updateEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'updateEpisode':'episodeNumber'
+                    updateEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'updateEpisode':'episodeNumber'
                   }}</small>
               </div>
               <div class="tw-w-full md:tw-w-1/2 md:tw-pl-2">
@@ -133,16 +132,16 @@
               [placeholder]="t('admin.updateEpisode.namePlaceholder')" pInputText>
             <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
               [invalidControl]="updateEpisodeForm.controls.name">{{ updateEpisodeForm.controls.name.errors
-              | firstErrorKey:'updateEpisode':'name' }}</small>
+                | firstErrorKey:'updateEpisode':'name' }}</small>
             <label for="overview" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
-              t('admin.updateEpisode.overview') }}</label>
+                t('admin.updateEpisode.overview') }}</label>
             <textarea formControlName="overview" class="tw-w-full" id="overview" aria-describedby="overview-error"
               [placeholder]="t('admin.updateEpisode.overviewPlaceholder')" pInputTextarea [rows]="5"></textarea>
             <small id="overview-error" class="p-error tw-text-xs tw-block tw-my-2"
               [invalidControl]="updateEpisodeForm.controls.overview">{{ updateEpisodeForm.controls.overview.errors
-              | firstErrorKey:'updateEpisode':'overview' }}</small>
+                | firstErrorKey:'updateEpisode':'overview' }}</small>
             <label for="air-date" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
-              t('admin.updateEpisode.airDate') }}</label>
+                t('admin.updateEpisode.airDate') }}</label>
             <div id="air-date" formGroupName="airDate" class="dropdown-group tw-flex tw-flex-wrap tw-w-full"
               aria-describedby="air-date-error">
               <p-dropdown class="tw-w-full sm:tw-w-3/12" styleClass="tw-w-full" panelStyleClass="p-dropdown-sm"
@@ -160,7 +159,7 @@
             </div>
             <small id="air-date-error" class="p-error tw-text-xs tw-block tw-my-2"
               [invalidControl]="updateEpisodeForm.controls.airDate">{{ updateEpisodeForm.controls.airDate.errors
-              | firstErrorKey:'updateEpisode':'airDate' }}</small>
+                | firstErrorKey:'updateEpisode':'airDate' }}</small>
             <div class="tw-flex tw-flex-wrap">
               <div class="tw-w-full sm:tw-w-1/3">
                 <label for="visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">
@@ -192,41 +191,47 @@
             </div>
           </div>
         </form>
-      </ng-template>
+      }
     </cdk-step>
     <cdk-step [label]="t('admin.createEpisode.step2')" [optional]="true" [editable]="true"
       aria-label="Episode elements">
-      <div *ngIf="episode" class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-        <div class="tw-flex tw-items-center tw-px-8 tw-py-4 tw-bg-neutral-875 tw-rounded-md tw-shadow-sm">
-          <div class="tw-w-auto">
-            <p class="tw-text-lg tw-font-medium">{{ t('admin.createEpisode.addStillLabel') }}</p>
-            <p class="tw-text-sm">{{ t('admin.createEpisode.addStillDescription') }}</p>
-            <p *ngIf="hasStill" class="tw-text-sm tw-mt-2 tw-flex tw-items-center">
-              <i class="ms ms-cloud-done"></i>
-              <span class="tw-ml-1">{{ t('admin.createEpisode.stillAdded') }}</span>
-            </p>
+      @if (episode) {
+        <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
+          <div class="tw-flex tw-items-center tw-px-8 tw-py-4 tw-bg-neutral-875 tw-rounded-md tw-shadow-sm">
+            <div class="tw-w-auto">
+              <p class="tw-text-lg tw-font-medium">{{ t('admin.createEpisode.addStillLabel') }}</p>
+              <p class="tw-text-sm">{{ t('admin.createEpisode.addStillDescription') }}</p>
+              @if (hasStill) {
+                <p class="tw-text-sm tw-mt-2 tw-flex tw-items-center">
+                  <i class="ms ms-cloud-done"></i>
+                  <span class="tw-ml-1">{{ t('admin.createEpisode.stillAdded') }}</span>
+                </p>
+              }
+            </div>
+            <app-file-upload #stillFileUpload class="tw-ml-auto" accept=".jpg, .jpeg, .png" styleClass="tw-w-48 tw-h-20"
+              ariaLabel="Choose thumbnail" [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
+              (fileChange)="onInputStillChange($event)">
+            </app-file-upload>
           </div>
-          <app-file-upload #stillFileUpload class="tw-ml-auto" accept=".jpg, .jpeg, .png" styleClass="tw-w-48 tw-h-20"
-            ariaLabel="Choose thumbnail" [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
-            (fileChange)="onInputStillChange($event)">
-          </app-file-upload>
-        </div>
-        <div class="tw-flex tw-items-center tw-px-8 tw-py-4 tw-bg-neutral-875 tw-rounded-md tw-shadow-sm tw-mt-2">
-          <div class="tw-w-auto">
-            <p class="tw-text-lg tw-font-medium">{{ t('admin.createEpisode.addSubtitlesLabel') }}</p>
-            <p class="tw-text-sm">{{ t('admin.createEpisode.addSubtitlesDescription') }}</p>
-            <p *ngIf="subtitleCount" class="tw-text-sm tw-mt-2 tw-flex tw-items-center">
-              <i class="ms ms-subtitles"></i>
-              <span class="tw-ml-1">{{ t('admin.createEpisode.subtitlesAdded', { subtitleCount }) }}</span>
-            </p>
+          <div class="tw-flex tw-items-center tw-px-8 tw-py-4 tw-bg-neutral-875 tw-rounded-md tw-shadow-sm tw-mt-2">
+            <div class="tw-w-auto">
+              <p class="tw-text-lg tw-font-medium">{{ t('admin.createEpisode.addSubtitlesLabel') }}</p>
+              <p class="tw-text-sm">{{ t('admin.createEpisode.addSubtitlesDescription') }}</p>
+              @if (subtitleCount) {
+                <p class="tw-text-sm tw-mt-2 tw-flex tw-items-center">
+                  <i class="ms ms-subtitles"></i>
+                  <span class="tw-ml-1">{{ t('admin.createEpisode.subtitlesAdded', { subtitleCount }) }}</span>
+                </p>
+              }
+            </div>
+            <app-file-upload #subtitleFileUpload class="tw-ml-auto" accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz"
+              styleClass="tw-w-48 tw-h-20" ariaLabel="Choose a subtitle to upload"
+              [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
+              (fileChange)="showAddSubtitleDialog($event)">
+            </app-file-upload>
           </div>
-          <app-file-upload #subtitleFileUpload class="tw-ml-auto" accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz"
-            styleClass="tw-w-48 tw-h-20" ariaLabel="Choose a subtitle to upload"
-            [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
-            (fileChange)="showAddSubtitleDialog($event)">
-          </app-file-upload>
         </div>
-      </div>
+      }
       <div class="tw-flex tw-my-4 tw-px-7">
         <div class="tw-ml-auto">
           <button pButton type="button" [label]="t('admin.createEpisode.previous')"
@@ -239,14 +244,16 @@
       </div>
     </cdk-step>
     <cdk-step [label]="t('admin.createEpisode.step3')" [optional]="true" [editable]="true" aria-label="Episode source">
-      <div *ngIf="episode" class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-        <p class="tw-text-lg tw-font-medium tw-mb-2">{{ t('admin.createEpisode.addEpisodeSourceLabel') }}</p>
-        <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" styleClass="tw-max-w-xl tw-h-40 tw-mx-auto"
-          ariaLabel="Upload episode source" [label]="t('admin.createEpisode.chooseFile')"
-          [desciption]="t('admin.createEpisode.addEpisodeSourceDescription')" [disabled]="isUploadingSource"
-          (fileChange)="uploadSource($event)">
-        </app-file-upload>
-      </div>
+      @if (episode) {
+        <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
+          <p class="tw-text-lg tw-font-medium tw-mb-2">{{ t('admin.createEpisode.addEpisodeSourceLabel') }}</p>
+          <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" styleClass="tw-max-w-xl tw-h-40 tw-mx-auto"
+            ariaLabel="Upload episode source" [label]="t('admin.createEpisode.chooseFile')"
+            [desciption]="t('admin.createEpisode.addEpisodeSourceDescription')" [disabled]="isUploadingSource"
+            (fileChange)="uploadSource($event)">
+          </app-file-upload>
+        </div>
+      }
       <div class="tw-flex tw-my-4 tw-px-7">
         <div class="tw-ml-auto">
           <button pButton type="button" [label]="t('admin.createEpisode.previous')"

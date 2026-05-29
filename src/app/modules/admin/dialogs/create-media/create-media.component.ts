@@ -1,5 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, AfterViewInit } from '@angular/core';
-import { DOCUMENT, NgIf, NgTemplateOutlet, NgFor } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, AfterViewInit, DOCUMENT } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CdkStep, CdkStepperPrevious, CdkStepperNext } from '@angular/cdk/stepper';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
@@ -61,19 +61,20 @@ interface CreateMediaForm {
 interface UpdateMediaForm extends Omit<CreateMediaForm, 'type'> { }
 
 @Component({
-    selector: 'app-create-media',
-    templateUrl: './create-media.component.html',
-    styleUrls: ['./create-media.component.scss'],
-    imports: [TranslocoDirective, StepperComponent, CdkStep, NgIf, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, NgTemplateOutlet, RadioButtonModule, ButtonModule, AltAutoComplete, SharedModule, NgFor, ChipModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [
-        ItemDataService,
-        DestroyService,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useValue: 'common'
-        }
-    ]
+  standalone: true,
+  selector: 'app-create-media',
+  templateUrl: './create-media.component.html',
+  styleUrls: ['./create-media.component.scss'],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, NgTemplateOutlet, RadioButtonModule, ButtonModule, AltAutoComplete, SharedModule, ChipModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    ItemDataService,
+    DestroyService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: 'common'
+    }
+  ]
 })
 export class CreateMediaComponent implements OnInit, AfterViewInit {
   @ViewChild('stepper') stepper?: StepperComponent;

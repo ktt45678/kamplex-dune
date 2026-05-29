@@ -14,12 +14,13 @@ import { MediaListComponent } from '../../../../shared/components/media-list/med
 import { FeaturedMediaComponent } from '../../components/featured-media/featured-media.component';
 
 @Component({
-    selector: 'app-home',
-    templateUrl: './home.component.html',
-    styleUrls: ['./home.component.scss'],
-    imports: [TranslocoDirective, FeaturedMediaComponent, MediaListComponent, MediaTopComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DialogService]
+  standalone: true,
+  selector: 'app-home',
+  templateUrl: './home.component.html',
+  styleUrls: ['./home.component.scss'],
+  imports: [TranslocoDirective, FeaturedMediaComponent, MediaListComponent, MediaTopComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DialogService]
 })
 export class HomeComponent implements OnInit, OnDestroy {
   loadingFeaturedMedia: boolean = false;

@@ -20,12 +20,13 @@ interface UpdateUsernameForm {
 }
 
 @Component({
-    selector: 'app-update-username',
-    templateUrl: './update-username.component.html',
-    styleUrls: ['./update-username.component.scss'],
-    imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-update-username',
+  templateUrl: './update-username.component.html',
+  styleUrls: ['./update-username.component.scss'],
+  imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class UpdateUsernameComponent {
   updateUsernameForm: FormGroup<UpdateUsernameForm>;

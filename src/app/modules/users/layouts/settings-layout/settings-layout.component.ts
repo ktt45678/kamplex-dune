@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { NgIf } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MenuItem } from 'primeng/api';
@@ -12,12 +11,13 @@ import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom
 import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
 
 @Component({
-    selector: 'app-settings-layout',
-    templateUrl: './settings-layout.component.html',
-    styleUrls: ['./settings-layout.component.scss'],
-    imports: [TranslocoDirective, NgIf, TabMenuModule, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive, RouterOutlet],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService]
+  standalone: true,
+  selector: 'app-settings-layout',
+  templateUrl: './settings-layout.component.html',
+  styleUrls: ['./settings-layout.component.scss'],
+  imports: [TranslocoDirective, TabMenuModule, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive, RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DestroyService]
 })
 export class SettingsLayoutComponent implements OnInit {
   settingItems: MenuItem[] = [];

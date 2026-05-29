@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { NgIf, NgFor } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Checkbox, CheckboxModule } from 'primeng/checkbox';
@@ -21,12 +21,13 @@ import { DisabledControlDirective } from '../../directives/form-directive/disabl
 import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
 
 @Component({
-    selector: 'app-add-to-playlist',
-    templateUrl: './add-to-playlist.component.html',
-    styleUrls: ['./add-to-playlist.component.scss'],
-    imports: [TranslocoDirective, InputTextModule, NgIf, NgFor, CheckboxModule, ButtonModule, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PlaylistsService]
+  standalone: true,
+  selector: 'app-add-to-playlist',
+  templateUrl: './add-to-playlist.component.html',
+  styleUrls: ['./add-to-playlist.component.scss'],
+  imports: [TranslocoDirective, InputTextModule, CheckboxModule, ButtonModule, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [PlaylistsService]
 })
 export class AddToPlaylistComponent implements OnInit, OnDestroy {
   // Listen to input search keyup event with viewchild setter

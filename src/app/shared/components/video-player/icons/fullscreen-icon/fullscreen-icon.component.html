@@ -1,5 +1,5 @@
 <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="white">
-  <ng-container *ngIf="!active; else exitIconTpl">
+  @if (!active) {
     <g>
       <path d="m 10,16 2,0 0,-4 4,0 0,-2 L 10,10 l 0,6 0,0 z"></path>
     </g>
@@ -12,8 +12,7 @@
     <g>
       <path d="M 12,20 10,20 10,26 l 6,0 0,-2 -4,0 0,-4 0,0 z"></path>
     </g>
-  </ng-container>
-  <ng-template #exitIconTpl>
+  } @else {
     <g>
       <path d="m 20,26 2,0 0,-4 4,0 0,-2 -6,0 0,6 0,0 z"></path>
     </g>
@@ -26,5 +25,5 @@
     <g>
       <path d="m 22,14 0,-4 -2,0 0,6 6,0 0,-2 -4,0 0,0 z"></path>
     </g>
-  </ng-template>
+  }
 </svg>

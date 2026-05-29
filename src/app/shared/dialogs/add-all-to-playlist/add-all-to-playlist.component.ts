@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { NgIf, NgFor } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -21,11 +21,12 @@ interface AddAllItemsForm {
 }
 
 @Component({
-    selector: 'app-add-all-to-playlist',
-    templateUrl: './add-all-to-playlist.component.html',
-    styleUrls: ['./add-all-to-playlist.component.scss'],
-    imports: [TranslocoDirective, InputTextModule, NgIf, ReactiveFormsModule, FormHandlerDirective, NgFor, RadioButtonModule, DisabledControlDirective, ButtonModule, ProgressSpinnerModule],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-add-all-to-playlist',
+  templateUrl: './add-all-to-playlist.component.html',
+  styleUrls: ['./add-all-to-playlist.component.scss'],
+  imports: [TranslocoDirective, InputTextModule, ReactiveFormsModule, FormHandlerDirective, RadioButtonModule, DisabledControlDirective, ButtonModule, ProgressSpinnerModule, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
   // Listen to input search keyup event with viewchild setter

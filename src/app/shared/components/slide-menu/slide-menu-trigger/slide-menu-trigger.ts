@@ -1,5 +1,4 @@
-import { Directive, ElementRef, inject, OnDestroy } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Directive, ElementRef, inject, OnDestroy, DOCUMENT } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { _getEventTarget } from '@angular/cdk/platform';
 import { ConnectedPosition, FlexibleConnectedPositionStrategy, Overlay, OverlayConfig, STANDARD_DROPDOWN_ADJACENT_POSITIONS, STANDARD_DROPDOWN_BELOW_POSITIONS } from '@angular/cdk/overlay';
@@ -12,35 +11,35 @@ import { SLIDE_MENU } from '../slide-menu-interface';
 import { PARENT_OR_NEW_SLIDE_MENU_STACK_PROVIDER } from '../slide-menu-stack/slide-menu-stack';
 
 @Directive({
-    selector: '[slideMenuTriggerFor]',
-    exportAs: 'slideMenuTriggerFor',
-    host: {
-        'class': 'slide-menu-trigger',
-        '[attr.aria-haspopup]': 'menuTemplateRef ? "menu" : null',
-        '[attr.aria-expanded]': 'menuTemplateRef == null ? null : isOpen()',
-        '(focusin)': '_setHasFocus(true)',
-        '(focusout)': '_setHasFocus(false)',
-        '(keydown)': '_toggleOnKeydown($event)',
-        '(click)': 'toggle()',
-    },
-    inputs: [
-        'menuTemplateRef: slideMenuTriggerFor',
-        'menuPosition: menuPosition',
-        'menuRelativeTo: menuRelativeTo',
-        'offsetX: offsetX',
-        'offsetY: offsetY',
-        'lockedPosition: lockedPosition',
-        'flexibleDimensions: flexibleDimensions',
-        'backdropClass: backdropClass',
-        'fixedBottom: fixedBottom',
-        'menuData: menuTriggerData',
-    ],
-    outputs: ['opened: menuOpened', 'closed: menuClosed'],
-    providers: [
-        { provide: SLIDE_MENU_TRIGGER, useExisting: SlideMenuTriggerDirective },
-        PARENT_OR_NEW_SLIDE_MENU_STACK_PROVIDER,
-    ],
-    standalone: true
+  selector: '[slideMenuTriggerFor]',
+  exportAs: 'slideMenuTriggerFor',
+  host: {
+    'class': 'slide-menu-trigger',
+    '[attr.aria-haspopup]': 'menuTemplateRef ? "menu" : null',
+    '[attr.aria-expanded]': 'menuTemplateRef == null ? null : isOpen()',
+    '(focusin)': '_setHasFocus(true)',
+    '(focusout)': '_setHasFocus(false)',
+    '(keydown)': '_toggleOnKeydown($event)',
+    '(click)': 'toggle()',
+  },
+  inputs: [
+    'menuTemplateRef: slideMenuTriggerFor',
+    'menuPosition: menuPosition',
+    'menuRelativeTo: menuRelativeTo',
+    'offsetX: offsetX',
+    'offsetY: offsetY',
+    'lockedPosition: lockedPosition',
+    'flexibleDimensions: flexibleDimensions',
+    'backdropClass: backdropClass',
+    'fixedBottom: fixedBottom',
+    'menuData: menuTriggerData',
+  ],
+  outputs: ['opened: menuOpened', 'closed: menuClosed'],
+  providers: [
+    { provide: SLIDE_MENU_TRIGGER, useExisting: SlideMenuTriggerDirective },
+    PARENT_OR_NEW_SLIDE_MENU_STACK_PROVIDER,
+  ],
+  standalone: true
 })
 export class SlideMenuTriggerDirective extends SlideMenuTriggerBase implements OnDestroy {
   /** The document. */

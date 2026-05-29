@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { NgIf, NgFor, NgSwitch, NgSwitchCase } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -20,11 +20,12 @@ interface FindExtMediaForm {
 }
 
 @Component({
-    selector: 'app-add-ext-streams',
-    templateUrl: './add-ext-streams.component.html',
-    styleUrls: ['./add-ext-streams.component.scss'],
-    imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, ButtonModule, NgIf, NgFor, NgSwitch, NgSwitchCase, LazyLoadImageModule, ProgressSpinnerModule],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-add-ext-streams',
+  templateUrl: './add-ext-streams.component.html',
+  styleUrls: ['./add-ext-streams.component.scss'],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, ButtonModule, LazyLoadImageModule, ProgressSpinnerModule, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddExtStreamsComponent implements OnInit {
   @Output() onSelect = new EventEmitter<ExtStreamSelected>();

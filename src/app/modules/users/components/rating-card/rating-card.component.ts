@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, Renderer2 } from '@angular/core';
-import { NgIf } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
@@ -16,11 +15,12 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
 
 @Component({
-    selector: 'app-rating-card [rating]',
-    templateUrl: './rating-card.component.html',
-    styleUrls: ['./rating-card.component.scss'],
-    imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, NgIf, LazyLoadImageModule, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RelativeDatePipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-rating-card [rating]',
+  templateUrl: './rating-card.component.html',
+  styleUrls: ['./rating-card.component.scss'],
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RelativeDatePipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RatingCardComponent implements OnInit {
   @Input() rating!: RatingDetails;

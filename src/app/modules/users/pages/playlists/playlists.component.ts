@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2, ViewContainerRef } from '@angular/core';
-import { NgIf, NgFor, NgSwitch, NgSwitchCase, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ConfirmationService, SharedModule } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
@@ -10,7 +10,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { ButtonModule } from 'primeng/button';
 import { TranslocoService, TranslocoDirective } from '@ngneat/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { first, takeUntil } from 'rxjs';
 
 import { CursorPaginated, Playlist, PlaylistDetails, UserDetails } from '../../../../core/models';
@@ -28,12 +28,13 @@ import { PlaylistCardComponent } from '../../components/playlist-card';
 import { CreatePlaylistComponent } from '../../dialogs/create-playlist';
 
 @Component({
-    selector: 'app-playlists',
-    templateUrl: './playlists.component.html',
-    styleUrls: ['./playlists.component.scss'],
-    imports: [TranslocoDirective, NgIf, ButtonModule, SelectButtonModule, InfiniteScrollModule, NgFor, PlaylistCardComponent, TableModule, SharedModule, LazyLoadImageModule, NgSwitch, NgSwitchCase, TooltipModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PlaylistsService, DestroyService]
+  standalone: true,
+  selector: 'app-playlists',
+  templateUrl: './playlists.component.html',
+  styleUrls: ['./playlists.component.scss'],
+  imports: [TranslocoDirective, ButtonModule, SelectButtonModule, InfiniteScrollDirective, PlaylistCardComponent, TableModule, SharedModule, LazyLoadImageModule, TooltipModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [PlaylistsService, DestroyService]
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   track_Id = track_Id;

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -8,11 +8,12 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { AuthService } from '../../../../core/services';
 
 @Component({
-    selector: 'app-confirm-email',
-    templateUrl: './confirm-email.component.html',
-    styleUrls: ['./confirm-email.component.scss'],
-    imports: [TranslocoDirective, NgIf, ProgressSpinnerModule, RouterLink, ButtonModule],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  standalone: true,
+  selector: 'app-confirm-email',
+  templateUrl: './confirm-email.component.html',
+  styleUrls: ['./confirm-email.component.scss'],
+  imports: [TranslocoDirective, ProgressSpinnerModule, RouterLink, ButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ConfirmEmailComponent implements OnInit {
   id: string | null;

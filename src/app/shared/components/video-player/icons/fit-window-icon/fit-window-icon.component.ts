@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { NgIf } from '@angular/common';
 
 @Component({
     selector: 'player-fit-window-icon',
+    standalone: true,
     templateUrl: './fit-window-icon.component.html',
     styles: [],
-    imports: [NgIf],
+    imports: [],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FitWindowIconComponent {
