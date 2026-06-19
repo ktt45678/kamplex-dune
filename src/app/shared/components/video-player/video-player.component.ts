@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, viewChild, effect, signal, computed, input, output } from '@angular/core';
+import { NgStyle } from '@angular/common';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Platform } from '@angular/cdk/platform';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
@@ -10,12 +11,12 @@ import { isEqual } from 'lodash-es';
 import { debounceTime, filter, first, forkJoin, fromEvent, Observable, of, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
 
 import type { MediaDetails, MediaStream, UserSettings } from '../../../core/models';
-import type { UpdateUserSettingsDto } from '../../../core/dto/users';
+import type { SubtitleOptions, UpdateUserSettingsDto } from '../../../core/dto/users';
 import type { LocalPlayerSettings } from '../../../core/interfaces/video-player';
 import { AuthService, DestroyService, UsersService } from '../../../core/services';
-import { AudioCodec, MediaStorageType, MediaType, VideoCodec } from '../../../core/enums';
+import { AudioCodec, FontWeight, MediaStorageType, MediaType, VideoCodec } from '../../../core/enums';
 import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, track_Id } from '../../../core/utils';
-import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailFrame, ThumbnailStore } from './interfaces';
+import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, SubtitleStore, ThumbnailFrame, ThumbnailStore } from './interfaces';
 import { VideoPlayerService } from './video-player.service';
 import { VideoPlayerStore } from './video-player.store';
 import { BaseVideoPlayerComponent } from './base-video-player/base-video-player.component';
@@ -101,6 +102,7 @@ export class VideoPlayerComponent implements OnInit {
   playerSettings: DeepSignal<PlayerSettings>;
   playerSupports: DeepSignal<PlayerSupports>;
   playerStore: DeepSignal<PlayerStore>;
+  subtitleStore: DeepSignal<SubtitleStore>;
   thumbnailStore: DeepSignal<ThumbnailStore>;
 
   streamData?: MediaStream;
@@ -116,6 +118,7 @@ export class VideoPlayerComponent implements OnInit {
     this.playerSettings = this.videoPlayerStore.settingsState;
     this.playerSupports = this.videoPlayerStore.supportsState;
     this.playerStore = this.videoPlayerStore.storeState;
+    this.subtitleStore = this.videoPlayerStore.subtitleStoreState;
     this.thumbnailStore = this.videoPlayerStore.thumbnailStoreState;
     // Run on player attach
     effect(() => {
@@ -163,8 +166,8 @@ export class VideoPlayerComponent implements OnInit {
     toObservable(this.pendingLocalSettings).pipe(
       filter(() => this.localSettingsLoaded),
       debounceTime(2000),
-      filter(updateLocalSettings => !isEqual(updateLocalSettings.player, this.localSettings()?.player)),
-      tap(updateLocalSettings => this.videoPlayerService.updateLocalSettings(updateLocalSettings)),
+      filter(updateLocalSettings => !isEqual(updateLocalSettings, this.localSettings())),
+      tap(updateLocalSettings => this.updateLocalSettings(updateLocalSettings)),
       takeUntil(this.destroyService)
     ).subscribe();
   }
@@ -242,6 +245,7 @@ export class VideoPlayerComponent implements OnInit {
         audioSurround: userSettings.player.audioSurround,
         quality: userSettings.player.quality,
         subtitle: userSettings.player.subtitle,
+        subtitleLang: userSettings.player.subtitleLang,
         volume: userSettings.player.volume,
         autoNext: userSettings.player.autoNext,
         prefAudioLang: userSettings.player.prefAudioLang,
@@ -273,7 +277,7 @@ export class VideoPlayerComponent implements OnInit {
     if (localSettings.player) {
       if (localSettings.player.speed != undefined && localSettings.player.speed >= 0)
         patchState(this.videoPlayerStore.settingsState, { activeSpeedValue: localSettings.player.speed / 100 });
-      if (localSettings.player.muted)
+      if (localSettings.player.muted != undefined)
         patchState(this.videoPlayerStore.settingsState, { isMuted: localSettings.player.muted });
       if (localSettings.player.audioGain != undefined)
         patchState(this.videoPlayerStore.settingsState, { audioGain: localSettings.player.audioGain });
@@ -285,6 +289,8 @@ export class VideoPlayerComponent implements OnInit {
         patchState(this.videoPlayerStore.settingsState, { activeQualityValue: localSettings.player.quality });
       if (localSettings.player.subtitle != undefined)
         patchState(this.videoPlayerStore.settingsState, { showSubtitle: localSettings.player.subtitle });
+      if (localSettings.player.subtitleLang !== undefined)
+        patchState(this.videoPlayerStore.settingsState, { activeTrackValue: localSettings.player.subtitleLang });
       if (localSettings.player.volume != undefined)
         patchState(this.videoPlayerStore.settingsState, { activeVolume: localSettings.player.volume / 100 });
       if (localSettings.player.autoNext != undefined)
@@ -299,7 +305,7 @@ export class VideoPlayerComponent implements OnInit {
         patchState(this.videoPlayerStore.settingsState, { prefSubtitleLangList: localSettings.player.prefSubtitleLangList });
     }
     if (localSettings.subtitle) {
-      this.updateSubtitleStyles();
+      this.applySubtitleOptions(localSettings.subtitle);
     }
   }
 
@@ -460,7 +466,8 @@ export class VideoPlayerComponent implements OnInit {
       player.volume = this.playerSettings.activeVolume();
       // Set audio track when the source is changed
       if (this.playerSettings.activeAudioLang()) {
-        this.setAudioTrackByLang(this.playerSettings.activeAudioLang()!, this.playerSettings.initAudioValue());
+        this.setAudioTrackByLang(this.playerSettings.activeAudioLang()!,
+          this.playerSettings.activeAudioCodec() ?? this.playerSettings.initAudioValue());
       }
       // Set video quality when the source is changed
       if (this.playerSettings.activeQualityValue() > 0) {
@@ -509,7 +516,15 @@ export class VideoPlayerComponent implements OnInit {
       audioTrack = audioTracks[0];
     if (audioTrack) {
       audioTrack.selected = true;
-      patchState(this.videoPlayerStore.settingsState, { activeAudioLang: audioTrack.language });
+      const audioTrackCodec = Number(audioTrack.label.split(' - ')[2]) || 1;
+      const isSurroundAudio = [AudioCodec.AAC_SURROUND, AudioCodec.OPUS_SURROUND].includes(audioTrackCodec);
+      patchState(this.videoPlayerStore.settingsState, {
+        activeAudioLang: audioTrack.language,
+        activeAudioCodec: audioTrackCodec,
+        isSurroundAudio,
+        initAudioValue: audioTrackCodec,
+        initAudioSurround: isSurroundAudio
+      });
     }
   }
 
@@ -528,6 +543,15 @@ export class VideoPlayerComponent implements OnInit {
       audioTrack = filteredAudioTracks[0];
     if (audioTrack) {
       audioTrack.selected = true;
+      const audioTrackCodec = Number(audioTrack.label.split(' - ')[2]) || 1;
+      const isSurroundAudio = [AudioCodec.AAC_SURROUND, AudioCodec.OPUS_SURROUND].includes(audioTrackCodec);
+      patchState(this.videoPlayerStore.settingsState, {
+        activeAudioLang: audioTrack.language,
+        activeAudioCodec: audioTrackCodec,
+        isSurroundAudio,
+        initAudioValue: audioTrackCodec,
+        initAudioSurround: isSurroundAudio
+      });
     }
   }
 
@@ -576,34 +600,70 @@ export class VideoPlayerComponent implements OnInit {
   updateUserSettings(updateUserSettingsDto: UpdateUserSettingsDto): Observable<UserSettings | null> {
     if (!this.authService.currentUser) return of(null);
     return this.usersService.updateSettings(this.authService.currentUser!._id, updateUserSettingsDto).pipe(tap(settings => {
+      if (!settings) return;
       this.authService.currentUser = {
         ...this.authService.currentUser!,
         settings: { ...settings }
       };
+      this.userSettings.set(settings);
       this.ref.markForCheck();
     }));
   }
 
-  updateSubtitleStyles(): void {
-    if (!this.localSettings()?.subtitle) return;
-    const settings = this.localSettings()!.subtitle!;
-    const textColor = settings.textColor != undefined ? ('#' + settings.textColor.toString(16)) : null;
-    const backgroundColor = settings.bgColor != undefined ? ('#' + settings.bgColor.toString(16)) : null;
-    const windowColor = settings.winColor != undefined ? ('#' + settings.winColor.toString(16)) : null;
+  updateLocalSettings(localSettings: LocalPlayerSettings): void {
+    const updatedLocalSettings = this.videoPlayerService.updateLocalSettings(localSettings);
+    this.localSettings.set(updatedLocalSettings);
+  }
+
+  persistSubtitleOptions(): void {
+    if (!this.subtitleStore.dirty()) return;
+    const subtitleOptions = { ...this.subtitleStore.options() };
+    const localSettings: LocalPlayerSettings = {
+      player: this.localSettings()?.player,
+      subtitle: subtitleOptions
+    };
+    this.updateLocalSettings(localSettings);
+    patchState(this.videoPlayerStore.subtitleStoreState, { dirty: false });
+    if (this.authService.currentUser) {
+      this.updateUserSettings({ subtitle: subtitleOptions }).pipe(first()).subscribe();
+    }
+  }
+
+  applySubtitleOptions(settings: SubtitleOptions): void {
+    patchState(this.videoPlayerStore.subtitleStoreState, {
+      options: {
+        fontSize: settings.fontSize ?? 100,
+        fontFamily: settings.fontFamily ?? null,
+        fontWeight: settings.fontWeight ?? FontWeight.NORMAL,
+        textColor: settings.textColor ?? null,
+        textAlpha: settings.textAlpha ?? 100,
+        textEdge: settings.textEdge ?? null,
+        bgColor: settings.bgColor ?? null,
+        bgAlpha: settings.bgAlpha ?? 100,
+        winColor: settings.winColor ?? null,
+        winAlpha: settings.winAlpha ?? 100
+      }
+    });
+    patchState(this.videoPlayerStore.settingsState, { subtitleStyles: this.createSubtitleStyles(settings) });
+  }
+
+  createSubtitleStyles(settings: SubtitleOptions): NgStyle['ngStyle'] {
     const textAlpha = settings.textAlpha != undefined ? settings.textAlpha : 100;
     const backgroundAlpha = settings.bgAlpha != undefined ? settings.bgAlpha : 100;
     const windowAlpha = settings.winAlpha != undefined ? settings.winAlpha : 100;
-    patchState(this.videoPlayerStore.settingsState, {
-      subtitleStyles: {
-        'font-family': getFontFamily(settings.fontFamily),
-        '--cue-font-size-scale': (settings.fontSize || 100) / 100,
-        '--cue-color': prepareColor(textColor, textAlpha),
-        '--cue-font-weight': scaleFontWeight(settings.fontWeight),
-        '--cue-text-shadow': getTextEdgeStyle(settings.textEdge),
-        '--cue-bg-color': prepareColor(backgroundColor, backgroundAlpha, 'transparent'),
-        '--cue-window-color': prepareColor(windowColor, windowAlpha, 'transparent')
-      }
-    });
+    return {
+      'font-family': getFontFamily(settings.fontFamily),
+      '--cue-font-size-scale': (settings.fontSize || 100) / 100,
+      '--cue-color': prepareColor(this.toHexColor(settings.textColor), textAlpha),
+      '--cue-font-weight': scaleFontWeight(settings.fontWeight),
+      '--cue-text-shadow': getTextEdgeStyle(settings.textEdge),
+      '--cue-bg-color': prepareColor(this.toHexColor(settings.bgColor), backgroundAlpha, 'transparent'),
+      '--cue-window-color': prepareColor(this.toHexColor(settings.winColor), windowAlpha, 'transparent')
+    };
+  }
+
+  toHexColor(value?: number | null): string | null {
+    return value != undefined ? '#' + value.toString(16).padStart(6, '0') : null;
   }
 
   registerMediaSession(): void {

@@ -4,14 +4,15 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { signalState } from '@ngrx/signals';
 import { Subject } from 'rxjs';
 
-import { PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from './interfaces';
-import { MediaBreakpoints } from '../../../core/enums';
+import { PlayerSettings, PlayerStore, PlayerSupports, SubtitleStore, ThumbnailStore } from './interfaces';
+import { FontWeight, MediaBreakpoints } from '../../../core/enums';
 
 @Injectable()
 export class VideoPlayerStore {
   readonly settingsState = signalState<PlayerSettings>(this.initPlayerSettings());
   readonly storeState = signalState<PlayerStore>(this.initPlayerStore());
   readonly supportsState = signalState<PlayerSupports>(this.initPlayerSupports());
+  readonly subtitleStoreState = signalState<SubtitleStore>(this.initSubtitleStore());
   readonly thumbnailStoreState = signalState<ThumbnailStore>(this.initThumbnailStore());
 
   constructor(@Inject(DOCUMENT) private document: Document, private platform: Platform,
@@ -99,6 +100,24 @@ export class VideoPlayerStore {
       isTouchDevice: isTouchDevice,
       hlsOpus: !this.platform.SAFARI,
       av1: videoEl.canPlayType('video/webm; codecs="av01.0.04M.08"') !== '' || videoEl.canPlayType('video/mp4; codecs="av01.0.04M.08"') !== ''
+    };
+  }
+
+  initSubtitleStore(): SubtitleStore {
+    return {
+      options: {
+        fontSize: 100,
+        fontFamily: null,
+        fontWeight: FontWeight.NORMAL,
+        textColor: null,
+        textAlpha: 100,
+        textEdge: null,
+        bgColor: null,
+        bgAlpha: 100,
+        winColor: null,
+        winAlpha: 100
+      },
+      dirty: false
     };
   }
 

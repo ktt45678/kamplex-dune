@@ -5,6 +5,7 @@
     "audio": "Audio track",
     "quality": "Quality",
     "subtitle": "Subtitle",
+    "options": "Options",
     "back": "Back"
   },
   "audioOptions": {
@@ -33,6 +34,29 @@
   },
   "subtitles": {
     "off": "Off"
+  },
+  "subtitleOptions": {
+    "title": "Subtitle options",
+    "fontSize": "Font size",
+    "fontFamily": "Font family",
+    "fontWeight": "Font weight",
+    "textColor": "Text color",
+    "textAlpha": "Text opacity",
+    "textEdge": "Text edge",
+    "bgColor": "Background color",
+    "bgAlpha": "Background opacity",
+    "winColor": "Window color",
+    "winAlpha": "Window opacity"
+  },
+  "subtitleColorOptions": {
+    "default": "Default",
+    "black": "Black",
+    "green": "Green",
+    "yellow": "Yellow",
+    "red": "Red",
+    "gray": "Gray",
+    "white": "White",
+    "custom": "Custom"
   },
   "qualities": {
     "auto": "Auto"

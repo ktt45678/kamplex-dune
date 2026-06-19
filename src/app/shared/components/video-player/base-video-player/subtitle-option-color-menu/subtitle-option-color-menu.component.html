@@ -1,0 +1,33 @@
+<button slideMenuItemButton class="tw-w-full" (menuItemTriggered)="setColor(null)">
+  @if (value() === null) {
+    <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
+  } @else {
+    <span class="tw-w-5 tw-mr-3"></span>
+  }
+  <span>{{ t()('player.subtitleColorOptions.default') }}</span>
+</button>
+@for (color of colors(); track color.value) {
+  <button slideMenuItemButton class="tw-w-full" (menuItemTriggered)="setColor(color.value)">
+    @if (value()?.toLowerCase() === color.value.toLowerCase()) {
+      <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
+    } @else {
+      <span class="tw-w-5 tw-mr-3"></span>
+    }
+    <span>{{ color.label }}</span>
+    <span class="tw-ml-auto tw-h-6 tw-w-6 tw-rounded-sm tw-border tw-border-white tw-border-opacity-50"
+      [ngStyle]="{ 'background-color': color.value }"></span>
+  </button>
+}
+<!-- <div class="slide-menu-item slide-menu-button tw-relative tw-flex tw-w-full tw-items-center">
+  <i class="ms ms-colorize"></i>
+  <span>{{ t()('player.subtitleColorOptions.custom') }}</span>
+  @if (value()) {
+    <span class="tw-ml-auto tw-h-6 tw-w-6 tw-rounded-sm tw-border tw-border-white tw-border-opacity-50"
+      [ngStyle]="{ 'background-color': value() }"></span>
+  }
+  <p-colorPicker #customColorPicker class="player-subtitle-color-picker" styleClass="player-subtitle-color-picker-control"
+    inputStyleClass="player-subtitle-color-picker-input" [appendTo]="colorPickerAppendTo()" [baseZIndex]="10000"
+    [autoZIndex]="false" [initColor]="value() || '#ffffff'" (pointerdown)="prepareCustomColorPicker()"
+    (click)="prepareCustomColorPicker()" (onChange)="setCustomColor($event.value)">
+  </p-colorPicker>
+</div> -->

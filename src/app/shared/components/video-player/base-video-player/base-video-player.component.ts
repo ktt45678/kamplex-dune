@@ -1,11 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, OnDestroy, OnInit, output, Renderer2, signal, untracked, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, OnDestroy, OnInit, output, Renderer2, untracked, viewChild, ViewEncapsulation } from '@angular/core';
 import { NgStyle, NgTemplateOutlet, NgClass } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TooltipModule } from 'primeng/tooltip';
-import { InputSwitchModule } from 'primeng/inputswitch';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { patchState } from '@ngrx/signals';
 import { type DeepSignal } from '@ngrx/signals';
@@ -19,22 +15,14 @@ import 'vidstack/player/ui';
 import { buffer, debounceTime, filter, first, fromEvent, merge, Subject, takeUntil } from 'rxjs';
 
 import { DestroyService } from '../../../../core/services';
-import { SelectOption } from '../../../../core/interfaces/primeng';
-import { AudioCodec, MediaBreakpoints, VideoCodec } from '../../../../core/enums';
+import { MediaBreakpoints, VideoCodec } from '../../../../core/enums';
 import { track_Id } from '../../../../core/utils';
 import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from '../interfaces';
 import { VideoPlayerService } from '../video-player.service';
 import { VideoPlayerStore } from '../video-player.store';
 import { SUBTITLE_FALLBACK_FONT } from '../../../../../environments/config';
-import { QualityLabelPipe } from '../pipes/quality-label.pipe';
 import { ThumbhashUrlPipe } from '../../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SplitPipe } from '../../../pipes/string-pipe/split/split.pipe';
 import { SkeletonComponent } from '../../skeleton/skeleton.component';
-import { SlideMenuItemButton } from '../../slide-menu/slide-menu-item-button/slide-menu-item-button';
-import { SlideMenuItemRadio } from '../../slide-menu/slide-menu-item-radio/slide-menu-item-radio';
-import { SlideMenuItem } from '../../slide-menu/slide-menu-item/slide-menu-item';
-import { SlideMenuItemCheckbox } from '../../slide-menu/slide-menu-item-checkbox/slide-menu-item-checkbox';
-import { SlideMenuOverlay } from '../../slide-menu/slide-menu-overlay/slide-menu-overlay';
 import { SettingsIconComponent } from '../icons/settings-icon/settings-icon.component';
 import { SlideMenuTriggerDirective } from '../../slide-menu/slide-menu-trigger/slide-menu-trigger';
 import { SubtitleIconComponent } from '../icons/subtitle-icon/subtitle-icon.component';
@@ -47,13 +35,14 @@ import { FillIconComponent } from '../icons/fill-icon/fill-icon.component';
 import { MuteIconComponent } from '../icons/mute-icon/mute-icon.component';
 import { PlayCircleIconComponent } from '../icons/play-circle-icon/play-circle-icon.component';
 import { FocusTargetDirective } from '../../../directives/common-directive/focus-target/focus-target.directive';
+import { PlayerSettingsMenuComponent } from './player-settings-menu/player-settings-menu.component';
 
 @Component({
   selector: 'app-base-video-player, [appBaseVideoPlayer]',
   standalone: true,
   templateUrl: './base-video-player.component.html',
   styleUrl: './base-video-player.component.scss',
-  imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, SlideMenuOverlay, InputSwitchModule, SlideMenuItemCheckbox, ReactiveFormsModule, FormsModule, SlideMenuItem, SlideMenuItemRadio, SlideMenuItemButton, TooltipModule, SelectButtonModule, SkeletonComponent, SplitPipe, ThumbhashUrlPipe, QualityLabelPipe],
+  imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, PlayerSettingsMenuComponent, SkeletonComponent, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   encapsulation: ViewEncapsulation.None,
@@ -73,6 +62,7 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
   requestFitWindow = output<boolean>();
   requestNext = output<void>();
   requestPrev = output<void>();
+  settingsMenuClosed = output<void>();
 
   canNavigateMedia = computed(() => this.canReqPrev() || this.canReqNext());
   player = computed(() => this.playerChild()?.nativeElement || null);
@@ -87,13 +77,6 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
   playerSupports: DeepSignal<PlayerSupports>;
   playerStore: DeepSignal<PlayerStore>;
   thumbnailStore: DeepSignal<ThumbnailStore>;
-
-  audioGainOptions = [
-    { label: '100%', value: 1 },
-    { label: '200%', value: 2 }
-  ];
-  audioCodecOptions = signal<SelectOption[]>([]);
-  audioChannelOptions = signal<SelectOption[]>([]);
 
   private renderer = inject(Renderer2);
   private platform = inject(Platform);
@@ -137,18 +120,6 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       const isTouchDevice = (('ontouchstart' in window) || (navigator.maxTouchPoints > 0));
       patchState(this.videoPlayerStore.supportsState, { isMobile: (!state.matches && isTouchDevice) || isMobilePlatform });
     });
-    this.audioCodecOptions.set([
-      { label: this.t()('player.audioCodecOptions.off'), value: 1 },
-      { label: this.t()('player.audioCodecOptions.auto'), value: 2 },
-      { label: this.t()('player.audioCodecOptions.aac'), value: 3 },
-      { label: this.t()('player.audioCodecOptions.opus'), value: 4 }
-    ]);
-    this.audioChannelOptions.set([
-      { label: this.t()('player.audioChannelOptions.off'), value: 1 },
-      { label: this.t()('player.audioChannelOptions.auto'), value: 2 },
-      { label: this.t()('player.audioChannelOptions.stereo'), value: 3 },
-      { label: this.t()('player.audioChannelOptions.surround'), value: 4 }
-    ]);
   }
 
   private onPlayerAttach() {
@@ -429,56 +400,13 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
 
   toggleMenu(open: boolean) {
     patchState(this.videoPlayerStore.settingsState, { isMenuOpen: open });
+    if (!open)
+      this.settingsMenuClosed.emit();
   }
 
   unsetPlayerSource(): void {
     if (!this.player()) return;
     this.player()!.src = '';
-  }
-
-  setPlaybackSpeed(speed: number = 1): void {
-    if (!this.player()) return;
-    this.player()!.playbackRate = speed;
-    patchState(this.videoPlayerStore.settingsState, { activeSpeedValue: speed });
-  }
-
-  // setAudioGainWithScale(gain: number = 1, scale: number): void {
-  //   const gainValue = Math.ceil(gain / scale);
-  //   this.setAudioGain(gainValue);
-  // }
-
-  setAudioGain(gain: number = 1): void {
-    const player = this.player();
-    if (!player) return;
-    // Since gain = 1 will set audioGain to null, only check same value if > 1
-    if ((player.state.audioGain === gain) || (!player.state.audioGain && gain === 1)) return;
-    player.setAudioGain(gain);
-    patchState(this.videoPlayerStore.settingsState, { audioGain: gain });
-  }
-
-  setAudioCodecOption(option: number = 2): void {
-    // 1: Off, 2: Auto, 3: AAC, 4: Opus
-    patchState(this.videoPlayerStore.settingsState, { audioCodecOption: option });
-  }
-
-  setAudioChannelOption(option: number = 2): void {
-    // 1: Off, 2: Auto, 3: Stereo, 4: Surround
-    patchState(this.videoPlayerStore.settingsState, { audioChannelOption: option });
-  }
-
-  changeAudioTrack(index: number): void {
-    const player = this.player()!;
-    if (!player || player.audioTracks.readonly) return;
-    const audioTrack = player.audioTracks[index];
-    if (!audioTrack) return;
-    audioTrack.selected = true;
-    const audioTrackCodec = Number(audioTrack.label.split(' - ')[2]) || 1;
-    const isSurroundAudio = [AudioCodec.AAC_SURROUND, AudioCodec.OPUS_SURROUND].includes(audioTrackCodec);
-    patchState(this.videoPlayerStore.settingsState, {
-      activeAudioLang: audioTrack.language,
-      activeAudioCodec: audioTrackCodec,
-      isSurroundAudio: isSurroundAudio
-    });
   }
 
   changeVideoQuality(height: number): void {
@@ -532,10 +460,6 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
     } else {
       patchState(this.videoPlayerStore.settingsState, { showSubtitle: false });
     }
-  }
-
-  toggleAutoNext(value: boolean): void {
-    patchState(this.videoPlayerStore.settingsState, { autoNext: value });
   }
 
   seekTime(value: number): void {

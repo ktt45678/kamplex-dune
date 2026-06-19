@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <div #basePlayerComponent appBaseVideoPlayer [t]="t" [canFitWindow]="canFitWindow()" [canReqPrev]="canReqPrev()"
     [canReqNext]="canReqNext()" [source]="playerSrc()" (requestPrev)="togglePrev()" (requestNext)="toggleNext()"
-    (requestFitWindow)="toggleFullwindow()" (onEnded)="handleMediaEnded()">
+    (requestFitWindow)="toggleFullwindow()" (onEnded)="handleMediaEnded()" (settingsMenuClosed)="persistSubtitleOptions()">
   </div>
 </ng-container>
