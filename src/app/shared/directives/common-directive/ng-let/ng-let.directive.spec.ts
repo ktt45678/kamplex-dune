@@ -1,5 +1,5 @@
 //https://github.com/nigrosimone/ng-let/blob/main/projects/ng-let/src/lib/ng-let.spec.ts
-import { Component, DebugElement } from '@angular/core';
+import { Component, DebugElement, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 import { CommonDirectiveModule } from '../common-directive.module';
@@ -7,6 +7,7 @@ import { CommonDirectiveModule } from '../common-directive.module';
 @Component({
   standalone: true,
   template: '<div><ng-container *ngLet="value as data">{{data}}</ng-container><ng-container *ngLet="value; let data">{{data}}</ng-container></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonDirectiveModule]
 })
 class TestSimpleComponent {
@@ -39,6 +40,7 @@ describe('NgLet: simple', () => {
 
 @Component({
   template: '<div *ngLet="value | async as data">{{data}}</div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonDirectiveModule]
 })
 class TestAsyncComponent {
@@ -72,6 +74,7 @@ describe('NgLet: async', () => {
 // tslint:disable-next-line: max-line-length
 @Component({
   template: '<div *ngLet="value as data"><ng-container *ngLet="nestedValue as nestedData">{{data}}-{{nestedData}}</ng-container></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonDirectiveModule]
 })
 class TestNestedComponent {
