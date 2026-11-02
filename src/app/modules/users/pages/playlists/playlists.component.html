@@ -1,120 +1,124 @@
 <ng-container *transloco="let t">
-  <div class="tw-my-4 tw-mx-2">
-    <div class="tw-flex">
+  <div class="my-4 mx-2">
+    <div class="flex">
       @if (currentUser) {
-        <button pButton [label]="t('media.playlists.create')" icon="ms ms-add"
-          class="p-button p-button-sm p-button-shrink" (click)="showCreatePlaylistDialog()">
-        </button>
+        <button snButton icon="add" (click)="showCreatePlaylistDialog()"
+          size="sm">{{ t('media.playlists.create') }}</button>
       }
-      <p-selectButton [options]="[ { icon: 'ms ms-grid-view', value: 1 }, { icon: 'ms ms-list', value: 2 } ]"
-        [initValue]="listViewMode" optionLabel="label" optionValue="value" class="tw-ml-auto" styleClass="p-button-sm"
-        (onChange)="listViewMode = $event.value">
-      </p-selectButton>
+      <sn-select-button [value]="listViewMode" (valueChange)="listViewMode = $any($event)" class="ml-auto">
+        <button snSelectOption [value]="1"><i class="ms ms-grid-view"></i></button>
+        <button snSelectOption [value]="2"><i class="ms ms-list"></i></button>
+      </sn-select-button>
     </div>
     @if (loadingPlaylists) {
-      <p>Loading...</p>
+      <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 mt-2">
+        @for (s of skeletonArray; track $index) {
+          <div class="px-1.5 py-2">
+            <app-skeleton styleClass="w-full aspect-video rounded-md"></app-skeleton>
+            <app-skeleton styleClass="mt-2 rounded" width="80%" height="0.8rem"></app-skeleton>
+          </div>
+        }
+      </div>
     } @else {
       @if (playlistList && playlistList.results && playlistList.results.length) {
-        <div class="tw-mt-2" infiniteScroll [infiniteScrollDistance]="2"
+        <div class="mt-2" infiniteScroll [infiniteScrollDistance]="2"
           [infiniteScrollDisabled]="!playlistList.hasNextPage" (scrolled)="onScroll()">
           @if (listViewMode === 1) {
-            <div class="tw-text-white tw-grid tw-grid-cols-2 xs:tw-grid-cols-3 md:tw-grid-cols-4 lg:tw-grid-cols-5 xl:tw-grid-cols-6
-            tw-my-2">
-              @for (playlist of playlistList.results; track track_Id($index, playlist)) {
-                <app-playlist-card #playlistCard
-                  [playlist]="playlist" (onAddAllToPlaylist)="showAddAllToPlaylistDialog($event)"
+            <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 my-2">
+              @for (playlist of playlistList.results; track playlist._id) {
+                <app-playlist-card #playlistCard [playlist]="playlist"
+                  (onAddAllToPlaylist)="showAddAllToPlaylistDialog($event)"
                   (onPlaylistSettings)="showPlaylistSettingsDialog($event, playlistCard)"
                   (onDelete)="showDeletePlaylistDialog($event)"></app-playlist-card>
               }
             </div>
           } @else {
-            <p-table #playlistTable styleClass="p-datatable-sm tw-bg-neutral-875 tw-p-4 tw-rounded-md"
-              [value]="playlistList.results || []" responsiveLayout="stack" breakpoint="768px" [rowTrackBy]="track_Id"
-              [rowHover]="true" [loading]="loadingPlaylists">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th class="tw-w-96">{{ t('users.playlistTable.name') }}</th>
-                  <th class="tw-w-40">{{ t('users.playlistTable.itemCount') }}</th>
-                  <th class="tw-w-40">{{ t('users.playlistTable.visibility') }}</th>
-                  <th class="tw-w-36">{{ t('users.playlistTable.createdAt') }}</th>
-                  <th class="tw-w-32"></th>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-playlist>
-                <tr>
-                  <td class="tw-w-96">
-                    <div class="tw-flex">
-                      <div class="tw-flex-shrink-0 tw-w-24">
-                        <div class="tw-aspect-w-16 tw-aspect-h-9 [&>*]:tw-rounded-md">
-                          @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
-                            <img class="tw-object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
-                              [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl"
-                              errorImage="assets/images/media-backdrop-sm.png" [alt]="playlist.name">
-                          } @else {
-                            <img class="tw-object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
-                              [alt]="playlist.name">
-                          }
+            <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
+              <table snTable [hover]="true" stack="md" class="w-full">
+                <thead>
+                  <tr>
+                    <th class="w-96">{{ t('users.playlistTable.name') }}</th>
+                    <th class="w-40">{{ t('users.playlistTable.itemCount') }}</th>
+                    <th class="w-40">{{ t('users.playlistTable.visibility') }}</th>
+                    <th class="w-36">{{ t('users.playlistTable.createdAt') }}</th>
+                    <th class="w-32"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (playlist of playlistList.results || []; track playlist._id) {
+                    <tr>
+                      <td>
+                        <div class="flex">
+                          <div class="shrink-0 w-24">
+                            <div class="aspect-w-16 aspect-h-9 *:rounded-md">
+                              @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
+                                <img class="object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
+                                  [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl"
+                                  errorImage="assets/images/media-backdrop-sm.png" [alt]="playlist.name">
+                              } @else {
+                                <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
+                                  [alt]="playlist.name">
+                              }
+                            </div>
+                          </div>
+                          <div class="ml-2">
+                            <p class="text-base font-medium line-clamp-2">{{ playlist.name }}</p>
+                          </div>
                         </div>
-                      </div>
-                      <div class="tw-ml-2">
-                        <p class="tw-text-base tw-font-medium tw-line-clamp-2">{{ playlist.name }}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="tw-w-40 tw-text-sm">{{ playlist.itemCount | number }}</td>
-                  <td class="tw-w-40 tw-text-sm">
-                    @switch (playlist.visibility) {
-                      @case (MediaVisibility.PUBLIC) {
-                        <i class="ms ms-public" [pTooltip]="t('media.visibility.public')"></i>
-                      }
-                      @case (MediaVisibility.UNLISTED) {
-                        <i class="ms ms-link" [pTooltip]="t('media.visibility.unlisted')"></i>
-                      }
-                      @case (MediaVisibility.PRIVATE) {
-                        <i class="ms ms-lock" [pTooltip]="t('media.visibility.private')"></i>
-                      }
-                    }
-                  </td>
-                  <td class="tw-w-36 tw-text-sm">{{ playlist.createdAt | dateAlt:'PPpp' }}</td>
-                  <td class="tw-w-32">
-                    <a [routerLink]="['/playlists', playlist._id]" class="tw-inline-block tw-rounded-full">
-                      <button pButton icon="ms ms-visibility" class="p-button-rounded p-button-sm p-button-sm-icon">
-                      </button>
-                    </a>
-                    <button pButton icon="ms ms-more-vert" [appMenuTriggerFor]="playlistMenu"
-                      class="p-button-rounded p-button-secondary p-button-sm p-button-sm-icon tw-ml-2">
-                    </button>
-                    <ng-template #playlistMenu>
-                      <div appMenu>
-                        <button appMenuItem (click)="showAddAllToPlaylistDialog(playlist)">
-                          <i class="ms ms-playlist-add"></i>
-                          <span>{{ t('media.playlists.addAllToPlaylists') }}</span>
-                        </button>
-                        @if (currentUser && currentUser._id === userId) {
-                          <button appMenuItem (click)="showPlaylistSettingsDialog(playlist)">
-                            <i class="ms ms-settings"></i>
-                            <span>{{ t('media.playlists.settings') }}</span>
-                          </button>
-                          <button appMenuItem (click)="showDeletePlaylistDialog(playlist)">
-                            <i class="ms ms-delete"></i>
-                            <span>{{ t('media.playlists.delete') }}</span>
-                          </button>
+                      </td>
+                      <td class="text-sm">{{ playlist.itemCount | number }}</td>
+                      <td class="text-sm">
+                        @switch (playlist.visibility) {
+                          @case (MediaVisibility.PUBLIC) {
+                            <i class="ms ms-public" [snTooltip]="t('media.visibility.public')"></i>
+                          }
+                          @case (MediaVisibility.UNLISTED) {
+                            <i class="ms ms-link" [snTooltip]="t('media.visibility.unlisted')"></i>
+                          }
+                          @case (MediaVisibility.PRIVATE) {
+                            <i class="ms ms-lock" [snTooltip]="t('media.visibility.private')"></i>
+                          }
                         }
-                      </div>
-                    </ng-template>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
+                      </td>
+                      <td class="text-sm">{{ playlist.createdAt | dateAlt:'PPpp' }}</td>
+                      <td>
+                        <a [routerLink]="['/playlists', playlist._id]" class="inline-block rounded-full">
+                          <button snButton icon="visibility" shape="pill" size="sm" variant="icon-filled">
+                          </button>
+                        </a>
+                        <button snButton icon="more_vert" [appMenuTriggerFor]="playlistMenu" class="ml-2" shape="pill"
+                          color="secondary" size="sm" variant="icon-filled">
+                        </button>
+                        <ng-template #playlistMenu>
+                          <div appMenu>
+                            <button appMenuItem (click)="showAddAllToPlaylistDialog(playlist)">
+                              <i class="ms ms-playlist-add"></i>
+                              <span>{{ t('media.playlists.addAllToPlaylists') }}</span>
+                            </button>
+                            @if (currentUser && currentUser._id === userId) {
+                              <button appMenuItem (click)="showPlaylistSettingsDialog(playlist)">
+                                <i class="ms ms-settings"></i>
+                                <span>{{ t('media.playlists.settings') }}</span>
+                              </button>
+                              <button appMenuItem (click)="showDeletePlaylistDialog(playlist)">
+                                <i class="ms ms-delete"></i>
+                                <span>{{ t('media.playlists.delete') }}</span>
+                              </button>
+                            }
+                          </div>
+                        </ng-template>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           }
         </div>
       } @else {
-        <p class="tw-text-gray-400 tw-text-base tw-italic">{{ t('media.playlists.noPlaylists') }}</p>
+        <p class="text-gray-400 text-base italic">{{ t('media.playlists.noPlaylists') }}</p>
       }
     }
   </div>
-  <p-confirmDialog [style]="{width: '500px'}" [baseZIndex]="1000" acceptButtonStyleClass="p-button-danger p-button-sm"
-    rejectButtonStyleClass="p-button-text p-button-secondary p-button-sm" rejectIcon="" acceptIcon=""
-    [dismissableMask]="true">
-  </p-confirmDialog>
+
 </ng-container>

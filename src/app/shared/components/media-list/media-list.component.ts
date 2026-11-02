@@ -1,15 +1,14 @@
-import { Component, OnInit, ChangeDetectionStrategy, Input, Renderer2, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Input, OnDestroy } from '@angular/core';
 import { NgTemplateOutlet, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { DialogService } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { Media } from '../../../core/models';
 import { AuthService } from '../../../core/services';
 import { MediaType } from '../../../core/enums';
-import { track_Id } from '../../../core/utils';
 import { AddToPlaylistComponent } from '../../dialogs/add-to-playlist';
 import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
@@ -25,7 +24,7 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
   selector: 'app-media-list',
   templateUrl: './media-list.component.html',
   styleUrls: ['./media-list.component.scss'],
-  imports: [TranslocoDirective, SkeletonComponent, NgTemplateOutlet, RouterLink, AppOverlayOrigin, LazyLoadImageModule, ButtonModule, MenuTriggerDirective, AppConnectedOverlay, MenuDirective, MenuItemDirective, DecimalPipe, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, SkeletonComponent, NgTemplateOutlet, RouterLink, AppOverlayOrigin, LazyLoadImageModule, Button, MenuTriggerDirective, AppConnectedOverlay, MenuDirective, MenuItemDirective, DecimalPipe, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DialogService,
@@ -36,7 +35,6 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
   ]
 })
 export class MediaListComponent implements OnInit, OnDestroy {
-  track_Id = track_Id;
   MediaType = MediaType;
   @Input() loading: boolean = false;
   @Input() loadingMore: boolean = false;
@@ -44,18 +42,15 @@ export class MediaListComponent implements OnInit, OnDestroy {
   @Input() itemLimit: number = 30;
   @Input() viewMode: number = 1;
   skeletonArray: Array<any>;
+  activeMenuItem: any = null;
 
-  constructor(private renderer: Renderer2, private dialogService: DialogService, private translocoService: TranslocoService,
+  constructor(private dialogService: DialogService, private translocoService: TranslocoService,
+
     private authService: AuthService, private router: Router) {
     this.skeletonArray = new Array(this.itemLimit);
   }
 
   ngOnInit(): void {
-  }
-
-  onMediaMenuClick(button: HTMLButtonElement, opened: boolean): void {
-    this.renderer[opened ? 'removeClass' : 'addClass'](button, 'tw-invisible');
-    this.renderer[opened ? 'addClass' : 'removeClass'](button, 'tw-visible');
   }
 
   showAddToPlaylistDialog(media: Media) {
@@ -67,15 +62,9 @@ export class MediaListComponent implements OnInit, OnDestroy {
       data: { ...media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
-  ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
-  }
+  ngOnDestroy(): void { }
+
 }

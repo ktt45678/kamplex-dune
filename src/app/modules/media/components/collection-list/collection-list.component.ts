@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, input, OnInit, s
 import { NgClass, NgStyle } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ButtonModule } from 'primeng/button';
+import { Button } from 'ashen-ui/button';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
@@ -20,7 +20,7 @@ import { NgLetDirective } from '../../../../shared/directives/common-directive/n
   selector: 'app-collection-list',
   templateUrl: './collection-list.component.html',
   styleUrl: './collection-list.component.scss',
-  imports: [NgLetDirective, NgClass, NgStyle, LazyLoadImageModule, TextResizeDirective, RouterLink, ButtonModule, HslColorPipe, ThumbhashUrlPipe],
+  imports: [NgLetDirective, NgClass, NgStyle, LazyLoadImageModule, TextResizeDirective, RouterLink, Button, HslColorPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })

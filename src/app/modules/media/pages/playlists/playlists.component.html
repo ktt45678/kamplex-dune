@@ -1,83 +1,98 @@
-<div class="tw-max-w-8xl tw-mx-auto tw-my-8">
+<div class="max-w-8xl mx-auto my-8">
   <ng-container *transloco="let t">
-    <div class="tw-mx-4 tw-my-1">
-      <div class="tw-bg-neutral-725 tw-relative tw-p-4 tw-rounded-md tw-overflow-hidden">
+    <div class="mx-4 my-1">
+      <div class="bg-neutral-725 relative p-4 rounded-md overflow-hidden">
         @if (loadingPlaylist) {
-          <p>Loading...</p>
+          <div class="text-white relative z-2">
+            <app-skeleton styleClass="rounded" width="40%" height="1.75rem"></app-skeleton>
+            <app-skeleton styleClass="mt-2 rounded" width="60%" height="1rem"></app-skeleton>
+            <div class="flex items-center mt-2">
+              <app-skeleton styleClass="rounded-full" width="2.5rem" height="2.5rem"></app-skeleton>
+              <app-skeleton styleClass="ml-2 rounded" width="8rem" height="1rem"></app-skeleton>
+            </div>
+          </div>
         } @else {
           @if (playlist) {
             @if (playlist.thumbnailMedia && playlist.thumbnailMedia.thumbnailBackdropUrl) {
               <div aria-label="Media backdrop"
-                class="tw-absolute tw-bg-cover tw-bg-no-repeat tw-bg-center tw-brightness-40 tw-blur-xl -tw-inset-8 tw-z-1"
+                class="absolute bg-cover bg-no-repeat bg-center brightness-40 blur-xl -inset-8 z-1"
                 [lazyLoad]="playlist.thumbnailMedia.thumbnailBackdropUrl"
                 [ngStyle]="{ 'background-color':
                 playlist.thumbnailMedia.backdropColor ? (playlist.thumbnailMedia.backdropColor | rgbColor) : 'transparent' }">
               </div>
             }
-            <div class="tw-text-white tw-relative tw-z-2">
-              <p class="tw-text-base md:tw-text-3xl tw-font-bold">{{ playlist.name }}</p>
+            <div class="text-white relative z-2">
+              <p class="text-base md:text-3xl font-bold">{{ playlist.name }}</p>
               @if (playlist.description) {
-                <p class="tw-text-sm md:tw-text-base tw-mt-2">{{
+                <p class="text-sm md:text-base mt-2">{{
                 playlist.description }}</p>
               }
-              <div class="tw-flex tw-items-center tw-mt-2">
-                <div class="tw-w-10">
-                  <div class="tw-aspect-w-1 tw-aspect-h-1 tw-rounded-full [&>*]:tw-rounded-full tw-overflow-hidden
-                    tw-flex-shrink-0">
+              <div class="flex items-center mt-2">
+                <div class="w-10">
+                  <div class="aspect-w-1 aspect-h-1 rounded-full *:rounded-full overflow-hidden shrink-0">
                     @if (playlist.author.smallAvatarUrl) {
-                      <img class="tw-object-cover" [lazyLoad]="playlist.author.smallAvatarUrl"
+                      <img class="object-cover" [lazyLoad]="playlist.author.smallAvatarUrl"
                         [defaultImage]="playlist.author.avatarPlaceholder | thumbhashUrl"
                         [alt]="playlist.author.username">
                     } @else {
-                      <span class="ms ms-account-circle ms-opsz-lg tw-text-4xl tw-leading-9"></span>
+                      <span class="ms ms-account-circle ms-opsz-lg text-4xl leading-9"></span>
                     }
                   </div>
                 </div>
-                <p class="tw-text-sm md:tw-text-base tw-font-medium tw-ml-2">{{
+                <p class="text-sm md:text-base font-medium ml-2">{{
                 playlist.author.nickname || playlist.author.username }}</p>
               </div>
             </div>
           } @else {
-            <p class="tw-text-gray-400 tw-text-base tw-italic">{{ t('media.playlists.noPlaylist') }}</p>
+            <p class="text-gray-400 text-base italic">{{ t('media.playlists.noPlaylist') }}</p>
           }
         }
       </div>
-      <div class="tw-mt-4">
+      <div class="mt-4">
         @if (loadingPlaylistItems) {
-          <p>Loading...</p>
+          <ul class="overflow-hidden rounded-md list-none">
+            @for (s of skeletonArray.slice(0, 8); track $index) {
+              <li class="bg-neutral-875 block p-1">
+                <div class="flex">
+                  <app-skeleton styleClass="rounded-md" width="5rem" height="7.5rem"></app-skeleton>
+                  <div class="mx-2 flex-1 self-center">
+                    <app-skeleton styleClass="rounded" width="60%" height="1.25rem"></app-skeleton>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
         } @else {
           @if (playlistItems && playlistItems.results.length) {
-            <ul class="tw-overflow-hidden tw-rounded-md tw-list-none">
-              @for (item of playlistItems.results; track track_Id(itemIndex, item); let itemIndex = $index) {
-                <li class="tw-bg-neutral-875 hover:tw-bg-neutral-800 tw-transition-colors
-                tw-duration-200 tw-block tw-p-1">
+            <ul class="overflow-hidden rounded-md list-none">
+              @for (item of playlistItems.results; track item._id; let itemIndex = $index) {
+                <li class="bg-neutral-875 hover:bg-neutral-800 transition-colors duration-200 block p-1">
                   @if (item.media && (item.media | isTypeOf:'string') === false) {
-                    <div class="tw-group tw-flex">
+                    <div class="group flex">
                       <a #thumbnailLink [routerLink]="['/watch', item.media._id]"
-                        class="tw-block tw-w-20 focus-visible:tw-shadow-focus-box">
-                        <div class="tw-aspect-w-2 tw-aspect-h-3 [&>*]:tw-rounded-md">
+                        class="block w-20 focus-visible:shadow-focus-box">
+                        <div class="aspect-w-2 aspect-h-3 *:rounded-md">
                           @if (item.media.thumbnailPosterUrl) {
-                            <img class="tw-object-cover" [lazyLoad]="item.media.thumbnailPosterUrl"
+                            <img class="object-cover" [lazyLoad]="item.media.thumbnailPosterUrl"
                               [defaultImage]="item.media.posterPlaceholder | thumbhashUrl" [alt]="item.media.title"
                               errorImage="assets/images/media-poster-md.png">
                           } @else {
-                            <img class="tw-object-cover" src="assets/images/media-poster-md.png" loading="lazy"
+                            <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
                               [alt]="item.media.title">
                           }
                         </div>
                       </a>
-                      <div class="tw-text-white tw-mx-2 tw-flex-1 tw-cursor-pointer" (click)="thumbnailLink.click()">
-                        <a [routerLink]="['/watch', item.media._id]" class="tw-block tw-text-xs sm:tw-text-sm md:tw-text-lg tw-font-bold
-                        tw-line-clamp-2 focus-visible:tw-shadow-focus-box">{{
+                      <div class="text-white mx-2 flex-1 cursor-pointer" (click)="thumbnailLink.click()">
+                        <a [routerLink]="['/watch', item.media._id]"
+                          class="block text-xs sm:text-sm md:text-lg font-bold line-clamp-2 focus-visible:shadow-focus-box">{{
                             item.media.title }}</a>
                       </div>
-                      <div class="tw-ml-auto tw-mr-4 tw-self-center">
-                        <button pButton icon="ms ms-more-vert" class="p-button-rounded p-button-secondary p-button-sm p-button-sm-icon
-                        focus-visible:!tw-shadow-focus-box tw-invisible group-hover:tw-visible"
-                          [appMenuTriggerFor]="playlistItemMenu" #playlistMenuButton
-                          #playlistMenuTrigger="appMenuTriggerFor"
-                          (cdkMenuOpened)="onPlaylistMenuClick(playlistMenuButton, true)"
-                          (cdkMenuClosed)="onPlaylistMenuClick(playlistMenuButton, false)">
+                      <div class="ml-auto mr-4 self-center">
+                        <button snButton icon="more_vert" class="focus-visible:shadow-focus-box! group-hover:visible"
+                          [appMenuTriggerFor]="playlistItemMenu" [class.invisible]="activeMenuItem !== item"
+                          #playlistMenuTrigger="appMenuTriggerFor" (cdkMenuOpened)="activeMenuItem = item"
+                          (cdkMenuClosed)="activeMenuItem = null" shape="pill" color="secondary" size="sm"
+                          variant="icon-filled">
                         </button>
                         <ng-template #playlistItemMenu>
                           <div appMenu>
@@ -94,19 +109,19 @@
                       </div>
                     </div>
                   } @else {
-                    <div class="tw-group tw-flex">
-                      <div class="tw-w-20">
-                        <div class="tw-aspect-w-2 tw-aspect-h-3">
-                          <img class="tw-object-cover tw-rounded-md" src="assets/images/media-poster-error-md.png"
+                    <div class="group flex">
+                      <div class="w-20">
+                        <div class="aspect-w-2 aspect-h-3">
+                          <img class="object-cover rounded-md" src="assets/images/media-poster-error-md.png"
                             loading="lazy" alt="Media unavailable">
                         </div>
                       </div>
-                      <p class="tw-text-gray-400 tw-text-xs sm:tw-text-sm md:tw-text-lg tw-font-bold
-                      tw-mx-2">{{ t('media.playlists.playlistItemUnavailable') }}</p>
-                      <div class="tw-ml-auto tw-mr-4 tw-self-center [&>*]:tw-hidden focus:[&>*]:tw-inline-flex
-                      group-hover:[&>*]:tw-inline-flex">
-                        <button pButton icon="ms ms-delete" class="p-button-rounded p-button-secondary p-button-sm p-button-sm-icon
-                        focus-visible:!tw-shadow-focus-box" (click)="removeFromPlaylist(itemIndex)">
+                      <p class="text-gray-400 text-xs sm:text-sm md:text-lg font-bold mx-2">
+                        {{ t('media.playlists.playlistItemUnavailable') }}</p>
+                      <div class="ml-auto mr-4 self-center *:hidden focus:*:inline-flex group-hover:*:inline-flex">
+                        <button snButton icon="delete" class="focus-visible:shadow-focus-box!"
+                          (click)="removeFromPlaylist(itemIndex)" shape="pill" color="secondary" size="sm"
+                          variant="icon-filled">
                         </button>
                       </div>
                     </div>

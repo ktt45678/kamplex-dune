@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal } from '@angular/core';
-
 import { animate, style, transition, trigger } from '@angular/animations';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { SliderAltModule } from 'primeng/slideralt';
+import { Button } from 'ashen-ui/button';
+import { Toggle } from 'ashen-ui/toggle';
+import { Slider } from 'ashen-ui/slider';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { first, map, takeUntil } from 'rxjs';
 
@@ -30,7 +29,7 @@ interface UpdateMediaForm {
   selector: 'app-media-settings',
   templateUrl: './media-settings.component.html',
   styleUrls: ['./media-settings.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, SliderAltModule, DisabledControlDirective, InputSwitchModule, SelectOrderComponent, ButtonModule],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Slider, DisabledControlDirective, Toggle, SelectOrderComponent, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   animations: [

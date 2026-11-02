@@ -1,43 +1,45 @@
-<p-dialog-title></p-dialog-title>
 <ng-container *transloco="let t">
-  <div pDialogContent>
-    <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center tw-mb-4">{{ t('users.updateBirthdate.formHeader')
+  <div>
+    <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('users.updateBirthdate.formHeader')
       }}</h3>
     <form id="update-birthdate-form" [formGroup]="updateBirthdateForm" formHandler
       (ngSubmit)="onUpdateBirthdateFormSubmit()">
-      <label for="birthdate" class="tw-text-white tw-inline-block tw-text-base tw-font-medium tw-mb-2">{{
+      <label for="birthdate" class="text-white inline-block text-base font-medium mb-2">{{
         t('users.updateBirthdate.birthdate') }}</label>
-      <div id="birthdate" formGroupName="birthdate" class="dropdown-group tw-flex tw-flex-wrap tw-w-full"
+      <div id="birthdate" formGroupName="birthdate" class="dropdown-group flex flex-wrap w-full"
         aria-describedby="birthdate-error">
-        <p-dropdown class="dropdown-group tw-w-full sm:tw-w-3/12" styleClass="tw-w-full" panelStyleClass="p-dropdown-xs"
-          [options]="days" formControlName="day" appendTo="body" [placeholder]="t('users.updateBirthdate.birthdateDay')"
-          scrollHeight="300px">
-        </p-dropdown>
-        <p-dropdown class="tw-w-full sm:tw-w-5/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-          panelStyleClass="p-dropdown-xs" [options]="months" formControlName="month" appendTo="body"
-          [placeholder]="t('users.updateBirthdate.birthdateMonth')" scrollHeight="300px">
-        </p-dropdown>
-        <p-dropdown class="tw-w-full sm:tw-w-4/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-          panelStyleClass="p-dropdown-xs" [options]="years" formControlName="year" appendTo="body"
-          [virtualScroll]="true" [virtualScrollItemSize]="40.98"
-          [placeholder]="t('users.updateBirthdate.birthdateYear')" scrollHeight="300px">
-        </p-dropdown>
+        <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="day"
+          [placeholder]="t('users.updateBirthdate.birthdateDay')" class="dropdown-group w-full sm:w-3/12">
+          @for (snOpt of days; track $index) {
+            <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+          }
+        </sn-select>
+        <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="month"
+          [placeholder]="t('users.updateBirthdate.birthdateMonth')" class="w-full sm:w-5/12 pt-2 sm:pt-0 sm:pl-2">
+          @for (snOpt of months; track $index) {
+            <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+          }
+        </sn-select>
+        <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="year"
+          [placeholder]="t('users.updateBirthdate.birthdateYear')" class="w-full sm:w-4/12 pt-2 sm:pt-0 sm:pl-2">
+          @for (snOpt of years; track $index) {
+            <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+          }
+        </sn-select>
       </div>
-      <small id="birthdate-error" class="p-error tw-text-xs tw-block tw-my-2"
+      <small id="birthdate-error" class="text-invalid text-xs block my-2"
         [invalidControl]="updateBirthdateForm.controls.birthdate">{{ updateBirthdateForm.controls.birthdate.errors |
         firstErrorKey:'updateBirthdate':'birthdate' }}</small>
-      <p class="tw-text-gray-400 tw-flex tw-text-sm tw-mt-2">
+      <p class="text-gray-400 flex text-sm mt-2">
         <span>*</span>
-        <span class="tw-ml-1">{{ t('users.updateBirthdate.birthdateNote') }}</span>
+        <span class="ml-1">{{ t('users.updateBirthdate.birthdateNote') }}</span>
       </p>
     </form>
   </div>
-  <div pDialogActions>
-    <button pButton type="button" [label]="t('users.updateBirthdate.cancel')" (click)="onUpdateBirthdateFormCancel()"
-      class="p-button-text p-button-plain p-button-sm">
-    </button>
-    <button pButton type="submit" form="update-birthdate-form" [label]="t('users.updateBirthdate.submit')"
-      class="p-button p-button-sm tw-ml-1" [disabled]="updateBirthdateForm.disabled">
-    </button>
+  <div snDialogFooter>
+    <button snButton type="button" (click)="onUpdateBirthdateFormCancel()" variant="text" color="none"
+      size="sm">{{ t('users.updateBirthdate.cancel') }}</button>
+    <button snButton type="submit" form="update-birthdate-form" [disabled]="updateBirthdateForm.disabled"
+      size="sm">{{ t('users.updateBirthdate.submit') }}</button>
   </div>
 </ng-container>

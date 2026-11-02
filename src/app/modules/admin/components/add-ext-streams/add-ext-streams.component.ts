@@ -1,16 +1,15 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { ExtMediaEpisode, ExtMediaInfo, ExtMediaSuggestions } from '../../../../core/models';
 import { MediaService } from '../../../../core/services';
 import { ExtMediaProvider } from '../../../../core/enums';
-import { trackId, trackLabel } from '../../../../core/utils';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
@@ -24,7 +23,7 @@ interface FindExtMediaForm {
   selector: 'app-add-ext-streams',
   templateUrl: './add-ext-streams.component.html',
   styleUrls: ['./add-ext-streams.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, ButtonModule, LazyLoadImageModule, ProgressSpinnerModule, NgTemplateOutlet],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputText, DisabledControlDirective, Button, LazyLoadImageModule, ProgressSpinner, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddExtStreamsComponent implements OnInit {
@@ -37,8 +36,6 @@ export class AddExtStreamsComponent implements OnInit {
   isUpdatingStreamObj: { [key: string]: boolean } = {};
   selectedStreamIdObj: { [key: string]: string } = {};
   loadingMediaList: boolean = false;
-  trackId = trackId;
-  trackLabel = trackLabel;
 
   constructor(private ref: ChangeDetectorRef, private mediaService: MediaService) {
     this.findExtMediaForm = new FormGroup<FindExtMediaForm>({

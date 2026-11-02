@@ -1,9 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
+import { Button } from 'ashen-ui/button';
+import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
@@ -11,7 +10,7 @@ import { DestroyService, MediaService } from '../../../../core/services';
 import { MediaDetails } from '../../../../core/models';
 import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { YOUTUBE_EMBED_URL } from '../../../../../environments/config';
@@ -26,7 +25,7 @@ interface AddVideoForm {
   selector: 'app-add-video',
   templateUrl: './add-video.component.html',
   styleUrls: ['./add-video.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Button, FirstErrorKeyPipe, SafeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -36,8 +35,10 @@ export class AddVideoComponent implements OnInit {
   previewVideoKey?: string;
   addVideoForm: FormGroup<AddVideoForm>;
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef, private config: DynamicDialogConfig<MediaDetails>,
-    private mediaService: MediaService, private destroyService: DestroyService) {
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<MediaDetails>(SN_DIALOG_DATA);
+
+  constructor(private ref: ChangeDetectorRef, private mediaService: MediaService, private destroyService: DestroyService) {
     this.addVideoForm = new FormGroup<AddVideoForm>({
       name: new FormControl('', Validators.maxLength(50)),
       url: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] })
@@ -66,7 +67,7 @@ export class AddVideoComponent implements OnInit {
   onAddVideoFormSubmit(): void {
     if (this.addVideoForm.invalid) return;
     this.isAddingVideo = true;
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     const formValue = this.addVideoForm.getRawValue();
     this.mediaService.addVideo(mediaId, {
       name: formValue.name,

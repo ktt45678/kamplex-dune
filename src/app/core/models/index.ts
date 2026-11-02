@@ -1,3 +1,4 @@
+export * from './cursor-page-history.model';
 export * from './cursor-page-playlist-items.model';
 export * from './cursor-paginated.model';
 export * from './ext-media';

@@ -1,193 +1,190 @@
 <ng-container *transloco="let t">
-  <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center">{{ t('admin.createEpisode.formHeader')
+  <h3 class="text-white text-2xl font-bold text-center">{{ t('admin.createEpisode.formHeader')
   }}</h3>
-  <app-stepper #stepper [linear]="true" headerStyleClass="tw-mx-5 tw-my-4" aria-label="Create episode">
+  <app-stepper #stepper [linear]="true" headerStyleClass="mx-5 my-4" aria-label="Create episode">
     <cdk-step [label]="t('admin.createEpisode.step1')" [stepControl]="createEpisodeForm" [completed]="!!episode"
       [editable]="true">
       @if (!episode) {
         <form [formGroup]="createEpisodeForm" formHandler (ngSubmit)="onCreateEpisodeFormSubmit()">
-          <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-            <div class="tw-flex tw-flex-wrap">
-              <div class="tw-w-full md:tw-w-1/2">
-                <label for="episode-number" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+          <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
+            <div class="flex flex-wrap">
+              <div class="w-full md:w-1/2">
+                <label for="episode-number" class="inline-block text-base font-medium mb-1.5">{{
                 t('admin.createEpisode.episodeNumber') }}</label>
-                <p-inputNumber formControlName="episodeNumber" class="tw-w-full" styleClass="tw-w-full"
-                  id="episode-number" aria-describedby="episode-number-error" [min]="0" [max]="10000"
-                  [showButtons]="true" inputId="minmax-buttons"
-                  [placeholder]="t('admin.createEpisode.episodeNumberPlaceholder')" controlAutofocus>
-                </p-inputNumber>
-                <small id="episode-number-error" class="p-error tw-text-xs tw-block tw-my-2"
-                  [invalidControl]="createEpisodeForm.controls.episodeNumber">{{
-                  createEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'createEpisode':'episodeNumber'
-                }}</small>
+                <sn-form-field subscriptSizing="fixed" class="w-full">
+                  <sn-input-group>
+                    <input snInputNumber #episodeNumberInput="snInputNumber" formControlName="episodeNumber"
+                      class="w-full" id="episode-number" aria-describedby="episode-number-error" [min]="0" [max]="10000"
+                      [placeholder]="t('admin.createEpisode.episodeNumberPlaceholder')" controlAutofocus />
+                    <sn-input-number-stepper [for]="episodeNumberInput" />
+                  </sn-input-group>
+                  <sn-error>{{ createEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'createEpisode':'episodeNumber' }}</sn-error>
+                </sn-form-field>
               </div>
-              <div class="tw-w-full md:tw-w-1/2 md:tw-pl-2">
-                <label for="runtime" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+              <div class="w-full md:w-1/2 md:pl-2">
+                <label for="runtime" class="inline-block text-base font-medium mb-1.5">{{
                 t('admin.createEpisode.runtime') }}</label>
-                <p-inputMask formControlName="runtime" styleClass="tw-w-full" id="runtime"
-                  aria-describedby="runtime-error" mask="99:99:99" slotChar="00:00:00"
-                  [placeholder]="t('admin.createEpisode.runtimePlaceholder')">
-                </p-inputMask>
-                <small id="runtime-error" class="p-error tw-text-xs tw-block tw-my-2"
-                  [invalidControl]="createEpisodeForm.controls.runtime">{{ createEpisodeForm.controls.runtime.errors
-                | firstErrorKey:'createEpisode':'runtime' }}</small>
+                <sn-form-field subscriptSizing="fixed" class="w-full">
+                  <input snInputText snMask="99:99:99" formControlName="runtime" id="runtime"
+                    aria-describedby="runtime-error" [placeholder]="t('admin.createEpisode.runtimePlaceholder')"
+                    class="w-full">
+                  <sn-error>{{ createEpisodeForm.controls.runtime.errors | firstErrorKey:'createEpisode':'runtime' }}</sn-error>
+                </sn-form-field>
               </div>
             </div>
-            <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <label for="name" class="inline-block text-base font-medium mb-1.5">{{
             t('admin.createEpisode.name') }}</label>
-            <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error"
-              [placeholder]="t('admin.createEpisode.namePlaceholder')" pInputText>
-            <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="createEpisodeForm.controls.name">{{ createEpisodeForm.controls.name.errors
-              | firstErrorKey:'createEpisode':'name' }}</small>
-            <label for="overview" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <sn-form-field subscriptSizing="fixed" class="w-full">
+              <input formControlName="name" class="w-full" id="name" type="text" aria-describedby="name-error"
+                [placeholder]="t('admin.createEpisode.namePlaceholder')" snInputText>
+              <sn-error>{{ createEpisodeForm.controls.name.errors | firstErrorKey:'createEpisode':'name' }}</sn-error>
+            </sn-form-field>
+            <label for="overview" class="inline-block text-base font-medium mb-1.5">{{
               t('admin.createEpisode.overview') }}</label>
-            <textarea formControlName="overview" class="tw-w-full" id="overview" aria-describedby="overview-error"
-              [placeholder]="t('admin.createEpisode.overviewPlaceholder')" pInputTextarea [rows]="5"></textarea>
-            <small id="overview-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="createEpisodeForm.controls.overview">{{ createEpisodeForm.controls.overview.errors
-              | firstErrorKey:'createEpisode':'overview' }}</small>
-            <label for="air-date" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <sn-form-field subscriptSizing="fixed" class="w-full">
+              <textarea formControlName="overview" class="w-full" id="overview" aria-describedby="overview-error"
+                [placeholder]="t('admin.createEpisode.overviewPlaceholder')" snTextarea [rows]="5"></textarea>
+              <sn-error>{{ createEpisodeForm.controls.overview.errors | firstErrorKey:'createEpisode':'overview' }}</sn-error>
+            </sn-form-field>
+            <label for="air-date" class="inline-block text-base font-medium mb-1.5">{{
               t('admin.createEpisode.airDate') }}</label>
-            <div id="air-date" formGroupName="airDate" class="dropdown-group tw-flex tw-flex-wrap tw-w-full"
+            <div id="air-date" formGroupName="airDate" class="dropdown-group flex flex-wrap w-full"
               aria-describedby="air-date-error">
-              <p-dropdown class="tw-w-full sm:tw-w-3/12" styleClass="tw-w-full" panelStyleClass="p-dropdown-sm"
-                [options]="days" formControlName="day" appendTo="body" [placeholder]="t('admin.createEpisode.day')"
-                scrollHeight="300px">
-              </p-dropdown>
-              <p-dropdown class="tw-w-full sm:tw-w-5/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-                panelStyleClass="p-dropdown-sm" [options]="months" formControlName="month" appendTo="body"
-                [placeholder]="t('admin.createEpisode.month')" scrollHeight="300px">
-              </p-dropdown>
-              <p-dropdown class="tw-w-full sm:tw-w-4/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-                panelStyleClass="p-dropdown-sm" [options]="years" formControlName="year" appendTo="body"
-                [placeholder]="t('admin.createEpisode.year')" scrollHeight="300px">
-              </p-dropdown>
+              <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" formControlName="day"
+                [placeholder]="t('admin.createEpisode.day')" class="w-full sm:w-3/12">
+                @for (snOpt of days; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
+              <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" formControlName="month"
+                [placeholder]="t('admin.createEpisode.month')" class="w-full sm:w-5/12 pt-2 sm:pt-0 sm:pl-2">
+                @for (snOpt of months; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
+              <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" formControlName="year"
+                [placeholder]="t('admin.createEpisode.year')" class="w-full sm:w-4/12 pt-2 sm:pt-0 sm:pl-2">
+                @for (snOpt of years; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
             </div>
-            <small id="air-date-error" class="p-error tw-text-xs tw-block tw-my-2"
+            <small id="air-date-error" class="text-invalid text-xs block my-2"
               [invalidControl]="createEpisodeForm.controls.airDate">{{ createEpisodeForm.controls.airDate.errors
               | firstErrorKey:'createEpisode':'airDate' }}</small>
-            <div class="tw-flex tw-flex-wrap">
-              <div class="tw-w-full sm:tw-w-1/3">
-                <label for="visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <div class="flex flex-wrap">
+              <div class="w-full sm:w-1/3">
+                <label for="visibility" class="inline-block text-base font-medium mb-1.5">{{
                   t('admin.createEpisode.visibility') }}</label>
                 <div id="visibility">
-                  <p-radioButton name="visibility" [value]="1" [label]="t('admin.createEpisode.visibilityPublic')"
-                    formControlName="visibility" class="tw-block tw-mb-2">
-                  </p-radioButton>
-                  <p-radioButton name="visibility" [value]="2" [label]="t('admin.createEpisode.visibilityUnlisted')"
-                    formControlName="visibility" class="tw-block tw-mb-2">
-                  </p-radioButton>
-                  <p-radioButton name="visibility" [value]="3" [label]="t('admin.createEpisode.visibilityPrivate')"
-                    formControlName="visibility" class="tw-block">
-                  </p-radioButton>
+                  <sn-radio-group formControlName="visibility">
+                    <sn-radio [value]="1">{{ t('admin.createEpisode.visibilityPublic') }}</sn-radio>
+                    <sn-radio [value]="2">{{ t('admin.createEpisode.visibilityUnlisted') }}</sn-radio>
+                    <sn-radio [value]="3">{{ t('admin.createEpisode.visibilityPrivate') }}</sn-radio>
+                  </sn-radio-group>
                 </div>
               </div>
             </div>
           </div>
-          <div class="tw-flex tw-my-4 tw-px-7">
-            <div class="tw-ml-auto">
-              <button pButton type="button" [label]="t('admin.createEpisode.cancel')"
-                (click)="onCreateEpisodeFormCancel()" class="p-button-text p-button-secondary p-button-sm">
-              </button>
-              <button pButton type="submit" [label]="t('admin.createEpisode.submit')" class="p-button-sm tw-ml-1"
-                [disabled]="createEpisodeForm.disabled">
-              </button>
+          <div class="flex my-4 px-7">
+            <div class="ml-auto">
+              <button snButton type="button" (click)="onCreateEpisodeFormCancel()" variant="text" color="secondary"
+                size="sm">{{ t('admin.createEpisode.cancel') }}</button>
+              <button snButton type="submit" class="ml-1" [disabled]="createEpisodeForm.disabled"
+                size="sm">{{ t('admin.createEpisode.submit') }}</button>
             </div>
           </div>
         </form>
       } @else {
         <form [formGroup]="updateEpisodeForm" formHandler (ngSubmit)="onUpdateEpisodeFormSubmit()">
-          <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-            <div class="tw-flex tw-flex-wrap">
-              <div class="tw-w-full md:tw-w-1/2">
-                <label for="episode-number" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+          <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
+            <div class="flex flex-wrap">
+              <div class="w-full md:w-1/2">
+                <label for="episode-number" class="inline-block text-base font-medium mb-1.5">{{
                   t('admin.updateEpisode.episodeNumber') }}</label>
-                <p-inputNumber formControlName="episodeNumber" class="tw-w-full" styleClass="tw-w-full"
-                  id="episode-number" aria-describedby="episode-number-error" [min]="0" [max]="10000"
-                  [showButtons]="true" inputId="minmax-buttons"
-                  [placeholder]="t('admin.updateEpisode.episodeNumberPlaceholder')" autofocus>
-                </p-inputNumber>
-                <small id="episode-number-error" class="p-error tw-text-xs tw-block tw-my-2"
-                  [invalidControl]="updateEpisodeForm.controls.episodeNumber">{{
-                    updateEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'updateEpisode':'episodeNumber'
-                  }}</small>
+                <sn-form-field subscriptSizing="fixed" class="w-full">
+                  <sn-input-group>
+                    <input snInputNumber #episodeNumberInput="snInputNumber" formControlName="episodeNumber"
+                      class="w-full" id="episode-number" aria-describedby="episode-number-error" [min]="0" [max]="10000"
+                      [placeholder]="t('admin.updateEpisode.episodeNumberPlaceholder')" autofocus />
+                    <sn-input-number-stepper [for]="episodeNumberInput" />
+                  </sn-input-group>
+                  <sn-error>{{ updateEpisodeForm.controls.episodeNumber.errors | firstErrorKey:'updateEpisode':'episodeNumber' }}</sn-error>
+                </sn-form-field>
               </div>
-              <div class="tw-w-full md:tw-w-1/2 md:tw-pl-2">
-                <label for="runtime" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">
+              <div class="w-full md:w-1/2 md:pl-2">
+                <label for="runtime" class="inline-block text-base font-medium mb-1.5">
                   {{ t('admin.updateEpisode.runtime') }}
                 </label>
-                <p-inputNumber formControlName="runtime" class="tw-w-full" styleClass="tw-w-full" id="runtime"
-                  suffix=" sec" aria-describedby="runtime-error" [useGrouping]="false" [min]="0" [max]="10000"
-                  [placeholder]="t('admin.updateEpisode.runtimePlaceholder')">
-                </p-inputNumber>
-                <small id="runtime-error" class="p-error tw-text-xs tw-block tw-my-2"
-                  [invalidControl]="updateEpisodeForm.controls.runtime">{{ updateEpisodeForm.controls.runtime.errors
-                  | firstErrorKey:'updateEpisode':'runtime' }}</small>
+                <sn-form-field subscriptSizing="fixed" class="w-full">
+                  <input snInputNumber formControlName="runtime" class="w-full" id="runtime"
+                    aria-describedby="runtime-error" [min]="0" [max]="10000"
+                    [placeholder]="t('admin.updateEpisode.runtimePlaceholder')" />
+                  <sn-error>{{ updateEpisodeForm.controls.runtime.errors | firstErrorKey:'updateEpisode':'runtime' }}</sn-error>
+                </sn-form-field>
               </div>
             </div>
-            <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <label for="name" class="inline-block text-base font-medium mb-1.5">{{
               t('admin.updateEpisode.name') }}</label>
-            <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error"
-              [placeholder]="t('admin.updateEpisode.namePlaceholder')" pInputText>
-            <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="updateEpisodeForm.controls.name">{{ updateEpisodeForm.controls.name.errors
-                | firstErrorKey:'updateEpisode':'name' }}</small>
-            <label for="overview" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <sn-form-field subscriptSizing="fixed" class="w-full">
+              <input formControlName="name" class="w-full" id="name" type="text" aria-describedby="name-error"
+                [placeholder]="t('admin.updateEpisode.namePlaceholder')" snInputText>
+              <sn-error>{{ updateEpisodeForm.controls.name.errors | firstErrorKey:'updateEpisode':'name' }}</sn-error>
+            </sn-form-field>
+            <label for="overview" class="inline-block text-base font-medium mb-1.5">{{
                 t('admin.updateEpisode.overview') }}</label>
-            <textarea formControlName="overview" class="tw-w-full" id="overview" aria-describedby="overview-error"
-              [placeholder]="t('admin.updateEpisode.overviewPlaceholder')" pInputTextarea [rows]="5"></textarea>
-            <small id="overview-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="updateEpisodeForm.controls.overview">{{ updateEpisodeForm.controls.overview.errors
-                | firstErrorKey:'updateEpisode':'overview' }}</small>
-            <label for="air-date" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <sn-form-field subscriptSizing="fixed" class="w-full">
+              <textarea formControlName="overview" class="w-full" id="overview" aria-describedby="overview-error"
+                [placeholder]="t('admin.updateEpisode.overviewPlaceholder')" snTextarea [rows]="5"></textarea>
+              <sn-error>{{ updateEpisodeForm.controls.overview.errors | firstErrorKey:'updateEpisode':'overview' }}</sn-error>
+            </sn-form-field>
+            <label for="air-date" class="inline-block text-base font-medium mb-1.5">{{
                 t('admin.updateEpisode.airDate') }}</label>
-            <div id="air-date" formGroupName="airDate" class="dropdown-group tw-flex tw-flex-wrap tw-w-full"
+            <div id="air-date" formGroupName="airDate" class="dropdown-group flex flex-wrap w-full"
               aria-describedby="air-date-error">
-              <p-dropdown class="tw-w-full sm:tw-w-3/12" styleClass="tw-w-full" panelStyleClass="p-dropdown-sm"
-                [options]="days" formControlName="day" appendTo="body" [placeholder]="t('admin.updateEpisode.day')"
-                scrollHeight="300px">
-              </p-dropdown>
-              <p-dropdown class="tw-w-full sm:tw-w-5/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-                panelStyleClass="p-dropdown-sm" [options]="months" formControlName="month" appendTo="body"
-                [placeholder]="t('admin.updateEpisode.month')" scrollHeight="300px">
-              </p-dropdown>
-              <p-dropdown class="tw-w-full sm:tw-w-4/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-                panelStyleClass="p-dropdown-sm" [options]="years" formControlName="year" appendTo="body"
-                [placeholder]="t('admin.updateEpisode.year')" scrollHeight="300px">
-              </p-dropdown>
+              <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" formControlName="day"
+                [placeholder]="t('admin.updateEpisode.day')" class="w-full sm:w-3/12">
+                @for (snOpt of days; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
+              <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" formControlName="month"
+                [placeholder]="t('admin.updateEpisode.month')" class="w-full sm:w-5/12 pt-2 sm:pt-0 sm:pl-2">
+                @for (snOpt of months; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
+              <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" formControlName="year"
+                [placeholder]="t('admin.updateEpisode.year')" class="w-full sm:w-4/12 pt-2 sm:pt-0 sm:pl-2">
+                @for (snOpt of years; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
             </div>
-            <small id="air-date-error" class="p-error tw-text-xs tw-block tw-my-2"
+            <small id="air-date-error" class="text-invalid text-xs block my-2"
               [invalidControl]="updateEpisodeForm.controls.airDate">{{ updateEpisodeForm.controls.airDate.errors
                 | firstErrorKey:'updateEpisode':'airDate' }}</small>
-            <div class="tw-flex tw-flex-wrap">
-              <div class="tw-w-full sm:tw-w-1/3">
-                <label for="visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">
+            <div class="flex flex-wrap">
+              <div class="w-full sm:w-1/3">
+                <label for="visibility" class="inline-block text-base font-medium mb-1.5">
                   {{ t('admin.updateEpisode.visibility') }}
                 </label>
                 <div id="visibility">
-                  <p-radioButton name="visibility" [value]="1" [label]="t('admin.updateEpisode.visibilityPublic')"
-                    formControlName="visibility" class="tw-block tw-mb-2">
-                  </p-radioButton>
-                  <p-radioButton name="visibility" [value]="2" [label]="t('admin.updateEpisode.visibilityUnlisted')"
-                    formControlName="visibility" class="tw-block tw-mb-2">
-                  </p-radioButton>
-                  <p-radioButton name="visibility" [value]="3" [label]="t('admin.updateEpisode.visibilityPrivate')"
-                    formControlName="visibility" class="tw-block">
-                  </p-radioButton>
+                  <sn-radio-group formControlName="visibility">
+                    <sn-radio [value]="1">{{ t('admin.updateEpisode.visibilityPublic') }}</sn-radio>
+                    <sn-radio [value]="2">{{ t('admin.updateEpisode.visibilityUnlisted') }}</sn-radio>
+                    <sn-radio [value]="3">{{ t('admin.updateEpisode.visibilityPrivate') }}</sn-radio>
+                  </sn-radio-group>
                 </div>
               </div>
             </div>
           </div>
-          <div class="tw-flex tw-my-4 tw-px-7">
-            <div class="tw-ml-auto">
-              <button pButton type="button" [label]="t('admin.updateEpisode.cancel')"
-                (click)="onUpdateEpisodeFormReset()" class="p-button-text p-button-secondary p-button-sm"
-                [disabled]="!updateFormChanged">
-              </button>
-              <button pButton type="submit" [label]="t('admin.updateEpisode.submit')"
-                class="p-button-success p-button-sm tw-ml-1" [disabled]="updateEpisodeForm.disabled">
-              </button>
+          <div class="flex my-4 px-7">
+            <div class="ml-auto">
+              <button snButton type="button" (click)="onUpdateEpisodeFormReset()" [disabled]="!updateFormChanged"
+                variant="text" color="secondary" size="sm">{{ t('admin.updateEpisode.cancel') }}</button>
+              <button snButton type="submit" class="ml-1" [disabled]="updateEpisodeForm.disabled" color="success"
+                size="sm">{{ t('admin.updateEpisode.submit') }}</button>
             </div>
           </div>
         </form>
@@ -196,90 +193,84 @@
     <cdk-step [label]="t('admin.createEpisode.step2')" [optional]="true" [editable]="true"
       aria-label="Episode elements">
       @if (episode) {
-        <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-          <div class="tw-flex tw-items-center tw-px-8 tw-py-4 tw-bg-neutral-875 tw-rounded-md tw-shadow-sm">
-            <div class="tw-w-auto">
-              <p class="tw-text-lg tw-font-medium">{{ t('admin.createEpisode.addStillLabel') }}</p>
-              <p class="tw-text-sm">{{ t('admin.createEpisode.addStillDescription') }}</p>
+        <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
+          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs">
+            <div class="w-auto">
+              <p class="text-lg font-medium">{{ t('admin.createEpisode.addStillLabel') }}</p>
+              <p class="text-sm">{{ t('admin.createEpisode.addStillDescription') }}</p>
               @if (hasStill) {
-                <p class="tw-text-sm tw-mt-2 tw-flex tw-items-center">
+                <p class="text-sm mt-2 flex items-center">
                   <i class="ms ms-cloud-done"></i>
-                  <span class="tw-ml-1">{{ t('admin.createEpisode.stillAdded') }}</span>
+                  <span class="ml-1">{{ t('admin.createEpisode.stillAdded') }}</span>
                 </p>
               }
             </div>
-            <app-file-upload #stillFileUpload class="tw-ml-auto" accept=".jpg, .jpeg, .png" styleClass="tw-w-48 tw-h-20"
+            <app-file-upload #stillFileUpload class="ml-auto" accept=".jpg, .jpeg, .png" styleClass="w-48 h-20"
               ariaLabel="Choose thumbnail" [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
               (fileChange)="onInputStillChange($event)">
             </app-file-upload>
           </div>
-          <div class="tw-flex tw-items-center tw-px-8 tw-py-4 tw-bg-neutral-875 tw-rounded-md tw-shadow-sm tw-mt-2">
-            <div class="tw-w-auto">
-              <p class="tw-text-lg tw-font-medium">{{ t('admin.createEpisode.addSubtitlesLabel') }}</p>
-              <p class="tw-text-sm">{{ t('admin.createEpisode.addSubtitlesDescription') }}</p>
+          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs mt-2">
+            <div class="w-auto">
+              <p class="text-lg font-medium">{{ t('admin.createEpisode.addSubtitlesLabel') }}</p>
+              <p class="text-sm">{{ t('admin.createEpisode.addSubtitlesDescription') }}</p>
               @if (subtitleCount) {
-                <p class="tw-text-sm tw-mt-2 tw-flex tw-items-center">
+                <p class="text-sm mt-2 flex items-center">
                   <i class="ms ms-subtitles"></i>
-                  <span class="tw-ml-1">{{ t('admin.createEpisode.subtitlesAdded', { subtitleCount }) }}</span>
+                  <span class="ml-1">{{ t('admin.createEpisode.subtitlesAdded', { subtitleCount }) }}</span>
                 </p>
               }
             </div>
-            <app-file-upload #subtitleFileUpload class="tw-ml-auto" accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz"
-              styleClass="tw-w-48 tw-h-20" ariaLabel="Choose a subtitle to upload"
+            <app-file-upload #subtitleFileUpload class="ml-auto" accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz"
+              styleClass="w-48 h-20" ariaLabel="Choose a subtitle to upload"
               [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
               (fileChange)="showAddSubtitleDialog($event)">
             </app-file-upload>
           </div>
         </div>
       }
-      <div class="tw-flex tw-my-4 tw-px-7">
-        <div class="tw-ml-auto">
-          <button pButton type="button" [label]="t('admin.createEpisode.previous')"
-            class="p-button-text p-button-secondary p-button-sm" cdkStepperPrevious [disabled]="isUpdatingStill">
-          </button>
-          <button pButton type="submit" [label]="t('admin.createEpisode.next')" class="p-button p-button-sm tw-ml-1"
-            cdkStepperNext [disabled]="isUpdatingStill">
-          </button>
+      <div class="flex my-4 px-7">
+        <div class="ml-auto">
+          <button snButton type="button" cdkStepperPrevious [disabled]="isUpdatingStill" variant="text"
+            color="secondary" size="sm">{{ t('admin.createEpisode.previous') }}</button>
+          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingStill"
+            size="sm">{{ t('admin.createEpisode.next') }}</button>
         </div>
       </div>
     </cdk-step>
     <cdk-step [label]="t('admin.createEpisode.step3')" [optional]="true" [editable]="true" aria-label="Episode source">
       @if (episode) {
-        <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-          <p class="tw-text-lg tw-font-medium tw-mb-2">{{ t('admin.createEpisode.addEpisodeSourceLabel') }}</p>
-          <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" styleClass="tw-max-w-xl tw-h-40 tw-mx-auto"
+        <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
+          <p class="text-lg font-medium mb-2">{{ t('admin.createEpisode.addEpisodeSourceLabel') }}</p>
+          <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" styleClass="max-w-xl h-40 mx-auto"
             ariaLabel="Upload episode source" [label]="t('admin.createEpisode.chooseFile')"
             [desciption]="t('admin.createEpisode.addEpisodeSourceDescription')" [disabled]="isUploadingSource"
             (fileChange)="uploadSource($event)">
           </app-file-upload>
         </div>
       }
-      <div class="tw-flex tw-my-4 tw-px-7">
-        <div class="tw-ml-auto">
-          <button pButton type="button" [label]="t('admin.createEpisode.previous')"
-            class="p-button-text p-button-secondary p-button-sm" cdkStepperPrevious [disabled]="isUpdatingStill">
-          </button>
-          <button pButton type="submit" [label]="t('admin.createEpisode.next')" class="p-button p-button-sm tw-ml-1"
-            cdkStepperNext [disabled]="isUpdatingStill">
-          </button>
+      <div class="flex my-4 px-7">
+        <div class="ml-auto">
+          <button snButton type="button" cdkStepperPrevious [disabled]="isUpdatingStill" variant="text"
+            color="secondary" size="sm">{{ t('admin.createEpisode.previous') }}</button>
+          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingStill"
+            size="sm">{{ t('admin.createEpisode.next') }}</button>
         </div>
       </div>
     </cdk-step>
     <cdk-step [label]="t('admin.createEpisode.step4')" [optional]="true" [editable]="true" aria-label="Finish">
-      <div class="p-scrollbar tw-overflow-y-auto tw-h-[calc(90vh-14rem)] tw-px-6">
-        <div class="tw-mx-auto tw-mt-16 tw-text-center">
-          <p class="tw-text-2xl tw-font-medium tw-mb-2">{{ t('admin.createEpisode.finishLabel') }}</p>
-          <p class="tw-text-lg tw-mb-4">{{ t('admin.createEpisode.finishDescription') }}</p>
+      <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
+        <div class="mx-auto mt-16 text-center">
+          <p class="text-2xl font-medium mb-2">{{ t('admin.createEpisode.finishLabel') }}</p>
+          <p class="text-lg mb-4">{{ t('admin.createEpisode.finishDescription') }}</p>
         </div>
       </div>
-      <div class="tw-flex tw-my-4 tw-px-7">
-        <div class="tw-ml-auto">
-          <button pButton type="button" [label]="t('admin.createEpisode.previous')"
-            class="p-button-text p-button-secondary p-button-sm" cdkStepperPrevious>
-          </button>
-          <button pButton type="button" [label]="t('admin.createEpisode.close')" class="p-button p-button-sm tw-ml-1"
-            (click)="closeDialog()">
-          </button>
+      <div class="flex my-4 px-7">
+        <div class="ml-auto">
+          <button snButton type="button" cdkStepperPrevious variant="text" color="secondary"
+            size="sm">{{ t('admin.createEpisode.previous') }}</button>
+          <button snButton type="button" class="ml-1" (click)="closeDialog()"
+            size="sm">{{ t('admin.createEpisode.close') }}</button>
         </div>
       </div>
     </cdk-step>

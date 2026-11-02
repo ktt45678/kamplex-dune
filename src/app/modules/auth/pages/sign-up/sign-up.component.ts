@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@
 import { NgClass } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { ProgressBarModule } from 'primeng/progressbar';
+import { FormField, FormFieldLabel, FormFieldSuffix, FormFieldError } from 'ashen-ui/form-field';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
+import { ProgressBar } from 'ashen-ui/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { finalize, interval, switchMap, takeUntil, takeWhile, tap } from 'rxjs';
 
@@ -34,7 +36,7 @@ interface SignUpForm {
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
   styleUrls: ['./sign-up.component.scss'],
-  imports: [TranslocoDirective, ProgressBarModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, ButtonModule, DropdownModule, RouterLink, FirstErrorKeyPipe, TimePipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, FormFieldSuffix, FormFieldError, InvalidControlDirective, Button, Select, ListOption, RouterLink, FirstErrorKeyPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })

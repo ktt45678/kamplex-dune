@@ -1,0 +1,201 @@
+@import "tailwindcss" source(none);
+@import "ashen-ui/styles/tailwind.css";
+
+@source "../../../app";
+@source "../../../styles.scss";
+
+@theme {
+  /* Additional breakpoints */
+  --breakpoint-xs: 360px;
+  --breakpoint-2xs: 460px;
+  --breakpoint-2md: 1018px;
+  --breakpoint-3xl: 1600px;
+  --breakpoint-4xl: 2000px;
+
+  /* App colors */
+  --color-app-body: #111111;
+  --color-app-primary: #526ED3;
+  --color-app-backdrop: #212121;
+  --color-app-link: #58a6ff;
+  --color-invalid: var(--sn-color-invalid);
+  --color-neutral-620: #575757;
+  --color-neutral-625: #393939;
+  --color-neutral-650: #424242;
+  --color-neutral-675: #464646;
+  --color-neutral-725: #303030;
+  --color-admin-menu: #2b2b2b;
+  --color-neutral-850: #212121;
+  --color-neutral-875: #1e1e1e;
+  --color-neutral-925: #1c1c1c;
+
+  /* Shadows */
+  --shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  --shadow-focus-box: 0 0 0 3px #A855F7;
+
+  /* Brightness */
+  --brightness-20: .2;
+  --brightness-25: .25;
+  --brightness-30: .3;
+  --brightness-35: .35;
+  --brightness-40: .4;
+
+  /* Spacing */
+  --spacing-1_75: 0.4rem;
+  --spacing-18: 4.5rem;
+  --spacing-34: 8.5rem;
+  --spacing-76: 19rem;
+  --spacing-30px: 30px;
+
+  /* Heights */
+  --height-screen-50: 50vh;
+  --height-screen-75: 75vh;
+  --height-screen-80: 80vh;
+
+  /* Max widths */
+  --max-width-115px: 115px;
+  --max-width-8xl: 90rem;
+
+  /* Line heights */
+  --leading-3_5: 14px;
+  --leading-5xl: 1.1;
+
+  /* Opacity */
+  --opacity-6: 0.06;
+
+  /* Z-index */
+  --z-1: 1;
+  --z-2: 2;
+  --z-3: 3;
+  --z-4: 4;
+  --z-5: 5;
+
+  /* Transition delays */
+  --delay-25: 25ms;
+  --delay-50: 50ms;
+
+  /* Font family */
+  --default-font-family: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* Custom variants */
+@custom-variant not-disabled (&:not(:disabled));
+
+@utility content-invisible {
+  --tw-content: '\200b';
+  content: var(--tw-content);
+}
+
+@utility content-dot {
+  --tw-content: '\2022';
+  content: var(--tw-content);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .divider {
+    @apply border-neutral-625 border-t px-5;
+  }
+
+  .divider-2 {
+    @apply border-neutral-625 border-t px-10;
+  }
+
+  .divider-y {
+    @apply border-neutral-625 border-l py-5;
+  }
+
+  .nav-item {
+    @apply text-white text-sm md:text-base font-medium text-center mx-2 p-2
+      before:absolute before:bottom-0 before:left-0 before:h-0.5 before:w-full
+      before:bg-transparent hover:before:bg-white focus-visible:shadow-focus-box
+      focus-visible:rounded-md before:transition-colors before:duration-200 relative;
+  }
+
+  .upload-file {
+    @apply border-neutral-500;
+  }
+
+  .upload-file-over {
+    @apply border-gray-400 text-gray-400;
+  }
+
+  .form-invalid.ng-invalid.ng-touched {
+    @apply border-red-600;
+  }
+}
+
+@layer utilities {
+  /* Aspect-ratio */
+  .aspect-w-1,
+  .aspect-w-2,
+  .aspect-w-16 {
+    position: relative;
+    padding-bottom: calc(var(--tw-aspect-h) / var(--tw-aspect-w) * 100%);
+  }
+  .aspect-w-1 > *,
+  .aspect-w-2 > *,
+  .aspect-w-16 > * {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+  .aspect-w-1 { --tw-aspect-w: 1; }
+  .aspect-w-2 { --tw-aspect-w: 2; }
+  .aspect-w-16 { --tw-aspect-w: 16; }
+  .aspect-h-1 { --tw-aspect-h: 1; }
+  .aspect-h-3 { --tw-aspect-h: 3; }
+  .aspect-h-9 { --tw-aspect-h: 9; }
+
+  .vertical-tab-menu {
+    width: var(--menu-width);
+    height: calc(var(--content-height) - var(--menu-spacing-y) * 2);
+    margin-left: var(--menu-spacing-x);
+    margin-top: var(--menu-spacing-y);
+    margin-bottom: var(--menu-spacing-y);
+  }
+
+  .vertical-tab-content {
+    height: var(--content-height);
+  }
+
+  .vertical-tab-content-md {
+    width: calc(var(--content-width) - var(--menu-width) - var(--menu-spacing-x));
+  }
+
+  .vertical-tab-content-sm {
+    width: var(--content-width);
+  }
+
+  .absolute-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+}
+
+@utility dropdown-cols-2 {
+  display: flex;
+  flex-wrap: wrap;
+  & > * {
+    width: 50%;
+  }
+}
+
+@utility dropdown-cols-4 {
+  display: flex;
+  flex-wrap: wrap;
+  & > * {
+    width: 25%;
+  }
+}

@@ -101,7 +101,7 @@ export class QueueUploadService {
             body: chunk,
             headers,
             context: new HttpContext().set(CAN_INTERCEPT, []),
-            reportProgress: true,
+            reportUploadProgress: true,
             responseType: 'json',
             observe: 'events'
           }).pipe(

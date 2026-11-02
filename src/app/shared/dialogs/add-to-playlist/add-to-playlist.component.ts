@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogConfig } from 'primeng/dynamicdialog';
-import { Checkbox, CheckboxModule } from 'primeng/checkbox';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
+import { SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { Checkbox } from 'ashen-ui/checkbox';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxjs';
 
@@ -15,7 +15,7 @@ import { PlaylistsService } from '../../../core/services';
 import { MediaVisibility } from '../../../core/enums';
 import { CreatePlaylistForm } from '../../../core/interfaces/forms';
 import { FirstErrorKeyPipe } from '../../pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { AutofocusDirective } from '../../directives/form-directive/autofocus/autofocus.directive';
 import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
@@ -25,7 +25,7 @@ import { FormHandlerDirective } from '../../directives/form-directive/form-handl
   selector: 'app-add-to-playlist',
   templateUrl: './add-to-playlist.component.html',
   styleUrls: ['./add-to-playlist.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, CheckboxModule, ButtonModule, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe, NgTemplateOutlet],
+  imports: [TranslocoDirective, InputText, Checkbox, Button, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, FormField, FormFieldError, RadioGroup, Radio, ProgressSpinner, FirstErrorKeyPipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [PlaylistsService]
 })
@@ -49,8 +49,11 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
   loadingPlaylist: boolean = false;
   playlistsToAdd?: PlaylistToAdd[];
   showCreatePlaylistForm: boolean = false;
+  loadingPlaylistIds = new Set<string>();
 
-  constructor(private ref: ChangeDetectorRef, private config: DynamicDialogConfig<Media>, private playlistsService: PlaylistsService) {
+  private data = inject<Media>(SN_DIALOG_DATA);
+
+  constructor(private ref: ChangeDetectorRef, private playlistsService: PlaylistsService) {
     this.createPlaylistForm = new FormGroup<CreatePlaylistForm>({
       name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),
       visibility: new FormControl(1, { nonNullable: true, validators: Validators.required })
@@ -64,8 +67,8 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
   findAllToPlaylist(search?: string) {
     this.loadingPlaylist = true;
     this.ref.markForCheck();
-    if (!this.config.data) return;
-    const mediaId = this.config.data._id;
+    if (!this.data) return;
+    const mediaId = this.data._id;
     this.playlistsService.findAddToPlaylist({ mediaId, search }).subscribe(playlists => {
       this.playlistsToAdd = playlists;
     }).add(() => {
@@ -74,26 +77,26 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
     });
   }
 
-  addOrRemoveMedia(playlist: PlaylistToAdd, cbPlaylist: Checkbox) {
-    cbPlaylist.disabled = true;
-    cbPlaylist.cd.markForCheck();
+  addOrRemoveMedia(playlist: PlaylistToAdd) {
+    this.loadingPlaylistIds.add(playlist._id);
+    this.ref.markForCheck();
     if (!playlist.hasMedia) {
-      this.playlistsService.addToPlaylist(playlist._id, { mediaId: this.config.data!._id }).subscribe({
+      this.playlistsService.addToPlaylist(playlist._id, { mediaId: this.data._id }).subscribe({
         next: () => playlist.hasMedia = true,
-        error: () => cbPlaylist.model = cbPlaylist.value = false
+        error: () => { playlist.hasMedia = false; this.ref.markForCheck(); }
       }).add(() => {
-        cbPlaylist.disabled = false;
-        cbPlaylist.cd.markForCheck();
+        this.loadingPlaylistIds.delete(playlist._id);
+        this.ref.markForCheck();
       });
       return;
     }
-    this.playlistsService.removePlaylistItem(playlist._id, { mediaId: this.config.data!._id }).subscribe({
+    this.playlistsService.removePlaylistItem(playlist._id, { mediaId: this.data._id }).subscribe({
       next: () => playlist.hasMedia = false,
-      error: () => cbPlaylist.model = cbPlaylist.value = true
+      error: () => { playlist.hasMedia = true; this.ref.markForCheck(); }
     }).add(() => {
-      cbPlaylist.disabled = false;
-      cbPlaylist.cd.markForCheck();
-    });;
+      this.loadingPlaylistIds.delete(playlist._id);
+      this.ref.markForCheck();
+    });
   }
 
   setShowCreatePlaylistForm(value: boolean) {
@@ -107,7 +110,7 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
     this.playlistsService.create({
       name: formValue.name,
       visibility: formValue.visibility,
-      mediaId: this.config.data!._id
+      mediaId: this.data._id
     }).subscribe({
       next: playlist => {
         this.playlistsToAdd!.unshift({

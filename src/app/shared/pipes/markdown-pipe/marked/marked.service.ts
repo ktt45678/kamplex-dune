@@ -19,9 +19,9 @@ export class MarkedService {
     };
     const renderer = new marked.Renderer();
     const linkRenderer = renderer.link;
-    renderer.link = (href, title, text) => {
-      const localLink = href?.startsWith(`${location.protocol}//${location.hostname}`);
-      const html = linkRenderer.call(renderer, href, title, text);
+    renderer.link = token => {
+      const localLink = token.href?.startsWith(`${location.protocol}//${location.hostname}`);
+      const html = linkRenderer.call(renderer, token);
       return localLink ? html : html.replace(/^<a /, `<a target="_blank" rel="noreferrer noopener nofollow" `);
     };
     const parsed = <string>marked.parse(source, { ...options, renderer, async: false });

@@ -1,39 +1,37 @@
 <ng-container *transloco="let t">
-  <div class="tw-group tw-flex tw-bg-transparent hover:tw-bg-neutral-725 focus-within:tw-bg-neutral-725
-    tw-transition-colors tw-duration-200 tw-rounded-sm tw-px-1.5 tw-py-2" [appContextMenuTriggerFor]="ratingMenu">
-    <a [routerLink]="['/watch', rating.media._id]" class="tw-block tw-flex-1">
-      <div class="tw-flex">
-        <div class="tw-flex-grow-0 tw-flex-shrink-0">
-          <div class="tw-w-24">
-            <div class="tw-aspect-w-2 tw-aspect-h-3 [&>*]:tw-rounded-md">
+  <div
+    class="group flex bg-transparent hover:bg-neutral-725 focus-within:bg-neutral-725 transition-colors duration-200 rounded-xs px-1.5 py-2"
+    [appContextMenuTriggerFor]="ratingMenu">
+    <a [routerLink]="['/watch', rating.media._id]" class="block flex-1">
+      <div class="flex">
+        <div class="grow-0 shrink-0">
+          <div class="w-24">
+            <div class="aspect-w-2 aspect-h-3 *:rounded-md">
               @if (rating.media.thumbnailPosterUrl && rating.media.thumbnailPosterUrl) {
-                <img
-                  class="tw-object-cover" [lazyLoad]="rating.media.thumbnailPosterUrl"
+                <img class="object-cover" [lazyLoad]="rating.media.thumbnailPosterUrl"
                   [defaultImage]="rating.media.posterPlaceholder | thumbhashUrl" [alt]="rating.media.title"
                   errorImage="assets/images/media-poster-md.png">
               } @else {
-                <img class="tw-object-cover" src="assets/images/media-poster-md.png" loading="lazy"
+                <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
                   [alt]="rating.media.title">
               }
             </div>
           </div>
         </div>
-        <div class="tw-mx-4">
-          <p class="tw-text-xs sm:tw-text-sm md:tw-text-base tw-font-medium">{{ rating.media.title }}</p>
-          <p class="tw-text-xl xs:tw-text-2xl [&>*]:tw-align-middle">
-            <i class="ms ms-star ms-fill tw-text-3xl tw-text-yellow-500 -tw-mt-0.5"></i>
-            <span class="tw-text-white tw-font-medium tw-ml-1.5">{{ rating.score }}</span>
+        <div class="mx-4">
+          <p class="text-xs sm:text-sm md:text-base font-medium">{{ rating.media.title }}</p>
+          <p class="text-xl xs:text-2xl *:align-middle">
+            <i class="ms ms-star ms-fill text-3xl text-yellow-500 -mt-0.5"></i>
+            <span class="text-white font-medium ml-1.5">{{ rating.score }}</span>
           </p>
-          <p class="tw-text-gray-400 tw-text-xs sm:tw-text-sm tw-font-medium">{{ rating.date | relativeDate }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm font-medium">{{ rating.date | relativeDate }}</p>
         </div>
       </div>
     </a>
-    <button pButton [appMenuTriggerFor]="ratingMenu" icon="ms ms-more-vert" type="button"
-      aria-label="Toggle rating menu" class="p-button-rounded p-button-text p-button-secondary p-button-sm p-button-sm-icon
-      tw-ml-auto tw-flex-shrink-0 focus-visible:!tw-shadow-focus-box tw-invisible group-hover:tw-visible"
-      #ratingMenuButton #ratingMenuTrigger="appMenuTriggerFor"
-      (cdkMenuOpened)="onRatingMenuClick(ratingMenuButton, true)"
-      (cdkMenuClosed)="onRatingMenuClick(ratingMenuButton, false)">
+    <button snButton [appMenuTriggerFor]="ratingMenu" icon="more_vert" type="button"
+      class="ml-auto shrink-0 focus-visible:shadow-focus-box! group-hover:visible" [class.invisible]="!menuOpen"
+      #ratingMenuTrigger="appMenuTriggerFor" (cdkMenuOpened)="menuOpen = true" (cdkMenuClosed)="menuOpen = false"
+      shape="pill" variant="text" color="secondary" size="sm" aria-label="Toggle rating menu" iconOnly>
     </button>
     <ng-template #ratingMenu>
       <div appMenu>

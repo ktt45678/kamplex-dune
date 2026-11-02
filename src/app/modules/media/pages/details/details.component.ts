@@ -3,13 +3,12 @@ import { Location, NgStyle, NgTemplateOutlet, NgClass, DecimalPipe } from '@angu
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { DialogService } from 'primeng/dynamicdialog';
-import { DialogModule } from 'primeng/dialog';
-import { TagModule } from 'primeng/tag';
-import { TooltipModule } from 'primeng/tooltip';
-import { ButtonModule } from 'primeng/button';
-import { TabViewModule } from 'primeng/tabview';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { DialogService } from 'ashen-ui/dialog';
+import { Dialog } from 'ashen-ui/dialog';
+import { Tag } from 'ashen-ui/tag';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { Button } from 'ashen-ui/button';
+import { Tabs, Tab } from 'ashen-ui/tabs';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
@@ -20,7 +19,7 @@ import { AuthService, MediaService } from '../../../../core/services';
 import { DestroyService } from '../../../../core/services';
 import { MediaBreakpoints, MediaStatus, MediaType } from '../../../../core/enums';
 import { TextResizeOption, TextResizeDirective } from '../../../../shared/directives/text-directive/text-resize/text-resize.directive';
-import { toHexColor, track_Id } from '../../../../core/utils';
+import { toHexColor } from '../../../../core/utils';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
 import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
@@ -36,12 +35,11 @@ import { SITE_NAME, SITE_THEME_COLOR, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL }
   selector: 'app-details',
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, NgTemplateOutlet, TextResizeDirective, TabViewModule, RouterLink, EpisodeListComponent, CollectionListComponent, NgClass, ButtonModule, TooltipModule, TagModule, DialogModule, SkeletonComponent, DecimalPipe, ToStringPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe, ProgressSpinnerModule],
+  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, NgTemplateOutlet, TextResizeDirective, Tabs, Tab, RouterLink, EpisodeListComponent, CollectionListComponent, NgClass, Button, Tooltip, Tag, Dialog, SkeletonComponent, DecimalPipe, ToStringPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
 export class DetailsComponent implements OnInit, OnDestroy {
-  track_Id = track_Id;
   MediaType = MediaType;
   MediaStatus = MediaStatus;
   media?: MediaDetails;
@@ -111,9 +109,6 @@ export class DetailsComponent implements OnInit, OnDestroy {
       data: { ...this.media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
@@ -155,8 +150,5 @@ export class DetailsComponent implements OnInit, OnDestroy {
     this.meta.removeTag('property="og:image:type"');
     this.meta.removeTag('property="og:image:alt"');
     this.meta.updateTag({ name: 'theme-color', content: SITE_THEME_COLOR });
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 }

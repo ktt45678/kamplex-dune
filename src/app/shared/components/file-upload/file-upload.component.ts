@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, Input, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
+import { Button } from 'ashen-ui/button';
 
 import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
 
@@ -10,7 +10,7 @@ import { DragDropFileDirective } from '../../directives/form-directive/drap-drop
   selector: 'app-file-upload',
   templateUrl: './file-upload.component.html',
   styleUrls: ['./file-upload.component.scss'],
-  imports: [DragDropFileDirective, NgClass, ButtonModule],
+  imports: [DragDropFileDirective, NgClass, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -39,7 +39,7 @@ export class FileUploadComponent implements ControlValueAccessor {
   onTouched = () => { };
 
   constructor(private ref: ChangeDetectorRef) {
-    this.styleClass = 'tw-w-full tw-h-48';
+    this.styleClass = 'w-full h-48';
     this.label = 'Choose File';
   }
 

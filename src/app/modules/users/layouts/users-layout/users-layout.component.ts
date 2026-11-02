@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TabLink, TabNav } from 'ashen-ui/tab-nav';
 import { Title } from '@angular/platform-browser';
-import { MenuItem } from 'primeng/api';
-import { TabMenuModule } from 'primeng/tabmenu';
-import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { filter, first, map, switchMap, takeUntil } from 'rxjs';
+import { filter, map, switchMap, takeUntil } from 'rxjs';
 
 import { UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../core/services';
@@ -22,7 +21,7 @@ import { SITE_NAME } from '../../../../../environments/config';
   selector: 'app-users-layout',
   templateUrl: './users-layout.component.html',
   styleUrls: ['./users-layout.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, AvatarComponent, TabMenuModule, RouterOutlet, RgbColorPipe, SubstringPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, AvatarComponent, RouterLink, RouterLinkActive, RouterOutlet, TabNav, TabLink, RgbColorPipe, SubstringPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     UsersStateService,
@@ -31,11 +30,11 @@ import { SITE_NAME } from '../../../../../environments/config';
 })
 export class UsersLayoutComponent implements OnInit, OnDestroy {
   user?: UserDetails;
-  userMenuItems: MenuItem[] = [];
+  isOwnProfile = false;
 
   constructor(private ref: ChangeDetectorRef, private title: Title, private usersStateService: UsersStateService,
     private authService: AuthService, private usersService: UsersService, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private destroyService: DestroyService) { }
+    private destroyService: DestroyService) { }
 
   ngOnInit(): void {
     this.route.paramMap.pipe(
@@ -47,32 +46,7 @@ export class UsersLayoutComponent implements OnInit, OnDestroy {
       this.user = user;
       this.usersStateService.user = user;
       this.title.setTitle(`${user.nickname || user.username} - ${SITE_NAME}`);
-      this.initMenuItems();
-      this.ref.markForCheck();
-    });
-  }
-
-  initMenuItems(): void {
-    this.translocoService.selectTranslation('users').pipe(first()).subscribe(t => {
-      const menuItems: MenuItem[] = [{
-        label: t['menu.profile'],
-        routerLink: './',
-        routerLinkActiveOptions: { exact: true }
-      }];
-      if (this.authService.currentUser && this.authService.currentUser._id === this.usersStateService.user!._id) {
-        menuItems.push({
-          label: t['menu.history'],
-          routerLink: './history'
-        });
-      }
-      menuItems.push({
-        label: t['menu.playlists'],
-        routerLink: './playlists'
-      }, {
-        label: t['menu.rated'],
-        routerLink: './rated'
-      });
-      this.userMenuItems = menuItems;
+      this.isOwnProfile = !!this.authService.currentUser && this.authService.currentUser._id === user._id;
       this.ref.markForCheck();
     });
   }

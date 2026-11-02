@@ -1,0 +1,745 @@
+// Icon font
+:root {
+  --sn-icon-font-family: 'Material Symbols Outlined';
+}
+
+[data-theme='kamplex'] {
+  --sn-backdrop-filter: none;
+
+  // Body font
+  --sn-font-ui: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sn-font-display: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --sn-radius-md: 0.25rem;
+  --sn-radius-tile: 0.25rem;
+
+  // 47px tall; the 1px border comes out of the padding
+  --sn-button-line-height: 1.5;
+  --sn-button-border-radius: 0.25rem;
+  --sn-button-font-size-md: 1rem;
+  --sn-button-horizontal-padding-md: 1rem;
+  --sn-button-vertical-padding-md: 0.65rem;
+  --sn-button-font-size-sm: 0.875rem;
+  --sn-button-horizontal-padding-sm: 0.875rem;
+  --sn-button-vertical-padding-sm: calc(0.625rem - 1px);
+  // Button height comes from padding, not from the taller inputs
+  --sn-button-min-height-sm: 0;
+  --sn-button-min-height-md: 0;
+  --sn-button-icon-size-sm: 1.25rem;
+  --sn-button-icon-size-md: 1.5rem;
+  --sn-icon-button-icon-size-xs: 1.25rem;
+  --sn-icon-button-icon-size-sm: 1.25rem;
+  --sn-control-height-sm: 2.5rem;
+
+  // Primary
+  --sn-color-primary: #526ED3;
+  --sn-color-primary-hover: #6B86D9;
+  --sn-color-primary-active: #7A93DD;
+  --sn-color-primary-border: var(--sn-color-primary-hover);
+  --sn-color-primary-focus: var(--sn-color-primary-active);
+  --sn-color-primary-soft: rgba(82, 110, 211, 0.16);
+  --sn-color-primary-solid: #526ED3;
+  --sn-color-primary-solid-hover: #6C86E2;
+  --sn-color-primary-solid-active: #314692;
+
+  // Secondary
+  --sn-color-secondary: rgb(174, 188, 204);
+  --sn-color-secondary-hover: rgb(193, 205, 218);
+  --sn-color-secondary-active: rgb(215, 224, 234);
+  --sn-color-secondary-border: var(--sn-color-secondary-hover);
+  --sn-color-secondary-focus: var(--sn-color-secondary-active);
+  --sn-color-secondary-soft: rgba(174, 188, 204, 0.16);
+  // Solid
+  --sn-color-secondary-solid: #464646;
+  --sn-color-secondary-solid-hover: #575757;
+  --sn-color-secondary-solid-active: #7A7A7A;
+
+  // Success
+  --sn-color-success: rgb(112, 211, 157);
+  --sn-color-success-hover: rgb(139, 225, 177);
+  --sn-color-success-active: rgb(166, 236, 196);
+  --sn-color-success-border: var(--sn-color-success-hover);
+  --sn-color-success-focus: var(--sn-color-success-active);
+  --sn-color-success-soft: rgba(112, 211, 157, 0.16);
+  // Solid
+  --sn-color-success-solid: #268C40;
+  --sn-color-success-solid-hover: #2CA049;
+  --sn-color-success-solid-active: #217837;
+
+  // Error
+  --sn-color-error: rgb(244, 68, 53);
+  --sn-color-error-hover: rgb(245, 90, 77);
+  --sn-color-error-active: rgb(247, 113, 101);
+  --sn-color-error-border: var(--sn-color-error-hover);
+  --sn-color-error-focus: var(--sn-color-error-active);
+  --sn-color-error-soft: rgba(244, 68, 53, 0.16);
+  // Solid
+  --sn-color-error-solid: #EF4444;
+  --sn-color-error-solid-hover: #C62828;
+  --sn-color-error-solid-active: #C62828;
+  --sn-color-invalid: var(--sn-color-error);
+
+  // Warning
+  --sn-color-warning: rgb(255, 204, 103);
+  --sn-color-warning-hover: rgb(255, 218, 139);
+  --sn-color-warning-active: rgb(255, 230, 174);
+  --sn-color-warning-border: var(--sn-color-warning-hover);
+  --sn-color-warning-focus: var(--sn-color-warning-active);
+  --sn-color-warning-soft: rgba(255, 204, 103, 0.16);
+  --sn-color-warning-solid: rgb(145, 95, 0);
+  --sn-color-warning-solid-hover: rgb(119, 78, 0);
+  --sn-color-warning-solid-active: rgb(94, 61, 0);
+
+  --sn-color-info: #9750DD;
+  --sn-color-info-hover: #A971E4;
+  --sn-color-info-active: #BB8FEA;
+  --sn-color-info-border: var(--sn-color-info-hover);
+  --sn-color-info-focus: var(--sn-color-info-active);
+  --sn-color-info-soft: rgba(151, 80, 221, 0.16);
+  --sn-color-info-solid: #9750DD;
+  --sn-color-info-solid-hover: #7828C8;
+  --sn-color-info-solid-active: #571D91;
+
+  // Text
+  --sn-text: rgba(255, 255, 255, 0.87);
+  --sn-text-muted: rgba(255, 255, 255, 0.60);
+  --sn-text-subtle: rgba(255, 255, 255, 0.38);
+  --sn-text-inverse: rgb(17, 24, 39);
+  --sn-text-disabled: rgba(255, 255, 255, 0.38);
+  --sn-text-on-primary: #ffffff;
+  --sn-text-on-primary-soft: var(--sn-color-primary);
+  --sn-text-on-secondary: var(--sn-text-on-primary);
+  --sn-text-on-secondary-soft: var(--sn-color-secondary);
+  --sn-text-on-success: var(--sn-text-on-primary);
+  --sn-text-on-success-soft: var(--sn-color-success);
+  --sn-text-on-error: var(--sn-text-on-primary);
+  --sn-text-on-error-soft: var(--sn-color-error);
+  --sn-text-on-warning: var(--sn-text-on-primary);
+  --sn-text-on-warning-soft: var(--sn-color-warning);
+  --sn-text-on-info: var(--sn-text-on-primary);
+  --sn-text-on-info-soft: var(--sn-color-info);
+
+  // Surfaces
+  --sn-surface-canvas: #111111;
+  --sn-surface-panel: #1e1e1e;
+  --sn-surface-elevated: #262626;
+  --sn-surface-glass: rgba(30, 30, 30, 0.70);
+  --sn-surface-hover: hsla(0, 0%, 100%, 0.04);
+  --sn-surface-overlay: rgba(0, 0, 0, 0.32);
+  --sn-surface-grid: #1a1a1a;
+  --sn-surface-tile: #2b2b2b;
+  --sn-surface-tile-active: #333333;
+  --sn-surface-tile-editing: rgba(82, 110, 211, 0.16);
+
+  // Borders
+  --sn-border: hsla(0, 0%, 100%, 0.12);
+  --sn-border-subtle: hsla(0, 0%, 100%, 0.08);
+  --sn-border-strong: hsla(0, 0%, 100%, 0.20);
+  --sn-border-focus: var(--sn-color-primary);
+  --sn-border-invalid: var(--sn-color-error);
+  --sn-control-border: hsla(0, 0%, 100%, 0.20);
+
+  // Focus ring
+  --sn-focus-ring-style: outline;
+  --sn-focus-ring-width: 2px;
+  --sn-focus-ring-offset: 2px;
+  --sn-focus-ring-applied-offset: var(--sn-focus-ring-offset);
+  --sn-focus-ring-inset-offset: calc(-1 * var(--sn-focus-ring-width));
+  --sn-focus-ring-color: rgba(82, 110, 211, 0.6);
+
+  // Inputs use the panel surface, not the canvas
+  --sn-input-bg: #1e1e1e;
+  --sn-input-border-radius: 0.25rem;
+  --sn-input-border: rgba(255, 255, 255, 0.3);
+  --sn-input-placeholder: rgba(255, 255, 255, 0.6);
+  --sn-input-font-size-md: 1rem;
+  --sn-input-spacing-md: 1rem;
+  --sn-input-min-height-md: 3.625rem;
+  --sn-input-font-size-sm: 0.875rem;
+  --sn-input-spacing-sm: 0.875rem;
+  --sn-input-min-height-sm: 3.1875rem;
+  --sn-input-font-size-xs: 0.875rem;
+  --sn-input-spacing-xs: 0.875rem;
+  --sn-input-min-height-xs: 2.6875rem;
+  --sn-input-focus-shadow: inset 0 0 0 1px var(--sn-input-focus-shadow-color);
+  --sn-input-focus-shadow-transition: var(--sn-motion-slow, 0.2s ease-in-out);
+  --sn-input-number-stepper-width: 3rem;
+
+  --sn-form-field-subscript-padding-x: 0;
+  --sn-form-field-subscript-gap: 0.5rem;
+  --sn-form-field-subscript-line-height: 1.3333;
+  --sn-form-field-error-font-weight: 500;
+
+  // Disabled
+  --sn-disabled-bg: hsla(0, 0%, 100%, 0.04);
+  --sn-disabled-border: hsla(0, 0%, 100%, 0.12);
+  --sn-disabled-opacity: 0.5;
+  --sn-disabled-text: rgba(255, 255, 255, 0.38);
+
+  // Scrollbar
+  --sn-scrollbar-size: 4px;
+  --sn-scrollbar-thumb: #646464;
+  --sn-scrollbar-thumb-hover: #888888;
+  --sn-scrollbar-track: transparent;
+
+  // Overlay panels
+  --sn-dialog-bg: var(--sn-surface-elevated);
+  --sn-dialog-header-border: none;
+  --sn-dialog-footer-border: none;
+  --sn-dialog-close-size: 2.5rem;
+  --sn-dialog-close-radius: var(--sn-radius-pill);
+  --sn-dialog-header-padding: 0.5rem 1.5rem;
+  --sn-dialog-border-radius: 0.25rem;
+  --sn-dialog-fullscreen-border-radius: 0.25rem;
+  --sn-dialog-title-font-weight: 500;
+  --sn-dialog-body-font-size: 1rem;
+  --sn-dialog-body-color: var(--sn-text);
+  --sn-dialog-body-padding: 0 1.5rem 1.5rem;
+  --sn-dialog-footer-padding: 1rem 1.5rem;
+  --sn-dialog-footer-gap: 0.5rem;
+  // Untitled dialogs use a -1.5rem top margin to sit beside the close button
+  --sn-dialog-untitled-body-margin-top: -1.5rem;
+  --sn-drawer-bg: #262626;
+  --sn-drawer-header-padding: 1rem;
+  --sn-drawer-header-border: none;
+  --sn-drawer-content-padding: 0 1rem 1rem;
+  --sn-drawer-title-font-size: 1rem;
+  --sn-drawer-close-size: 2.5rem;
+  --sn-drawer-close-radius: var(--sn-radius-pill);
+  --sn-menu-bg: var(--sn-surface-elevated);
+
+  // A select matches the input height so it lines up with an input on one row
+  --sn-select-font-size: 1rem;
+  --sn-select-padding: 1rem;
+  --sn-select-padding-inline-end: 0.5rem;
+  --sn-select-min-height: 3.625rem;
+  --sn-select-panel-bg: var(--sn-surface-elevated);
+
+  // Messages
+  --sn-message-error-bg: color-mix(in srgb, var(--sn-color-error) 14%, var(--sn-surface-panel));
+  --sn-message-error-text: color-mix(in srgb, var(--sn-text) 55%, var(--sn-color-error) 45%);
+  --sn-message-info-bg: color-mix(in srgb, var(--sn-color-info) 14%, var(--sn-surface-panel));
+  --sn-message-info-text: color-mix(in srgb, var(--sn-text) 55%, var(--sn-color-info) 45%);
+  --sn-message-success-bg: color-mix(in srgb, var(--sn-color-success) 14%, var(--sn-surface-panel));
+  --sn-message-success-text: color-mix(in srgb, var(--sn-text) 55%, var(--sn-color-success) 45%);
+  --sn-message-warning-bg: color-mix(in srgb, var(--sn-color-warning) 14%, var(--sn-surface-panel));
+  --sn-message-warning-text: color-mix(in srgb, var(--sn-text) 55%, var(--sn-color-warning) 45%);
+
+  // Read from :root
+  --sn-tooltip-bg: #444444;
+  --sn-tooltip-color: rgba(255, 255, 255, 0.87);
+  --sn-tooltip-font-size: 0.875rem;
+  --sn-tooltip-padding: 0.5rem;
+
+  // White arc, no track. Read from :root
+  --sn-progress-spinner-color: #FFFFFF;
+  --sn-progress-spinner-track-color: transparent;
+
+  --sn-checkbox-border-radius: 2px;
+
+  // Toggle sizes
+  --sn-toggle-track-width-sm: 2.75rem;
+  --sn-toggle-track-height-sm: 1.5rem;
+  --sn-toggle-thumb-size-sm: 1rem;
+  --sn-toggle-track-width-md: 3rem;
+  --sn-toggle-track-height-md: 1.75rem;
+  --sn-toggle-thumb-size-md: 1.25rem;
+  --sn-toggle-thumb-offset: 0.25rem;
+
+  // Toggle and select button tokens live on the component elements
+  --kp-dark-control-bg: #2f2f2f;
+  --kp-dark-control-hover-bg: #373737;
+
+  // Confirm dialog: 2rem icon, 1rem message, buttons 2.5rem below
+  --sn-confirm-dialog-icon-font-size: 2rem;
+  --sn-confirm-dialog-body-gap: 1rem;
+  --sn-confirm-dialog-actions-gap: 0.5rem;
+  --sn-confirm-dialog-actions-margin-top: 2.5rem;
+
+  .sn-table {
+    --sn-table-header-bg: transparent;
+    --sn-table-header-color: rgba(255, 255, 255, 0.87);
+    --sn-table-header-sorted-color: rgba(255, 255, 255, 0.87);
+    --sn-table-header-font-size: 1rem;
+    --sn-table-header-font-weight: var(--sn-font-weight-medium);
+    --sn-table-header-letter-spacing: 0;
+    --sn-table-caption-color: rgba(255, 255, 255, 0.87);
+    --sn-table-caption-font-size: 1rem;
+    --sn-table-caption-font-weight: var(--sn-font-weight-medium);
+    --sn-table-caption-padding: 0.5rem 0.5rem 1rem;
+    --sn-table-cell-padding: 0.5rem;
+    --sn-table-header-text-transform: none;
+    border: 0;
+    border-radius: 0;
+    --sn-table-sort-icon-size: 1rem;
+    --sn-table-sort-gap: 0.5rem;
+    --sn-checkbox-size-sm: 1.125rem;
+  }
+
+  .sn-table-native {
+    --sn-table-header-bg: transparent;
+    --sn-table-header-color: rgba(255, 255, 255, 0.87);
+    --sn-table-header-font-size: 1rem;
+    --sn-table-header-font-weight: var(--sn-font-weight-medium);
+    --sn-table-header-letter-spacing: 0;
+    --sn-table-header-text-transform: none;
+    --sn-table-header-border: #404040;
+    --sn-table-cell-padding: 0.5rem;
+    --sn-table-cell-border: #404040;
+    --sn-table-row-hover-bg: rgba(255, 255, 255, 0.04);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  // Order and alignment come from the app defaults
+  .sn-paginator {
+    --sn-paginator-page-min-width: 3rem;
+    --sn-paginator-page-height: 3rem;
+    --sn-paginator-page-radius: 50%;
+    --sn-paginator-page-font-size: 1rem;
+    --sn-paginator-current-font-weight: var(--sn-font-weight-regular);
+    padding: 0.643rem 1rem;
+    background: var(--color-neutral-875);
+    border-radius: 4px;
+    --sn-paginator-report-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-report-font-size: 1rem;
+    --sn-paginator-page-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-nav-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-nav-icon-size: var(--sn-icon-size-sm);
+    --sn-paginator-rows-trigger-height: 3rem;
+    --sn-paginator-rows-trigger-padding: 0 0.75rem 0 1rem;
+    --sn-paginator-rows-trigger-gap: 0.5rem;
+    --sn-paginator-rows-trigger-radius: var(--sn-input-border-radius);
+    --sn-paginator-rows-trigger-icon-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-rows-trigger-border: 1px solid var(--sn-input-border);
+    --sn-paginator-rows-trigger-font-size: 1rem;
+    --sn-paginator-rows-trigger-font-weight: var(--sn-font-weight-regular);
+  }
+
+  .sn-paginator-report {
+    padding-inline: 0.5rem;
+  }
+
+  .sn-paginator-rows-trigger {
+    margin-inline: 0.5rem;
+  }
+
+  // First, previous, next and last are icon buttons, so size them like the page buttons
+  .sn-paginator-first,
+  .sn-paginator-prev,
+  .sn-paginator-next,
+  .sn-paginator-last {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .sn-paginator-controls > .sn-icon-button:disabled {
+    color: var(--sn-paginator-nav-color);
+    opacity: 0.38;
+  }
+
+  .sn-button:not(.sn-color-secondary, .sn-color-none) {
+    --sn-button-accent-hover: var(--sn-button-accent);
+    --sn-button-accent-active: var(--sn-button-accent);
+    --sn-button-soft-bg: color-mix(in srgb, var(--sn-button-accent) 4%, transparent);
+    --sn-button-soft-active-bg: color-mix(in srgb, var(--sn-button-accent) 16%, transparent);
+  }
+
+  .sn-button.sn-color-secondary {
+    --sn-button-accent: #ffffff;
+    --sn-button-accent-hover: #ffffff;
+    --sn-button-accent-active: #ffffff;
+    --sn-button-soft-bg: rgba(255, 255, 255, 0.08);
+    --sn-button-soft-active-bg: rgba(255, 255, 255, 0.18);
+  }
+
+  .sn-radio-group-wrapper {
+    --sn-radio-group-gap: 0.5rem;
+    --sn-radio-button-border: rgba(255, 255, 255, 0.7);
+    --sn-radio-button-gap: 0.5rem;
+    --sn-radio-button-label-size: 1rem;
+    --sn-radio-button-label-color: currentColor;
+  }
+
+  .sn-checkbox-wrapper {
+    --sn-checkbox-border: rgba(255, 255, 255, 0.7);
+    --sn-checkbox-gap: 0.5rem;
+    --sn-checkbox-label-size: 1rem;
+    --sn-checkbox-label-color: currentColor;
+  }
+
+  .sn-toggle-wrapper {
+    --sn-toggle-track-bg: #464646;
+    --sn-toggle-track-bg-hover: #575757;
+    --sn-toggle-track-bg-checked-hover: #6c86e2;
+    --sn-toggle-label-size: 1rem;
+    --sn-toggle-label-color: currentColor;
+  }
+
+  sn-slider {
+    --sn-slider-track-height: 0.375rem;
+    --sn-slider-track-bg: rgba(255, 255, 255, 0.3);
+    --sn-slider-thumb-size: 0.875rem;
+  }
+
+  .sn-select {
+    --sn-select-arrow-color: rgba(255, 255, 255, 0.6);
+    --sn-select-arrow-icon-size: var(--sn-icon-size-md);
+    --sn-select-clear-color: rgba(255, 255, 255, 0.6);
+  }
+
+  .sn-date-picker {
+    --sn-date-picker-icon-size: var(--sn-icon-size-md);
+  }
+
+  .sn-date-picker-panel {
+    --sn-date-picker-panel-width: 22rem;
+    --sn-date-picker-panel-padding: 0.5rem;
+    --sn-date-picker-day-height: 2.5rem;
+    --sn-date-picker-cell-height: 2.5rem;
+    --sn-date-picker-nav-size: 2.5rem;
+    --sn-date-picker-primary: rgba(255, 255, 255, 0.5);
+  }
+
+  .sn-date-picker-header {
+    padding: 0.25rem 0.5rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .sn-date-picker-head-btn {
+    padding: 0.5rem;
+    font-size: 1rem;
+    font-weight: var(--sn-font-weight-medium);
+  }
+
+  .sn-date-picker-nav-btn {
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .sn-date-picker-grid-days {
+    gap: 0.5rem;
+  }
+
+  .sn-date-picker-weekday {
+    padding: 0.5rem 0 0;
+    font-size: 0.875rem;
+    font-weight: var(--sn-font-weight-regular);
+    color: rgba(255, 255, 255, 0.38);
+  }
+
+  .sn-date-picker-week > .sn-date-picker-cell {
+    justify-self: center;
+    width: 2.5rem;
+    border-radius: 50%;
+    font-size: 0.875rem;
+  }
+
+  .sn-date-picker-cell-today {
+    font-weight: var(--sn-font-weight-regular);
+  }
+
+  // These components have no size input, so classes scope their tokens
+  .controls-sm {
+    --sn-select-min-height: var(--sn-input-min-height-sm);
+    --sn-select-font-size: var(--sn-input-font-size-sm);
+    --sn-select-padding: 0 var(--sn-input-spacing-sm);
+  }
+
+  .controls-xs {
+    --sn-select-min-height: var(--sn-input-min-height-xs);
+    --sn-select-font-size: var(--sn-input-font-size-xs);
+    --sn-select-padding: 0 var(--sn-input-spacing-xs);
+    --sn-autocomplete-min-height: var(--sn-input-min-height-xs);
+    // The multiple autocomplete field is an md input inside the wrapper.
+    --sn-input-font-size-md: var(--sn-input-font-size-xs);
+  }
+
+  .sn-toggle-button.sn-toggle-button-sm {
+    --sn-toggle-button-padding-y: 0.65rem;
+    --sn-toggle-button-padding-x: 0.875rem;
+    --sn-toggle-button-font-size: 0.875rem;
+    --sn-toggle-button-icon-size: 1.25rem;
+    --sn-toggle-button-min-height: 0;
+    --sn-toggle-button-bg: var(--kp-dark-control-bg);
+    --sn-toggle-button-bg-selected: var(--kp-dark-control-bg);
+    --sn-toggle-button-bg-hover: var(--kp-dark-control-hover-bg);
+    --sn-toggle-button-bg-hover-selected: var(--kp-dark-control-hover-bg);
+    --sn-toggle-button-bg-active-selected: var(--kp-dark-control-hover-bg);
+    --sn-toggle-button-text: var(--color-white);
+    --sn-toggle-button-text-selected: var(--color-white);
+  }
+
+  // Size the projected .ms icons
+  .sn-toggle-button > .ms {
+    font-size: var(--sn-toggle-button-icon-size);
+    line-height: 1;
+  }
+
+  .sn-select-button {
+    --sn-select-button-min-height: 0;
+    --sn-select-button-radius: 0.25rem;
+    --sn-select-option-border: transparent;
+    --sn-select-option-padding-y: 0.625rem;
+    --sn-select-option-padding-x: 0.75rem;
+    --sn-select-option-bg: var(--kp-dark-control-bg);
+    --sn-select-option-color: var(--sn-text);
+    --sn-select-option-selected-bg: var(--color-neutral-925);
+    --sn-select-option-selected-color: var(--sn-text);
+    --sn-select-option-hover-bg: var(--kp-dark-control-hover-bg);
+    --sn-select-option-selected-hover-bg: var(--sn-surface-elevated);
+
+    border-width: 0;
+  }
+
+  .sn-select-option > .ms {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .sn-select-option-selected > .ms {
+    color: #ffffff;
+  }
+
+  .sn-menu-panel {
+    --sn-menu-padding: 0.5rem 0;
+    min-width: 12.5rem;
+  }
+
+  .sn-menu-item {
+    --sn-menu-item-padding: 0.75rem 1rem;
+    --sn-menu-item-border-radius: 0;
+    --sn-menu-item-font-size: 1rem;
+    --sn-menu-item-font-weight: 400;
+    --sn-menu-item-line-height: 1.5;
+    --sn-menu-item-gap: 0.5rem;
+    --sn-menu-item-icon-size: 1.5rem;
+    --sn-menu-item-icon-color: var(--sn-text-muted);
+  }
+
+  .sn-form-field-subscript-reserve {
+    margin-bottom: 0.5rem;
+  }
+
+  .sn-progress-bar {
+    --sn-progress-bar-track-height: 4px;
+    --sn-progress-bar-radius: 0;
+    --sn-progress-bar-track-bg: color-mix(in srgb, var(--sn-color-primary) 32%, transparent);
+  }
+
+  .sn-textarea {
+    --sn-textarea-padding-block: 1rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .sn-chip {
+    --sn-chip-bg: rgba(255, 255, 255, 0.12);
+    --sn-chip-border-width: 0;
+    --sn-chip-padding: 0.25rem 0.75rem;
+    --sn-chip-gap: 0.5rem;
+    --sn-chip-font-size: 1rem;
+    --sn-chip-font-weight: 400;
+    --sn-chip-label-line-height: 1.5;
+    --sn-chip-label-offset: 0;
+    --sn-chip-remove-size: 1.125rem;
+    --sn-chip-remove-icon-size: 1.125rem;
+    --sn-chip-remove-opacity: 1;
+  }
+
+  .sn-autocomplete-multiple {
+    --sn-autocomplete-padding: 0.25rem 0.5rem;
+    --sn-autocomplete-input-padding: 0.5rem 0.25rem;
+    --sn-autocomplete-gap: 0.5rem;
+    --sn-autocomplete-summary-bg: color-mix(in srgb, var(--sn-color-primary) 16%, transparent);
+    --sn-autocomplete-summary-color: var(--sn-color-primary);
+    --sn-autocomplete-summary-padding: 0.5rem 1rem;
+    --sn-autocomplete-summary-radius: var(--sn-radius-md);
+    --sn-autocomplete-summary-font-size: 1rem;
+  }
+
+  .sn-autocomplete-multiple.autocomplete-xs {
+    --sn-autocomplete-padding: 0.125rem 0.5rem;
+    --sn-autocomplete-input-padding: 0.25rem;
+    --sn-autocomplete-summary-padding: 0.125rem 0.375rem;
+    --sn-autocomplete-summary-font-size: 0.875rem;
+  }
+
+  // Panels are xs (41px rows) or sm (49px rows). xs is the default
+  :is(.sn-select-panel, .sn-autocomplete-overlay-panel) {
+    --sn-select-font-size: 0.875rem;
+    --sn-select-option-padding: 0.625rem 0.875rem;
+    --sn-select-panel-max-height: 12.5rem;
+  }
+
+  .sn-autocomplete-overlay-panel {
+    --sn-select-panel-max-height: 18.75rem;
+  }
+
+  .sn-select-panel.select-panel-sm {
+    --sn-select-option-padding: 0.875rem;
+  }
+
+  .sn-autocomplete-overlay-panel {
+    --sn-autocomplete-empty-padding: 1rem;
+    --sn-autocomplete-empty-font-size: 1rem;
+    --sn-autocomplete-empty-color: rgba(255, 255, 255, 0.87);
+  }
+
+  .sn-tabs {
+    --sn-tabs-border-color: rgba(255, 255, 255, 0.12);
+    --sn-tabs-panel-padding: 1rem;
+    --sn-tabs-panel-font-size: 1em;
+    --sn-tabs-panel-color: rgba(255, 255, 255, 0.87);
+  }
+
+  .sn-tabs-list {
+    gap: 0;
+  }
+
+  .sn-tab-button {
+    --sn-tab-button-padding: 1rem 1.5rem;
+    --sn-tab-button-color: rgba(255, 255, 255, 0.6);
+    --sn-tab-button-font-size: 1em;
+    --sn-tab-button-selected-font-weight: var(--sn-font-weight-medium);
+    line-height: 1;
+  }
+
+  .sn-tabs-indicator {
+    --sn-tabs-indicator-radius: 0;
+  }
+
+  .sn-tab-nav {
+    --sn-tab-nav-border-color: rgba(255, 255, 255, 0.12);
+    --sn-tab-nav-gap: 0;
+    --sn-tab-nav-scroll-btn-icon-size: 24px;
+  }
+
+  .sn-tab-link {
+    --sn-tab-link-padding: 0 1.5rem;
+    --sn-tab-link-color: rgba(255, 255, 255, 0.6);
+    --sn-tab-link-hover-color: rgba(255, 255, 255, 0.87);
+    --sn-tab-link-font-size: 1rem;
+    --sn-tab-link-active-font-weight: var(--sn-font-weight-medium);
+    height: 3rem;
+  }
+
+  .sn-tab-nav-indicator {
+    --sn-tab-nav-indicator-radius: 0;
+  }
+
+  .sn-tab-nav-vertical {
+    --sn-tab-nav-vertical-bg: var(--color-neutral-850);
+    --sn-tab-nav-vertical-radius: 6px;
+  }
+
+  .sn-tab-nav-vertical .sn-tab-link {
+    --sn-tab-link-padding: 0.75rem 1rem;
+    --sn-tab-link-color: rgba(255, 255, 255, 0.87);
+    --sn-tab-link-hover-color: rgba(255, 255, 255, 0.87);
+    --sn-tab-link-active-color: rgba(255, 255, 255, 0.87);
+    --sn-tab-link-font-weight: var(--sn-font-weight-regular);
+    --sn-tab-link-active-font-weight: var(--sn-font-weight-regular);
+    --sn-tab-link-hover-bg: rgba(255, 255, 255, 0.04);
+    --sn-tab-link-active-bg: rgba(255, 255, 255, 0.12);
+    height: auto;
+    line-height: 1.5rem;
+  }
+
+  .sn-tag.sn-tag-secondary {
+    --sn-tag-color: #FFFFFF;
+    --sn-tag-bg: var(--sn-color-secondary-solid);
+    transition: background-color var(--sn-motion-base);
+  }
+
+  a:hover > .sn-tag.sn-tag-secondary,
+  a:focus-visible > .sn-tag.sn-tag-secondary {
+    --sn-tag-bg: var(--sn-color-secondary-solid-hover);
+  }
+
+  a:active > .sn-tag.sn-tag-secondary {
+    --sn-tag-bg: var(--sn-color-secondary-solid-active);
+  }
+
+  // Toasts: pastel severity cards with a darker accent edge
+  .sn-toast {
+    --sn-toast-width: 25rem;
+    --sn-toast-gap: 0.75rem;
+    --sn-toast-offset: 1.25rem;
+    --sn-toast-padding: 1rem 1.25rem;
+    --sn-toast-radius: 0.25rem;
+    --sn-toast-shadow: 0 5px 5px -3px rgb(0 0 0 / 0.2), 0 8px 10px 1px rgb(0 0 0 / 0.14), 0 3px 14px 2px rgb(0 0 0 / 0.12);
+    --sn-toast-icon-size: 1.75rem;
+    --sn-toast-close-size: 1.75rem;
+    --sn-toast-summary-size: var(--sn-text-base);
+    --sn-toast-detail-size: var(--sn-text-sm);
+    --sn-toast-z: 10000;
+  }
+
+  .sn-toast-item {
+    opacity: 0.95;
+    gap: 1rem;
+    --sn-toast-detail-color: var(--sn-toast-text-color);
+    --sn-toast-close-color: var(--sn-toast-text-color);
+  }
+
+  .sn-toast-summary {
+    font-weight: 700;
+  }
+
+  .sn-toast-detail {
+    margin-top: 0.375rem;
+    opacity: 0.85;
+  }
+
+  .sn-toast-close:hover {
+    background: rgb(0 0 0 / 0.1);
+    color: var(--sn-toast-text-color);
+  }
+
+  .sn-toast-item--info {
+    --sn-toast-bg: #b3e5fc;
+    --sn-toast-text-color: #01579b;
+    --sn-toast-accent: #0288d1;
+  }
+
+  .sn-toast-item--success {
+    --sn-toast-bg: #c8e6c9;
+    --sn-toast-text-color: #1b5e20;
+    --sn-toast-accent: #388e3c;
+  }
+
+  .sn-toast-item--warning {
+    --sn-toast-bg: #ffecb3;
+    --sn-toast-text-color: #7f6003;
+    --sn-toast-accent: #f9a825;
+  }
+
+  .sn-toast-item--error {
+    --sn-toast-bg: #ffcdd2;
+    --sn-toast-text-color: #b71c1c;
+    --sn-toast-accent: #d32f2f;
+  }
+
+  @media (max-width: 640px) {
+    .sn-toast {
+      --sn-toast-width: 100%;
+      left: 0;
+      right: 0;
+      width: 95%;
+      margin-inline: auto;
+    }
+  }
+
+  .sn-confirm-dialog-body {
+    align-items: center;
+  }
+
+  .sn-confirm-dialog-message {
+    font-size: 1rem;
+    color: var(--sn-text);
+  }
+}
+
+// Fill nested icons too
+.ms-fill {
+  --sn-icon-fill: 1;
+}

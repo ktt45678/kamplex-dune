@@ -324,7 +324,7 @@
     "create": "New",
     "tableHeader": "Manage Genres",
     "name": "{{ admin.createGenre.name }}",
-    "pageReport": "Showing '{first'} to '{last'} of '{totalRecords'} entries",
+    "pageReport": "Showing {{ first }} to {{ last }} of {{ totalRecords }} entries",
     "deleteConfirmationHeader": "Delete Genre",
     "deleteConfirmation": "Are you sure you want to delete <strong>{{ name }}</strong>? This action cannot be undone."
   },
@@ -334,7 +334,7 @@
     "tableHeader": "Manage Production Companies",
     "name": "{{ admin.createGenre.name }}",
     "country": "Country",
-    "pageReport": "Showing '{first'} to '{last'} of '{totalRecords'} entries",
+    "pageReport": "Showing {{ first }} to {{ last }} of {{ totalRecords }} entries",
     "deleteConfirmationHeader": "Delete Company",
     "deleteConfirmation": "Are you sure you want to delete <strong>{{ name }}</strong>? This action cannot be undone."
   },
@@ -369,7 +369,7 @@
     "statusDoneDescription": "This source has beed published",
     "statusUnknown": "Unknown",
     "releaseDate": "Release date",
-    "pageReport": "Showing '{first'} to '{last'} of '{totalRecords'} entries",
+    "pageReport": "Showing {{ first }} to {{ last }} of {{ totalRecords }} entries",
     "deleteConfirmationHeader": "Delete Movie or TV Show",
     "deleteConfirmation": "Are you sure you want to delete <strong>{{ name }}</strong>? This action cannot be undone.",
     "deletePosterConfirmationHeader": "Delete Poster",

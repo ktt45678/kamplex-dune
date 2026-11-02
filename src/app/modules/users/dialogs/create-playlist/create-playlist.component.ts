@@ -1,17 +1,17 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, inject, Component } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { InputTextModule } from 'primeng/inputtext';
+import { SnDialogRef } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { Textarea } from 'ashen-ui/textarea';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
 import { CreatePlaylistForm } from '../../../../core/interfaces/forms';
 import { DestroyService, PlaylistsService } from '../../../../core/services';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
@@ -24,14 +24,16 @@ interface CreatePlaylistWithDescForm extends CreatePlaylistForm {
   selector: 'app-create-playlist',
   templateUrl: './create-playlist.component.html',
   styleUrls: ['./create-playlist.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RadioButtonModule, ButtonModule, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RadioGroup, Radio, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [PlaylistsService, DestroyService]
 })
 export class CreatePlaylistComponent {
   createPlaylistForm: FormGroup<CreatePlaylistWithDescForm>;
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef, private playlistsService: PlaylistsService,
+  private dialogRef = inject(SnDialogRef);
+
+  constructor(private ref: ChangeDetectorRef, private playlistsService: PlaylistsService,
     private destroyService: DestroyService) {
     this.createPlaylistForm = new FormGroup<CreatePlaylistWithDescForm>({
       name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),

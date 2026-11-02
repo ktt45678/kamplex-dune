@@ -7,7 +7,7 @@
  * @param rgba The pixels in the input image, row-by-row. Must have w*h*4 elements.
  * @returns The ThumbHash as a Buffer.
  */
-export function rgbaToThumbHash(w: number, h: number, rgba: ArrayLike<number> | Buffer): Uint8Array {
+export function rgbaToThumbHash(w: number, h: number, rgba: ArrayLike<number>): Uint8Array {
   // Encoding an image larger than 100x100 is slow with no benefit
   if (w > 100 || h > 100) throw new Error(`${w}x${h} doesn't fit in 100x100`)
   let { PI, round, max, cos, abs } = Math
@@ -232,7 +232,7 @@ export function thumbHashToApproximateAspectRatio(hash: ArrayLike<number>): numb
  * @param rgba The pixels in the input image, row-by-row. Must have w*h*4 elements.
  * @returns A data URL containing a PNG for the input image.
  */
-export function rgbaToDataURL(w: number, h: number, rgba: ArrayLike<number> | Buffer): string {
+export function rgbaToDataURL(w: number, h: number, rgba: ArrayLike<number>): string {
   let row = w * 4 + 1
   let idat = 6 + h * (5 + row)
   let bytes = [

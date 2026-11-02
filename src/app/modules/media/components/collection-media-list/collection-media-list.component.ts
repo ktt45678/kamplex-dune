@@ -2,8 +2,8 @@ import { Component, OnInit, ChangeDetectionStrategy, Renderer2, OnDestroy, input
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoTranslateFn } from '@jsverse/transloco';
-import { DialogService } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { Media } from '../../../../core/models';
@@ -20,7 +20,7 @@ import { NgLetDirective } from '../../../../shared/directives/common-directive/n
   selector: 'app-collection-media-list',
   templateUrl: './collection-media-list.component.html',
   styleUrl: './collection-media-list.component.scss',
-  imports: [NgLetDirective, AppOverlayOrigin, RouterLink, LazyLoadImageModule, AppConnectedOverlay, ButtonModule, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
+  imports: [NgLetDirective, AppOverlayOrigin, RouterLink, LazyLoadImageModule, AppConnectedOverlay, Button, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CollectionMediaListComponent implements OnInit, OnDestroy {
@@ -35,8 +35,8 @@ export class CollectionMediaListComponent implements OnInit, OnDestroy {
   }
 
   onMediaMenuClick(button: HTMLButtonElement, opened: boolean): void {
-    this.renderer[opened ? 'removeClass' : 'addClass'](button, 'tw-invisible');
-    this.renderer[opened ? 'addClass' : 'removeClass'](button, 'tw-visible');
+    this.renderer[opened ? 'removeClass' : 'addClass'](button, 'invisible');
+    this.renderer[opened ? 'addClass' : 'removeClass'](button, 'visible');
   }
 
   showAddToPlaylistDialog(media: Media) {
@@ -48,15 +48,9 @@ export class CollectionMediaListComponent implements OnInit, OnDestroy {
       data: { ...media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
   ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 }

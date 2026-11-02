@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, Renderer2, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
+import { Button } from 'ashen-ui/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
@@ -20,7 +20,7 @@ import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-m
   selector: 'app-playlist-card [playlist]',
   templateUrl: './playlist-card.component.html',
   styleUrls: ['./playlist-card.component.scss'],
-  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, NgStyle, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, NgStyle, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlaylistCardComponent implements OnInit, OnChanges {
@@ -34,7 +34,9 @@ export class PlaylistCardComponent implements OnInit, OnChanges {
   userId: string | null = null;
   currentUser!: UserDetails | null;
 
-  constructor(public ref: ChangeDetectorRef, private renderer: Renderer2, private route: ActivatedRoute,
+  menuOpen = false;
+
+  constructor(public ref: ChangeDetectorRef, private route: ActivatedRoute,
     private authService: AuthService, private destroyService: DestroyService) { }
 
   ngOnInit(): void {
@@ -56,10 +58,5 @@ export class PlaylistCardComponent implements OnInit, OnChanges {
       this.thumbnailPlaceholder = playlist.thumbnailPlaceholder || playlist.thumbnailMedia?.backdropPlaceholder || '';
       this.ref.markForCheck();
     }
-  }
-
-  onPlaylistMenuClick(button: HTMLButtonElement, opened: boolean): void {
-    this.renderer[opened ? 'removeClass' : 'addClass'](button, 'tw-invisible');
-    this.renderer[opened ? 'addClass' : 'removeClass'](button, 'tw-visible');
   }
 }

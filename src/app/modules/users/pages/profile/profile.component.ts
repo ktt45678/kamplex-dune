@@ -7,23 +7,22 @@ import { combineLatest, filter, forkJoin, Observable, takeUntil, tap } from 'rxj
 import { CursorPaginated, History, Playlist, RatingDetails, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, HistoryService, PlaylistsService, RatingsService } from '../../../../core/services';
 import { MediaType } from '../../../../core/enums';
-import { track_Id } from '../../../../core/utils';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { MarkedPipe, MarkedService } from '../../../../shared/pipes/markdown-pipe';
 import { DompurifyService } from '../../../../shared/pipes/html-pipe';
 import { UsersStateService } from '../../services';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 
 @Component({
   standalone: true,
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [HistoryService, PlaylistsService, RatingsService, DompurifyService, MarkedService, DestroyService]
 })
 export class ProfileComponent implements OnInit {
-  track_Id = track_Id;
   MediaType = MediaType;
   loadingUserMedia: boolean = false;
   userMediaLimit: number = 10;

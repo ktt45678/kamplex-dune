@@ -1,105 +1,112 @@
 <ng-container *transloco="let t">
-  <p class="tw-text-white tw-font-bold tw-text-2xl">{{ t('users.settings.subtitle') }}</p>
-  <div class="tw-text-white tw-flex tw-flex-wrap-reverse tw-mt-4 tw-mb-24">
-    <form id="update-subtitle-form" class="tw-w-full lg:tw-w-1/2" [formGroup]="updateSubtitleForm" formHandler
+  <p class="text-white font-bold text-2xl">{{ t('users.settings.subtitle') }}</p>
+  <div class="text-white flex flex-wrap-reverse mt-4 mb-24">
+    <form id="update-subtitle-form" class="controls-sm w-full lg:w-1/2" [formGroup]="updateSubtitleForm" formHandler
       (ngSubmit)="onUpdateSubtitleFormSubmit()">
-      <label id="font-size-label" class="tw-inline-block tw-text-base tw-font-medium">{{
+      <label for="font-size" class="inline-block text-base font-medium">{{
       t('users.subtitleSettings.fontSize') }}</label>
-      <div class="tw-flex tw-items-center tw-mt-2">
-        <p class="tw-w-16">{{ updateSubtitleForm.controls.fontSize.value }}%</p>
-        <p-sliderAlt formControlName="fontSize" [min]="25" [max]="300" [step]="5" class="tw-flex-1"
-          ariaLabelledBy="font-size-label"></p-sliderAlt>
+      <div class="flex items-center mt-2">
+        <p class="w-16">{{ updateSubtitleForm.controls.fontSize.value }}%</p>
+        <sn-slider formControlName="fontSize" [min]="25" [max]="300" [step]="5" class="flex-1" id="font-size"
+          [showValue]="false"></sn-slider>
       </div>
-      <label class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <label class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.fontFamily') }}</label>
-      <p-dropdown formControlName="fontFamily" [options]="fontFamilyList" [overlayOptions]="{ baseZIndex: 100 }"
-        scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone" styleClass="tw-w-full p-dropdown-sm tw-mt-2">
-      </p-dropdown>
-      <label class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{ t('users.subtitleSettings.fontWeight')
+      <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="fontFamily" clearable placeholder=""
+        class="w-full mt-2">
+        @for (snOpt of fontFamilyList; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <label class="inline-block text-base font-medium mt-4">{{ t('users.subtitleSettings.fontWeight')
       }}</label>
-      <p-dropdown formControlName="fontWeight" [options]="fontWeightList" [overlayOptions]="{ baseZIndex: 100 }"
-        scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone" styleClass="tw-w-full p-dropdown-sm tw-mt-2">
-      </p-dropdown>
-      <label class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="fontWeight" clearable placeholder=""
+        class="w-full mt-2">
+        @for (snOpt of fontWeightList; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <label class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.textColor') }}</label>
-      <app-color-picker formControlName="textColor" styleClass="tw-mt-2"></app-color-picker>
-      <label id="text-alpha-label" class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <app-color-picker formControlName="textColor" styleClass="mt-2"></app-color-picker>
+      <label for="text-alpha" class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.textAlpha') }}</label>
-      <div class="tw-flex tw-items-center tw-mt-2">
-        <p class="tw-w-16">{{ updateSubtitleForm.controls.textAlpha.value }}%</p>
-        <p-sliderAlt formControlName="textAlpha" [min]="0" [max]="100" [step]="10" class="tw-flex-1"
-          ariaLabelledBy="text-alpha-label"></p-sliderAlt>
+      <div class="flex items-center mt-2">
+        <p class="w-16">{{ updateSubtitleForm.controls.textAlpha.value }}%</p>
+        <sn-slider formControlName="textAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="text-alpha"
+          [showValue]="false"></sn-slider>
       </div>
-      <label class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{ t('users.subtitleSettings.textEdge')
+      <label class="inline-block text-base font-medium mt-4">{{ t('users.subtitleSettings.textEdge')
       }}</label>
-      <p-dropdown formControlName="textEdge" [options]="textEdgeStyleList" [overlayOptions]="{ baseZIndex: 100 }"
-        scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone" styleClass="tw-w-full p-dropdown-sm tw-mt-2">
-      </p-dropdown>
-      <label class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="textEdge" clearable placeholder=""
+        class="w-full mt-2">
+        @for (snOpt of textEdgeStyleList; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <label class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.bgColor') }}</label>
-      <app-color-picker formControlName="bgColor" styleClass="tw-mt-2"></app-color-picker>
-      <label id="bg-alpha-label" class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <app-color-picker formControlName="bgColor" styleClass="mt-2"></app-color-picker>
+      <label for="bg-alpha" class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.bgAlpha') }}</label>
-      <div class="tw-flex tw-items-center tw-mt-2">
-        <p class="tw-w-16">{{ updateSubtitleForm.controls.bgAlpha.value }}%</p>
-        <p-sliderAlt formControlName="bgAlpha" [min]="0" [max]="100" [step]="10" class="tw-flex-1"
-          ariaLabelledBy="bg-alpha-label"></p-sliderAlt>
+      <div class="flex items-center mt-2">
+        <p class="w-16">{{ updateSubtitleForm.controls.bgAlpha.value }}%</p>
+        <sn-slider formControlName="bgAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="bg-alpha"
+          [showValue]="false"></sn-slider>
       </div>
-      <label class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <label class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.winColor') }}</label>
-      <app-color-picker formControlName="winColor" styleClass="tw-mt-2"></app-color-picker>
-      <label id="win-alpha-label" class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <app-color-picker formControlName="winColor" styleClass="mt-2"></app-color-picker>
+      <label for="win-alpha" class="inline-block text-base font-medium mt-4">{{
       t('users.subtitleSettings.winAlpha') }}</label>
-      <div class="tw-flex tw-items-center tw-mt-2">
-        <p class="tw-w-16">{{ updateSubtitleForm.controls.winAlpha.value }}%</p>
-        <p-sliderAlt formControlName="winAlpha" [min]="0" [max]="100" [step]="10" class="tw-flex-1"
-          ariaLabelledBy="win-alpha-label"></p-sliderAlt>
+      <div class="flex items-center mt-2">
+        <p class="w-16">{{ updateSubtitleForm.controls.winAlpha.value }}%</p>
+        <sn-slider formControlName="winAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="win-alpha"
+          [showValue]="false"></sn-slider>
       </div>
-      <div #dropdownZone class="p-dropdown-xs"></div>
+      <div #dropdownZone class=""></div>
     </form>
-    <div class="tw-w-full lg:tw-w-1/2 max-lg:tw-mb-4">
-      <div class="tw-relative lg:tw-mx-4 tw-h-64 tw-bg-gradient-to-r tw-from-gray-600 tw-to-neutral-900 tw-text-center
-        tw-rounded tw-overflow-hidden" [ngStyle]="previewStyles">
-        <div style="background-color: var(--subtitle-window-color);"
-          class="tw-absolute tw-left-4 tw-right-4 tw-bottom-4">
+    <div class="w-full lg:w-1/2 max-lg:mb-4">
+      <div class="relative lg:mx-4 h-64 bg-linear-to-r from-gray-600 to-neutral-900 text-center rounded overflow-hidden"
+        [ngStyle]="previewStyles">
+        <div style="background-color: var(--subtitle-window-color);" class="absolute left-4 right-4 bottom-4">
           <div>
             <p style="font-weight: var(--subtitle-font-weight);
               text-shadow: var(--subtitle-text-edge-style); background-color: var(--subtitle-background-color);"
-              class="tw-my-1 tw-inline-block">Example Text</p>
+              class="my-1 inline-block">Example Text</p>
           </div>
           <div>
             <p style="font-weight: var(--subtitle-font-weight);
               text-shadow: var(--subtitle-text-edge-style); background-color: var(--subtitle-background-color);"
-              class="tw-my-1 tw-inline-block">The quick brown fox jumps over the lazy dog</p>
+              class="my-1 inline-block">The quick brown fox jumps over the lazy dog</p>
           </div>
         </div>
       </div>
-      <div class="tw-relative lg:tw-mx-4 tw-mt-4 tw-h-64 tw-bg-gradient-to-r tw-from-blue-300 tw-to-orange-300 tw-text-center
-        tw-rounded tw-overflow-hidden" [ngStyle]="previewStyles">
-        <div style="background-color: var(--subtitle-window-color);" class="tw-absolute tw-left-4 tw-right-4 tw-top-4">
+      <div
+        class="relative lg:mx-4 mt-4 h-64 bg-linear-to-r from-blue-300 to-orange-300 text-center rounded overflow-hidden"
+        [ngStyle]="previewStyles">
+        <div style="background-color: var(--subtitle-window-color);" class="absolute left-4 right-4 top-4">
           <p style="font-weight: var(--subtitle-font-weight); text-shadow: var(--subtitle-text-edge-style);
-            background-color: var(--subtitle-background-color);" class="tw-my-1 tw-inline-block">Top Text</p>
+            background-color: var(--subtitle-background-color);" class="my-1 inline-block">Top Text</p>
         </div>
-        <div style="background-color: var(--subtitle-window-color);"
-          class="tw-absolute tw-left-4 tw-right-4 tw-bottom-4">
+        <div style="background-color: var(--subtitle-window-color);" class="absolute left-4 right-4 bottom-4">
           <p style="font-weight: var(--subtitle-font-weight); text-shadow: var(--subtitle-text-edge-style);
-            background-color: var(--subtitle-background-color);" class="tw-my-1 tw-inline-block">Bottom Text</p>
+            background-color: var(--subtitle-background-color);" class="my-1 inline-block">Bottom Text</p>
         </div>
       </div>
     </div>
   </div>
   @if (hasUnsavedChanges) {
-    <div class="tw-bg-neutral-925 tw-fixed tw-max-w-5xl tw-mx-auto tw-bg-opacity-80 tw-left-2 tw-right-2
-    tw-bottom-12 sm:tw-bottom-4 tw-rounded-md tw-z-10" @updateSubtitleToast>
-      <div class="tw-flex tw-flex-wrap tw-mx-4 tw-my-2 tw-items-center">
-        <p class="tw-text-white tw-font-medium max-sm:tw-w-full">{{ t('users.subtitleSettings.unsavedChanges') }}</p>
-        <div class="tw-ml-auto max-sm:tw-mt-2">
-          <button pButton type="button" [label]="t('users.subtitleSettings.reset')" (click)="resetSubtitleUpdate()"
-            class="p-button-text p-button-secondary p-button-sm" [disabled]="updateSubtitleForm.disabled">
-          </button>
-          <button pButton type="submit" form="update-subtitle-form" [label]="t('users.subtitleSettings.save')"
-            class="p-button-success p-button-sm tw-ml-2" [disabled]="updateSubtitleForm.disabled">
-          </button>
+    <div class="bg-neutral-925/80 fixed max-w-5xl mx-auto left-2 right-2 bottom-12 sm:bottom-4 rounded-md z-10"
+      @updateSubtitleToast>
+      <div class="flex flex-wrap mx-4 my-2 items-center">
+        <p class="text-white font-medium max-sm:w-full">{{ t('users.subtitleSettings.unsavedChanges') }}</p>
+        <div class="ml-auto max-sm:mt-2">
+          <button snButton type="button" (click)="resetSubtitleUpdate()" [disabled]="updateSubtitleForm.disabled"
+            variant="text" color="secondary" size="sm">{{ t('users.subtitleSettings.reset') }}</button>
+          <button snButton type="submit" form="update-subtitle-form" class="ml-2"
+            [disabled]="updateSubtitleForm.disabled" color="success"
+            size="sm">{{ t('users.subtitleSettings.save') }}</button>
         </div>
       </div>
     </div>

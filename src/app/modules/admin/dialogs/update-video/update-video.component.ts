@@ -1,10 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { InputTextModule } from 'primeng/inputtext';
+import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { Toggle } from 'ashen-ui/toggle';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
@@ -13,7 +14,7 @@ import { DestroyService, ItemDataService, MediaService } from '../../../../core/
 import { MediaDetails, MediaVideo } from '../../../../core/models';
 import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { YOUTUBE_EMBED_URL } from '../../../../../environments/config';
@@ -30,7 +31,7 @@ interface UpdateVideoForm {
   selector: 'app-update-video',
   templateUrl: './update-video.component.html',
   styleUrls: ['./update-video.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputSwitchModule, DropdownModule, ButtonModule, FirstErrorKeyPipe, SafeUrlPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Toggle, Select, ListOption, Button, FirstErrorKeyPipe, SafeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -40,12 +41,13 @@ export class UpdateVideoComponent implements OnInit {
   updateVideoForm: FormGroup<UpdateVideoForm>;
   translateOptions: DropdownOptionDto[] = [];
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef,
-    private config: DynamicDialogConfig<{ media: MediaDetails, video: MediaVideo }>,
-    private mediaService: MediaService, private itemDataService: ItemDataService, private destroyService: DestroyService) {
-    const videoUrl = `https://www.youtube.com/watch?v=${this.config.data!.video.key}`;
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<{ media: MediaDetails; video: MediaVideo }>(SN_DIALOG_DATA);
+
+  constructor(private ref: ChangeDetectorRef, private mediaService: MediaService, private itemDataService: ItemDataService, private destroyService: DestroyService) {
+    const videoUrl = `https://www.youtube.com/watch?v=${this.data.video.key}`;
     this.updateVideoForm = new FormGroup<UpdateVideoForm>({
-      name: new FormControl(this.config.data!.video.name || '', [Validators.maxLength(50)]),
+      name: new FormControl(this.data.video.name || '', [Validators.maxLength(50)]),
       url: new FormControl(videoUrl, [Validators.required, Validators.maxLength(1000)]),
       isTranslation: new FormControl(false, { nonNullable: true }),
       translate: new FormControl({ value: 'vi', disabled: true }, { nonNullable: true })
@@ -85,8 +87,8 @@ export class UpdateVideoComponent implements OnInit {
   onUpdateVideoFormSubmit(): void {
     if (this.updateVideoForm.invalid) return;
     this.updateVideoForm.disable({ emitEvent: false });
-    const mediaId = this.config.data!.media._id;
-    const videoId = this.config.data!.video._id;
+    const mediaId = this.data.media._id;
+    const videoId = this.data.video._id;
     const formValue = this.updateVideoForm.getRawValue();
     const params: UpdateMediaVideoDto = {
       name: formValue.name,

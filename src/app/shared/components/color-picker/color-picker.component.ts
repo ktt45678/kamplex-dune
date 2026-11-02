@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { NgClass, NgStyle } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ColorPickerModule } from 'primeng/colorpicker';
+import { ColorPicker } from 'ashen-ui/color-picker';
 
 import { ColorPickerData } from '../../../core/interfaces/options';
 
@@ -10,7 +10,7 @@ import { ColorPickerData } from '../../../core/interfaces/options';
   selector: 'app-color-picker',
   templateUrl: './color-picker.component.html',
   styleUrls: ['./color-picker.component.scss'],
-  imports: [ColorPickerModule, NgClass, NgStyle],
+  imports: [ColorPicker, NgClass, NgStyle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

@@ -1,46 +1,43 @@
 <ng-container *transloco="let t">
-  <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center tw-mb-4">{{ t('admin.addMediaVideo.formHeader')
-  }}</h3>
+  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('admin.addMediaVideo.formHeader') }}</h3>
   <form [formGroup]="addVideoForm" formHandler (ngSubmit)="onAddVideoFormSubmit()">
-    <div class="tw-flex tw-flex-wrap">
-      <div class="tw-w-full md:tw-w-2/5">
-        <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">
+    <div class="flex flex-wrap">
+      <div class="w-full md:w-2/5">
+        <label for="name" class="inline-block text-base font-medium mb-1.5">
           {{ t('admin.addMediaVideo.name') }}
         </label>
-        <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error" pInputText
-          [disabledControl]="isAddingVideo">
-        <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
-          [invalidControl]="addVideoForm.controls.name">{{ addVideoForm.controls.name.errors |
-          firstErrorKey:'addMediaVideo':'name' }}</small>
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input formControlName="name" class="w-full" id="name" type="text" aria-describedby="name-error" snInputText
+            [disabledControl]="isAddingVideo">
+          <sn-error>{{ addVideoForm.controls.name.errors | firstErrorKey:'addMediaVideo':'name' }}</sn-error>
+        </sn-form-field>
       </div>
-      <div class="tw-w-full md:tw-w-3/5 md:tw-pl-2">
-        <label for="url" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{ t('admin.addMediaVideo.url')
+      <div class="w-full md:w-3/5 md:pl-2">
+        <label for="url" class="inline-block text-base font-medium mb-1.5">{{ t('admin.addMediaVideo.url')
           }}</label>
-        <input formControlName="url" class="tw-w-full" id="url" type="text" aria-describedby="url-error" pInputText
-          [disabledControl]="isAddingVideo" autofocus>
-        <small id="url-error" class="p-error tw-text-xs tw-block tw-my-2"
-          [invalidControl]="addVideoForm.controls.url">{{ addVideoForm.controls.url.errors |
-            firstErrorKey:'addMediaVideo':'url' }}</small>
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input formControlName="url" class="w-full" id="url" type="text" aria-describedby="url-error" snInputText
+            [disabledControl]="isAddingVideo" autofocus>
+          <sn-error>{{ addVideoForm.controls.url.errors | firstErrorKey:'addMediaVideo':'url' }}</sn-error>
+        </sn-form-field>
       </div>
     </div>
-    <div class="tw-aspect-w-16 tw-aspect-h-9 tw-mt-2">
+    <div class="aspect-w-16 aspect-h-9 mt-2">
       @if (previewVideoKey) {
         <iframe [src]="youtubeUrl + previewVideoKey + '?autoplay=0' | safeUrl: 'resourceUrl'" allowfullscreen
-          width="100%" height="auto" class="tw-rounded-md"></iframe>
+          width="100%" height="auto" class="rounded-md"></iframe>
       } @else {
-        <div class="tw-flex tw-justify-center tw-items-center tw-rounded-md tw-border-2">
+        <div class="flex justify-center items-center rounded-md border-2">
           <span>{{ t('admin.addMediaVideo.previewVideo') }}</span>
         </div>
       }
     </div>
-    <div class="tw-flex tw-mt-4">
-      <div class="tw-ml-auto">
-        <button pButton type="button" [label]="t('admin.addMediaVideo.cancel')" (click)="onAddVideoFormCancel()"
-          class="p-button-text p-button-secondary p-button-sm">
-        </button>
-        <button pButton type="submit" class="p-button p-button-sm tw-ml-1" [label]="t('admin.addMediaVideo.submit')"
-          [disabled]="isAddingVideo">
-        </button>
+    <div class="flex mt-4">
+      <div class="ml-auto">
+        <button snButton type="button" (click)="onAddVideoFormCancel()" variant="text" color="secondary"
+          size="sm">{{ t('admin.addMediaVideo.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="isAddingVideo"
+          size="sm">{{ t('admin.addMediaVideo.submit') }}</button>
       </div>
     </div>
   </form>

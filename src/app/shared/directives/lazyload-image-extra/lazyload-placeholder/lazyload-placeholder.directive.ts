@@ -27,16 +27,16 @@ export class LazyLoadPlaceholderDirective implements AfterViewInit, AfterContent
       // Create placeholder element, which is a single color div
       this.placeholderEl = this.renderer.createElement('div');
       this.renderer.setAttribute(this.placeholderEl, 'class', this.placeholderStyleClass);
-      this.renderer.addClass(this.placeholderEl, 'tw-w-full');
-      this.renderer.addClass(this.placeholderEl, 'tw-h-full');
+      this.renderer.addClass(this.placeholderEl, 'w-full');
+      this.renderer.addClass(this.placeholderEl, 'h-full');
       this.renderer.setStyle(this.placeholderEl, 'background-color', this.lazyLoadPlaceholder);
     } else {
       // Create placeholder element using thumbhash
       const dataURL = thumbHashToDataURL(Uint8Array.from(window.atob(this.lazyLoadPlaceholder), c => c.charCodeAt(0)));
       this.placeholderEl = this.renderer.createElement('img');
       this.renderer.setAttribute(this.placeholderEl, 'class', this.placeholderStyleClass);
-      this.renderer.addClass(this.placeholderEl, 'tw-w-full');
-      this.renderer.addClass(this.placeholderEl, 'tw-h-full');
+      this.renderer.addClass(this.placeholderEl, 'w-full');
+      this.renderer.addClass(this.placeholderEl, 'h-full');
       this.renderer.setProperty(this.placeholderEl, 'src', dataURL);
     }
     // Insert after the image element

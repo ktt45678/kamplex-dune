@@ -1,21 +1,21 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnInit, Renderer2, ViewChild, DOCUMENT } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, inject, OnInit, Renderer2, ViewChild, DOCUMENT } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DialogService, DynamicDialogConfig, DynamicDialogRef, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
+import { DialogService, DialogFooter, SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { Textarea } from 'ashen-ui/textarea';
+import { InputText } from 'ashen-ui/input-text';
+import { Button } from 'ashen-ui/button';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { isEqual } from 'lodash-es';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { finalize, first, forkJoin, map, of, takeUntil } from 'rxjs';
+import { finalize, first, take, forkJoin, map, of, takeUntil } from 'rxjs';
 
 import { Playlist, PlaylistDetails } from '../../../core/models';
 import { DestroyService, PlaylistsService } from '../../../core/services';
 import { AppErrorCode } from '../../../core/enums';
-import { dataURItoFile, fixNestedDialogFocus } from '../../../core/utils';
+import { dataURItoFile } from '../../../core/utils';
 import { UpdatePlaylistDto } from '../../../core/dto/playlists';
 import { ImageEditorComponent } from '../image-editor';
 import {
@@ -24,7 +24,7 @@ import {
 } from '../../../../environments/config';
 import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { FirstErrorKeyPipe } from '../../pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
 import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
@@ -40,7 +40,7 @@ interface UpdatePlaylistForm {
   selector: 'app-playlist-settings',
   templateUrl: './playlist-settings.component.html',
   styleUrls: ['./playlist-settings.component.scss'],
-  imports: [DynamicDialogModule, TranslocoDirective, DragDropFileDirective, ButtonModule, LazyLoadImageModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RadioButtonModule, ProgressSpinnerModule, FirstErrorKeyPipe, ThumbhashUrlPipe, NgTemplateOutlet],
+  imports: [TranslocoDirective, DragDropFileDirective, Button, LazyLoadImageModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RadioGroup, Radio, ProgressSpinner, FirstErrorKeyPipe, ThumbhashUrlPipe, NgTemplateOutlet, DialogFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DestroyService,
@@ -60,9 +60,11 @@ export class PlaylistSettingsComponent implements OnInit {
   thumbnailPreviewName?: string;
   thumbnailPreviewUri?: string;
 
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<Playlist>(SN_DIALOG_DATA);
+
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
-    private translocoService: TranslocoService, private dialogRef: DynamicDialogRef, private config: DynamicDialogConfig<Playlist>,
-    private dialogService: DialogService, private playlistService: PlaylistsService, private destroyService: DestroyService) {
+    private translocoService: TranslocoService, private dialogService: DialogService, private playlistService: PlaylistsService, private destroyService: DestroyService) {
     this.updatePlaylistForm = new FormGroup<UpdatePlaylistForm>({
       name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),
       description: new FormControl(null, { validators: Validators.maxLength(2000) }),
@@ -75,8 +77,8 @@ export class PlaylistSettingsComponent implements OnInit {
   }
 
   loadPlaylist(): void {
-    if (!this.config.data) return;
-    const playlistId = this.config.data._id;
+    if (!this.data) return;
+    const playlistId = this.data._id;
     this.loadingPlaylist = true;
     this.playlistService.findOne(playlistId).subscribe(playlist => {
       this.playlist = playlist;
@@ -118,11 +120,8 @@ export class PlaylistSettingsComponent implements OnInit {
       },
       header: this.translocoService.translate('common.imageEditor.header'),
       width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm'
     });
-    dialogRef.onClose.pipe(first()).subscribe((result: string[] | null) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((result: any) => {
       if (!result) return;
       const [previewUri, name] = result;
       this.thumbnailPreviewName = name;
@@ -131,7 +130,6 @@ export class PlaylistSettingsComponent implements OnInit {
       this.willRemoveThumbnail = false;
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   onRemoveThumbnail(): void {

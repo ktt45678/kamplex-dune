@@ -1,18 +1,14 @@
 <ng-container *transloco="let t">
   <form [formGroup]="findExtMediaForm" formHandler (ngSubmit)="onFindExtMediaFormSubmit()">
-    <div class="tw-flex">
-      <span class="p-input-icon-left tw-flex-1">
-        <i class="ms ms-search"></i>
-        <input type="text" pInputText [placeholder]="t('admin.addExtStreams.findExtMedia')" formControlName="query"
-          class="tw-w-full p-inputtext-xs" />
+    <div class="flex">
+      <span class="relative flex items-center flex-1">
+        <i class="ms ms-search absolute left-4 pointer-events-none"></i>
+        <input type="text" snInputText [placeholder]="t('admin.addExtStreams.findExtMedia')" formControlName="query"
+          class="w-full pl-12" size="xs" />
       </span>
-      <button type="submit" pButton icon="ms ms-search" [label]="t('admin.addExtStreams.search')"
-        class="p-button-sm p-button-sm-icon tw-ml-2">
-      </button>
-      <button type="button" pButton icon="ms ms-clear-all" [label]="t('admin.addExtStreams.clear')"
-        class="p-button-secondary p-button-sm p-button-sm-icon tw-ml-2" [disabled]="!extMediaResults?.length"
-        (click)="clearAll()">
-      </button>
+      <button type="submit" snButton icon="search" class="ml-2" size="sm">{{ t('admin.addExtStreams.search') }}</button>
+      <button type="button" snButton icon="clear_all" class="ml-2" [disabled]="!extMediaResults?.length"
+        (click)="clearAll()" color="secondary" size="sm">{{ t('admin.addExtStreams.clear') }}</button>
     </div>
   </form>
   @if (loadingMediaList) {
@@ -20,21 +16,21 @@
   } @else {
     @if (extMediaResults) {
       @if (extMediaResults.length) {
-        @for (provider of extMediaResults; track trackLabel(i, provider); let i = $index) {
-          <p class="tw-text-white tw-text-lg tw-font-bold tw-my-2">{{ provider.label }}</p>
+        @for (provider of extMediaResults; track provider.label; let i = $index) {
+          <p class="text-white text-lg font-bold my-2">{{ provider.label }}</p>
           @if (loadingMediaInfoObj[provider.value]) {
             <ng-container *ngTemplateOutlet="loadingSpinner"></ng-container>
           } @else {
             @switch (steps[provider.value]) {
               @case (1) {
-                <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-2">
-                  @for (media of provider.items; track trackId(j, media); let j = $index) {
-                    <a class="tw-bg-neutral-850 hover:tw-bg-neutral-725 focus-visible:tw-bg-neutral-725 tw-transition-colors
-                    tw-duration-200 tw-p-1 tw-rounded-sm tw-cursor-pointer tw-block" (click)="loadMediaInfo(i, j)">
-                      <div class="tw-flex">
-                        <img class="tw-w-24 tw-rounded-md tw-object-cover" [lazyLoad]="media.image" [alt]="media.title"
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  @for (media of provider.items; track media.id; let j = $index) {
+                    <a class="bg-neutral-850 hover:bg-neutral-725 focus-visible:bg-neutral-725 transition-colors duration-200 p-1 rounded-xs cursor-pointer block"
+                      (click)="loadMediaInfo(i, j)">
+                      <div class="flex">
+                        <img class="w-24 rounded-md object-cover" [lazyLoad]="media.image" [alt]="media.title"
                           errorImage="assets/images/media-poster-md.png">
-                        <p class="tw-ml-2 tw-font-semibold">{{ media.title }}</p>
+                        <p class="ml-2 font-semibold">{{ media.title }}</p>
                       </div>
                     </a>
                   }
@@ -42,56 +38,53 @@
               }
               @case (2) {
                 @if (selectedMedia[provider.value]; as media) {
-                  <div class="tw-flex">
-                    <img class="tw-w-36 tw-rounded-sm tw-object-cover" [lazyLoad]="media.image" [alt]="media.title"
+                  <div class="flex">
+                    <img class="w-36 rounded-xs object-cover" [lazyLoad]="media.image" [alt]="media.title"
                       errorImage="assets/images/media-poster-md.png">
-                    <div class="tw-ml-2 tw-flex tw-flex-col">
+                    <div class="ml-2 flex flex-col">
                       <div>
-                        <p class="tw-text-white tw-text-xl tw-font-semibold tw-mb-2">{{ media.title }}</p>
-                        <p class="tw-text-white">{{ t('admin.addExtStreams.selectStream') }}</p>
-                        <div class="tw-flex tw-flex-wrap">
+                        <p class="text-white text-xl font-semibold mb-2">{{ media.title }}</p>
+                        <p class="text-white">{{ t('admin.addExtStreams.selectStream') }}</p>
+                        <div class="flex flex-wrap">
                           @for (episode of media.episodes; track episode) {
-                            <button pButton type="button" [label]="episode.number
-                              ? t('admin.addExtStreams.episodeSource') + episode.number
-                              : t('admin.addExtStreams.movieSource')" class="p-button-secondary p-button-xs tw-m-1"
+                            <button snButton type="button" class="m-1"
                               (click)="selectStream(provider.value, media, episode)"
-                              [disabled]="isUpdatingStreamObj[provider.value]">
-                            </button>
+                              [disabled]="isUpdatingStreamObj[provider.value]" color="secondary" size="sm">{{ episode.number
+                              ? t('admin.addExtStreams.episodeSource') + episode.number
+                              : t('admin.addExtStreams.movieSource') }}</button>
                           }
                         </div>
                       </div>
-                      <div class="tw-mt-auto">
-                        <button pButton type="button" [label]="t('admin.addExtStreams.back')"
-                          class="p-button-text p-button-secondary p-button-xs !tw-p-0"
-                          (click)="changeStep(provider.value, 1)" [disabled]="isUpdatingStreamObj[provider.value]">
-                        </button>
+                      <div class="mt-auto">
+                        <button snButton type="button" class="border-0 p-0" (click)="changeStep(provider.value, 1)"
+                          [disabled]="isUpdatingStreamObj[provider.value]" variant="text" color="secondary"
+                          size="sm">{{ t('admin.addExtStreams.back') }}</button>
                       </div>
                     </div>
                   </div>
                 }
               }
               @case (3) {
-                <div class="tw-text-center">
-                  <i class="ms ms-check-circle tw-block tw-text-5xl tw-mb-2"></i>
-                  <p class="tw-text-white tw-mb-2">{{ t('admin.addExtStreams.streamSelected', { streamId:
+                <div class="text-center">
+                  <i class="ms ms-check-circle block text-5xl mb-2"></i>
+                  <p class="text-white mb-2">{{ t('admin.addExtStreams.streamSelected', { streamId:
                         selectedStreamIdObj[provider.value] }) }}</p>
-                  <button pButton type="button" [label]="t('admin.addExtStreams.back')"
-                    class="p-button-text p-button-secondary p-button-xs" (click)="changeStep(provider.value, 1)">
-                  </button>
+                  <button snButton type="button" (click)="changeStep(provider.value, 1)" variant="text"
+                    color="secondary" size="sm">{{ t('admin.addExtStreams.back') }}</button>
                 </div>
               }
             }
           }
         }
       } @else {
-        <p class="tw-text-white tw-text-center tw-font-semibold tw-my-2">{{ t('admin.addExtStreams.noExtMediaFound')
+        <p class="text-white text-center font-semibold my-2">{{ t('admin.addExtStreams.noExtMediaFound')
               }}</p>
       }
     }
   }
   <ng-template #loadingSpinner>
-    <div class="tw-flex tw-justify-center tw-items-center tw-h-32">
-      <p-progressSpinner strokeWidth="3px"></p-progressSpinner>
+    <div class="flex justify-center items-center h-32">
+      <sn-progress-spinner></sn-progress-spinner>
     </div>
   </ng-template>
 </ng-container>

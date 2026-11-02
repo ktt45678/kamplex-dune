@@ -1,8 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { Button } from 'ashen-ui/button';
+import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
@@ -24,7 +25,7 @@ import { UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE } from '../../../../../enviro
   selector: 'app-add-subtitle',
   templateUrl: './add-subtitle.component.html',
   styleUrls: ['./add-subtitle.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DropdownModule, DisabledControlDirective, InvalidControlDirective, FileUploadComponent, ButtonModule, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Select, ListOption, DisabledControlDirective, InvalidControlDirective, FileUploadComponent, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -33,12 +34,14 @@ export class AddSubtitleComponent implements OnInit {
   isAddingSubtitle: boolean = false;
   addSubtitleForm: FormGroup<AddSubtitleForm>;
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef,
-    private config: DynamicDialogConfig<{ media: MediaDetails, episode: TVEpisodeDetails, file: File }>,
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<{ media: MediaDetails; episode?: TVEpisodeDetails; file?: File }>(SN_DIALOG_DATA);
+
+  constructor(private ref: ChangeDetectorRef,
     private translocoService: TranslocoService, private itemDataService: ItemDataService, private mediaService: MediaService,
     private destroyService: DestroyService) {
     const lang = this.translocoService.getActiveLang();
-    const file = this.config.data!.file || null;
+    const file = this.data.file || null;
     this.addSubtitleForm = new FormGroup<AddSubtitleForm>({
       language: new FormControl(lang, Validators.required),
       file: new FormControl(file, [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
@@ -46,9 +49,9 @@ export class AddSubtitleComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const subtitles: MediaSubtitle[] = this.config.data!.media.type === MediaType.MOVIE
-      ? this.config.data!.media.movie.subtitles
-      : this.config.data!.episode.subtitles;
+    const subtitles: MediaSubtitle[] = this.data.media.type === MediaType.MOVIE
+      ? this.data.media.movie.subtitles
+      : this.data.episode!.subtitles;
     const disabledLanguages = subtitles.map(s => s.lang);
     this.itemDataService.createLanguageList(disabledLanguages).subscribe({
       next: languages => this.languages = languages
@@ -58,8 +61,8 @@ export class AddSubtitleComponent implements OnInit {
   onAddSubtitleFormSubmit(): void {
     if (this.addSubtitleForm.invalid) return;
     this.isAddingSubtitle = true;
-    const mediaType = this.config.data!.media.type;
-    const mediaId = this.config.data!.media._id;
+    const mediaType = this.data.media.type;
+    const mediaId = this.data.media._id;
     const formValue = this.addSubtitleForm.getRawValue();
     if (mediaType === MediaType.MOVIE) {
       this.mediaService.addMovieSubtitle(mediaId, {
@@ -76,7 +79,7 @@ export class AddSubtitleComponent implements OnInit {
       });
       return;
     }
-    const episodeId = this.config.data!.episode._id;
+    const episodeId = this.data.episode!._id;
     this.mediaService.addTVSubtitle(mediaId, episodeId, {
       lang: formValue.language!,
       file: formValue.file!

@@ -1,28 +1,27 @@
 <ng-container *transloco="let t; loadingTpl: loadingTpl">
-  <div class="tw-mx-auto tw-max-w-lg">
+  <div class="mx-auto max-w-lg">
     @if (id && activationCode) {
-      <div class="tw-mx-4 tw-my-14 tw-bg-neutral-875 tw-rounded-md tw-overflow-hidden">
-        <div class="tw-px-8 tw-py-14 tw-shadow-md">
-          <h3 class="tw-text-white tw-text-3xl tw-font-bold tw-text-center tw-mb-8">{{ t('auth.confirmEmail.header') }}
+      <div class="mx-4 my-14 bg-neutral-875 rounded-md overflow-hidden">
+        <div class="px-8 py-14 shadow-md">
+          <h3 class="text-white text-3xl font-bold text-center mb-8">{{ t('auth.confirmEmail.header') }}
           </h3>
           @if (loading) {
-            <div class="tw-flex tw-justify-center">
-              <p-progressSpinner strokeWidth="3px"></p-progressSpinner>
+            <div class="flex justify-center">
+              <sn-progress-spinner></sn-progress-spinner>
             </div>
           } @else {
-            <div class="tw-text-center tw-text-white">
+            <div class="text-center text-white">
               @if (success) {
-                <i class="ms ms-check-circle ms-opsz-xl tw-text-6xl"></i>
-                <p class="tw-text-xl tw-font-medium">{{ t('auth.confirmEmail.successMessageSummary') }}</p>
+                <i class="ms ms-check-circle ms-opsz-xl text-6xl"></i>
+                <p class="text-xl font-medium">{{ t('auth.confirmEmail.successMessageSummary') }}</p>
                 <p>{{ t('auth.confirmEmail.successMessageDetail') }}</p>
               } @else {
-                <i class="ms ms-error ms-opsz-xl tw-text-6xl"></i>
-                <p class="tw-text-xl tw-font-medium">{{ t('auth.confirmEmail.failureMessageSummary') }}</p>
+                <i class="ms ms-error ms-opsz-xl text-6xl"></i>
+                <p class="text-xl font-medium">{{ t('auth.confirmEmail.failureMessageSummary') }}</p>
                 <p>{{ t('auth.confirmEmail.failureMessageDetail') }}</p>
               }
               <a routerLink="/">
-                <button pButton class="p-button p-button-shrink tw-px-4 tw-mt-8" icon="ms ms-home"
-                  [label]="t('auth.confirmEmail.returnToHome')"></button>
+                <button snButton class="px-4 mt-8" icon="home">{{ t('auth.confirmEmail.returnToHome') }}</button>
               </a>
             </div>
           }
@@ -32,5 +31,5 @@
   </div>
 </ng-container>
 <ng-template #loadingTpl>
-  <div class="tw-h-screen-75"></div>
+  <div class="h-screen-75"></div>
 </ng-template>

@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@
 import { NgStyle } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { SliderAltModule } from 'primeng/slideralt';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { Slider } from 'ashen-ui/slider';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { debounceTime, first, takeUntil } from 'rxjs';
 
@@ -36,7 +37,7 @@ interface UpdateSubtitleForm {
   selector: 'app-subtitle-settings',
   templateUrl: './subtitle-settings.component.html',
   styleUrls: ['./subtitle-settings.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, SliderAltModule, DisabledControlDirective, DropdownModule, ColorPickerComponent, NgStyle, ButtonModule],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Slider, DisabledControlDirective, Select, ListOption, ColorPickerComponent, NgStyle, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   animations: [

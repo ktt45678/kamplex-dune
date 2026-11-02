@@ -1,66 +1,61 @@
-<p-dialog-title></p-dialog-title>
 <ng-container *transloco="let t; loadingTpl: loadingPlaylistTpl">
-  <div pDialogContent>
+  <div>
     @if (!loadingPlaylist && playlist) {
-      <div #dragDropFileEl="dragDropFile" dragDropFile class="tw-flex max-sm:tw-flex-wrap"
+      <div #dragDropFileEl="dragDropFile" dragDropFile class="flex max-sm:flex-wrap"
         (fileDropped)="onFileDropped($event)">
         @if (!dragDropFileEl.isOverDocument && !dragDropFileEl.isOverElement) {
-          <div class="sm:tw-mr-2 max-sm:tw-w-full">
-            <p class="tw-text-base tw-font-medium tw-mb-2">{{ t('media.playlistSettings.thumbnail') }}</p>
-            <p class="tw-text-gray-400 tw-text-sm tw-mb-4">{{ t('media.playlistSettings.thumbnailRequirements') }}</p>
+          <div class="sm:mr-2 max-sm:w-full">
+            <p class="text-base font-medium mb-2">{{ t('media.playlistSettings.thumbnail') }}</p>
+            <p class="text-gray-400 text-sm mb-4">{{ t('media.playlistSettings.thumbnailRequirements') }}</p>
             <input #inputUploadThumbnail hidden="true" type="file" id="file-upload-thumbnail"
               onclick="this.value = null" (change)="onInputThumbnailChange($event)" accept=".jpg, .jpeg, .png, .gif"
               aria-label="Upload a custom thumbnail" />
-            <button pButton type="button" [label]="t('media.playlistSettings.uploadThumbnail')" icon="ms ms-upload"
-              class="p-button p-button-xs" (click)="inputUploadThumbnail.click()" [disabled]="isSubmitting">
-            </button>
-            <button pButton type="button" [label]="t('media.playlistSettings.removeThumbnail')" icon="ms ms-delete"
-              class="p-button-danger p-button-xs tw-ml-2" [disabled]="!playlist.thumbnailUrl || isSubmitting"
-              (click)="onRemoveThumbnail()" [disabled]="!playlist.thumbnailUrl || isSubmitting">
-            </button>
+            <button snButton type="button" icon="upload" (click)="inputUploadThumbnail.click()"
+              [disabled]="isSubmitting" size="sm">{{ t('media.playlistSettings.uploadThumbnail') }}</button>
+            <button snButton type="button" icon="delete" class="ml-2"
+              [disabled]="!playlist.thumbnailUrl || isSubmitting" (click)="onRemoveThumbnail()"
+              [disabled]="!playlist.thumbnailUrl || isSubmitting" color="error"
+              size="sm">{{ t('media.playlistSettings.removeThumbnail') }}</button>
             @if (thumbnailPreviewName) {
-              <button pButton type="button" [label]="t('media.playlistSettings.resetUploadThumbnail')"
-                icon="ms ms-reset-image"
-                class="p-button-xs p-button-plain p-button-text max-sm:tw-mt-2 max-sm:tw-block sm:tw-ml-2"
-                (click)="onUpdateThumbnailCancel()" [disabled]="isSubmitting">
-              </button>
+              <button snButton type="button" icon="reset_image" class="max-sm:mt-2 max-sm:block sm:ml-2"
+                (click)="onUpdateThumbnailCancel()" [disabled]="isSubmitting" size="sm" color="none"
+                variant="text">{{ t('media.playlistSettings.resetUploadThumbnail') }}</button>
             }
             @if (willRemoveThumbnail) {
-              <button pButton type="button" [label]="t('media.playlistSettings.undoRemove')" icon="ms ms-reset-image"
-                class="p-button-xs p-button-plain p-button-text max-sm:tw-mt-2 max-sm:tw-block sm:tw-ml-2"
-                (click)="willRemoveThumbnail = false" [disabled]="isSubmitting">
-              </button>
+              <button snButton type="button" icon="reset_image" class="max-sm:mt-2 max-sm:block sm:ml-2"
+                (click)="willRemoveThumbnail = false" [disabled]="isSubmitting" size="sm" color="none"
+                variant="text">{{ t('media.playlistSettings.undoRemove') }}</button>
             }
           </div>
-          <div class="tw-ml-auto sm:tw-w-64 max-sm:tw-w-48 max-sm:tw-mt-2">
-            <div class="tw-aspect-w-16 tw-aspect-h-9 tw-rounded-md tw-overflow-hidden">
+          <div class="ml-auto sm:w-64 max-sm:w-48 max-sm:mt-2">
+            <div class="aspect-w-16 aspect-h-9 rounded-md overflow-hidden">
               @if (!thumbnailPreviewName && !willRemoveThumbnail) {
                 @if (playlist.thumbnailThumbnailUrl) {
-                  <img class="tw-object-cover" [lazyLoad]="playlist.thumbnailThumbnailUrl"
+                  <img class="object-cover" [lazyLoad]="playlist.thumbnailThumbnailUrl"
                     [defaultImage]="playlist.thumbnailPlaceholder | thumbhashUrl" [alt]="playlist.name"
                     errorImage="assets/images/media-backdrop-md.png">
                 } @else {
                   @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
-                    <img class="tw-object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
+                    <img class="object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
                       [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl" [alt]="playlist.name"
                       errorImage="assets/images/media-backdrop-md.png">
                   } @else {
-                    <img class="tw-object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
+                    <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
                       [alt]="playlist.name">
                   }
                 }
               } @else {
                 @if (thumbnailPreviewName) {
                   @if (thumbnailPreviewUri) {
-                    <img class="tw-object-cover" [src]="thumbnailPreviewUri">
+                    <img class="object-cover" [src]="thumbnailPreviewUri">
                   }
                 } @else {
                   @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
-                    <img class="tw-object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
+                    <img class="object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
                       [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl" [alt]="playlist.name"
                       errorImage="assets/images/media-backdrop-md.png">
                   } @else {
-                    <img class="tw-object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
+                    <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
                       [alt]="playlist.name">
                   }
                 }
@@ -68,60 +63,54 @@
             </div>
           </div>
         } @else {
-          <div class="tw-w-full tw-h-64 tw-relative tw-border-2 tw-border-dashed tw-rounded-md"
-            [ngClass]="{ 'tw-border-gray-400': dragDropFileEl.isOverElement}">
-            <div class="tw-absolute tw-absolute-center tw-text-center">
-              <i class="ms ms-place-item tw-text-4xl"></i>
-              <p class="tw-text-base tw-font-medium tw-mt-2">{{ t('media.playlistSettings.dragDropThumbnail') }}</p>
+          <div class="w-full h-64 relative border-2 border-dashed rounded-md"
+            [ngClass]="{ 'border-gray-400': dragDropFileEl.isOverElement}">
+            <div class="absolute absolute-center text-center">
+              <i class="ms ms-place-item text-4xl"></i>
+              <p class="text-base font-medium mt-2">{{ t('media.playlistSettings.dragDropThumbnail') }}</p>
             </div>
           </div>
         }
       </div>
-      <div class="tw-divider tw-my-5"></div>
+      <div class="divider my-5"></div>
       <form id="update-playlist-form" #updatePlaylistFormEl="ngForm" [formGroup]="updatePlaylistForm" formHandler>
-        <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+        <label for="name" class="inline-block text-base font-medium mb-1.5">{{
           t('media.updatePlaylist.name') }}</label>
-        <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error" pInputText
-          [placeholder]="t('media.updatePlaylist.namePlaceholder')" autofocus>
-        <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
-          [invalidControl]="updatePlaylistForm.controls.name">{{ updatePlaylistForm.controls.name.errors
-          | firstErrorKey:'updatePlaylist':'name' }}</small>
-        <label for="description" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input formControlName="name" class="w-full" id="name" type="text" aria-describedby="name-error" snInputText
+            [placeholder]="t('media.updatePlaylist.namePlaceholder')" autofocus>
+          <sn-error>{{ updatePlaylistForm.controls.name.errors | firstErrorKey:'updatePlaylist':'name' }}</sn-error>
+        </sn-form-field>
+        <label for="description" class="inline-block text-base font-medium mb-1.5">{{
           t('media.updatePlaylist.description') }}</label>
-        <textarea formControlName="description" class="tw-w-full" id="description" aria-describedby="description-error"
-          [placeholder]="t('media.updatePlaylist.descriptionPlaceholder')" pInputTextarea [rows]="5"></textarea>
-        <small id="description-error" class="p-error tw-text-xs tw-block tw-my-2"
-          [invalidControl]="updatePlaylistForm.controls.description">{{ updatePlaylistForm.controls.description.errors
-          | firstErrorKey:'updatePlaylist':'description' }}</small>
-        <label for="visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <textarea formControlName="description" class="w-full" id="description" aria-describedby="description-error"
+            [placeholder]="t('media.updatePlaylist.descriptionPlaceholder')" snTextarea [rows]="5"></textarea>
+          <sn-error>{{ updatePlaylistForm.controls.description.errors | firstErrorKey:'updatePlaylist':'description' }}</sn-error>
+        </sn-form-field>
+        <label for="visibility" class="inline-block text-base font-medium mb-1.5">{{
           t('media.updatePlaylist.visibility') }}</label>
         <div id="visibility">
-          <p-radioButton name="visibility" [value]="1" [label]="t('media.visibility.public')"
-            formControlName="visibility" class="tw-block tw-mb-2">
-          </p-radioButton>
-          <p-radioButton name="visibility" [value]="2" [label]="t('media.visibility.unlisted')"
-            formControlName="visibility" class="tw-block tw-mb-2">
-          </p-radioButton>
-          <p-radioButton name="visibility" [value]="3" [label]="t('media.visibility.private')"
-            formControlName="visibility" class="tw-block">
-          </p-radioButton>
+          <sn-radio-group formControlName="visibility">
+            <sn-radio [value]="1">{{ t('media.visibility.public') }}</sn-radio>
+            <sn-radio [value]="2">{{ t('media.visibility.unlisted') }}</sn-radio>
+            <sn-radio [value]="3">{{ t('media.visibility.private') }}</sn-radio>
+          </sn-radio-group>
         </div>
       </form>
     } @else {
       <ng-container *ngTemplateOutlet="loadingPlaylistTpl"></ng-container>
     }
   </div>
-  <div pDialogActions>
-    <button pButton type="button" [label]="t('media.updatePlaylist.cancel')" (click)="onCancel()"
-      class="p-button-text p-button-secondary p-button-sm">
-    </button>
-    <button pButton type="button" form="update-playlist-form" [label]="t('media.updatePlaylist.submit')"
-      class="p-button-success p-button-sm tw-ml-1" (click)="onSubmit()" [disabled]="isSubmitting">
-    </button>
+  <div snDialogFooter>
+    <button snButton type="button" (click)="onCancel()" variant="text" color="secondary"
+      size="sm">{{ t('media.updatePlaylist.cancel') }}</button>
+    <button snButton type="button" form="update-playlist-form" (click)="onSubmit()" [disabled]="isSubmitting"
+      color="success" size="sm">{{ t('media.updatePlaylist.submit') }}</button>
   </div>
 </ng-container>
 <ng-template #loadingPlaylistTpl>
-  <div class="tw-flex tw-justify-center tw-items-center tw-h-96">
-    <p-progressSpinner strokeWidth="3px"></p-progressSpinner>
+  <div class="flex justify-center items-center h-96">
+    <sn-progress-spinner></sn-progress-spinner>
   </div>
 </ng-template>

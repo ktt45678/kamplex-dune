@@ -12,8 +12,8 @@ import { CdkStepper } from '@angular/cdk/stepper';
   providers: [{ provide: CdkStepper, useExisting: StepperComponent }]
 })
 export class StepperComponent extends CdkStepper implements OnInit {
-  @Input() activeClass = 'tw-bg-black tw-text-white';
-  @Input() headerStyleClass = 'tw-mb-2';
+  @Input() activeClass = 'bg-black text-white';
+  @Input() headerStyleClass = 'mb-2';
 
   ngOnInit(): void {
   }

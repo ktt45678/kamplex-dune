@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, Renderer2 } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
+import { Button } from 'ashen-ui/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
@@ -19,7 +19,7 @@ import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-m
   selector: 'app-rating-card [rating]',
   templateUrl: './rating-card.component.html',
   styleUrls: ['./rating-card.component.scss'],
-  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RelativeDatePipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, RelativeDatePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RatingCardComponent implements OnInit {
@@ -29,7 +29,9 @@ export class RatingCardComponent implements OnInit {
   userId: string | null = null;
   currentUser!: UserDetails | null;
 
-  constructor(public ref: ChangeDetectorRef, private renderer: Renderer2, private route: ActivatedRoute,
+  menuOpen = false;
+
+  constructor(public ref: ChangeDetectorRef, private route: ActivatedRoute,
     private authService: AuthService, private destroyService: DestroyService) { }
 
   ngOnInit(): void {
@@ -41,10 +43,5 @@ export class RatingCardComponent implements OnInit {
       this.currentUser = user;
       this.ref.markForCheck();
     });
-  }
-
-  onRatingMenuClick(button: HTMLButtonElement, opened: boolean): void {
-    this.renderer[opened ? 'removeClass' : 'addClass'](button, 'tw-invisible');
-    this.renderer[opened ? 'addClass' : 'removeClass'](button, 'tw-visible');
   }
 }

@@ -1,14 +1,13 @@
 <ng-container *transloco="let t">
-  <p class="tw-text-white tw-font-bold tw-text-2xl">{{ t('users.settings.profile') }}</p>
+  <p class="text-white font-bold text-2xl">{{ t('users.settings.profile') }}</p>
   @if (currentUser) {
-    <div class="tw-text-white tw-mt-4 tw-mb-24">
-      <div class="tw-rounded-md">
-        <div class="tw-group tw-relative tw-h-48 md:tw-h-64 tw-rounded-md">
+    <div class="text-white mt-4 mb-24">
+      <div class="rounded-md">
+        <div class="group relative h-48 md:h-64 rounded-md">
           @if (!bannerPreviewName && !removingBanner) {
             @if (currentUser.bannerUrl) {
               <div role="banner" aria-label="User banner"
-                class="tw-absolute tw-inset-0 tw-bg-cover tw-bg-no-repeat tw-bg-center tw-rounded-md"
-                [lazyLoad]="currentUser.bannerUrl"
+                class="absolute inset-0 bg-cover bg-no-repeat bg-center rounded-md" [lazyLoad]="currentUser.bannerUrl"
                 [ngStyle]="{ 'background-color': currentUser.bannerColor ? (currentUser.bannerColor | rgbColor) : '#2b2b2b' }">
               </div>
             }
@@ -16,32 +15,30 @@
             @if (bannerPreviewName) {
               @if (bannerPreviewUri) {
                 <div role="banner" aria-label="User preview banner"
-                  class="tw-absolute tw-inset-0 tw-bg-cover tw-bg-no-repeat tw-bg-center tw-rounded-md"
+                  class="absolute inset-0 bg-cover bg-no-repeat bg-center rounded-md"
                   [ngStyle]="{ 'background-image': 'url(' + bannerPreviewUri + ')' }">
                 </div>
               }
             } @else {
               <div role="banner" aria-label="Empty banner"
-                class="tw-bg-neutral-875 tw-absolute tw-inset-0 tw-bg-cover tw-bg-no-repeat tw-bg-center tw-rounded-md">
+                class="bg-neutral-875 absolute inset-0 bg-cover bg-no-repeat bg-center rounded-md">
               </div>
             }
           }
-          <div aria-label="Backdrop" class="tw-group/backdrop hover:tw-bg-black hover:tw-bg-opacity-40 tw-absolute tw-inset-0
-          tw-rounded-md tw-transition-colors tw-duration-200 tw-cursor-pointer tw-z-1"
+          <div aria-label="Backdrop"
+            class="group/backdrop hover:bg-black/40 absolute inset-0 rounded-md transition-colors duration-200 cursor-pointer z-1"
             (click)="inputUploadBanner.click()" [appContextMenuTriggerFor]="bannerMenu">
-            <p class="tw-absolute tw-absolute-center tw-invisible group-hover/backdrop:tw-visible
-            group-focus/backdrop:tw-visible">
+            <p class="absolute absolute-center invisible group-hover/backdrop:visible group-focus/backdrop:visible">
               <i class="ms ms-add-photo-alternate ms-icon-4xl ms-opsz-xl"></i>
             </p>
           </div>
           <input #inputUploadBanner hidden="true" type="file" id="file-upload-banner" onclick="this.value = null"
             (change)="onInputBannerChange($event)" accept=".jpg, .jpeg, .png, .gif" aria-label="Upload banner" />
-          <div #bannerMenuGroup
-            class="tw-absolute tw-right-2 tw-bottom-2 tw-z-2 tw-invisible group-hover:tw-visible group-focus:tw-visible">
-            <button pButton type="button" icon="ms ms-more-vert" [appMenuTriggerFor]="bannerMenu"
-              class="p-button-secondary p-button-rounded p-button-sm p-button-sm-icon"
+          <div #bannerMenuGroup class="absolute right-2 bottom-2 z-2 invisible group-hover:visible group-focus:visible">
+            <button snButton type="button" icon="more_vert" [appMenuTriggerFor]="bannerMenu"
               (cdkMenuOpened)="onAppMenuClick(bannerMenuGroup, true)"
-              (cdkMenuClosed)="onAppMenuClick(bannerMenuGroup, false)">
+              (cdkMenuClosed)="onAppMenuClick(bannerMenuGroup, false)" color="secondary" shape="pill" size="sm"
+              variant="icon-filled">
             </button>
           </div>
           <ng-template #bannerMenu>
@@ -58,95 +55,93 @@
             </div>
           </ng-template>
         </div>
-        <div class="tw-flex tw-flex-wrap tw-py-4 tw-h-full [&>*]:tw-z-1">
-          <div class="tw-flex">
-            <div class="tw-w-28 tw-rounded-full">
-              <div class="tw-aspect-w-1 tw-aspect-h-1 [&>*]:tw-rounded-full">
+        <div class="flex flex-wrap py-4 h-full *:z-1">
+          <div class="flex">
+            <div class="w-28 rounded-full">
+              <div class="aspect-w-1 aspect-h-1 *:rounded-full">
                 @if (!avatarPreviewName && !removingAvatar) {
                   @if (currentUser.thumbnailAvatarUrl) {
-                    <img class="tw-object-cover" [lazyLoad]="currentUser.thumbnailAvatarUrl"
+                    <img class="object-cover" [lazyLoad]="currentUser.thumbnailAvatarUrl"
                       [defaultImage]="currentUser.avatarPlaceholder | thumbhashUrl" [alt]="currentUser.username">
                   } @else {
                     <app-avatar [label]="(currentUser.nickname || currentUser.username) | substring"
-                      styleClass="tw-rounded-full" labelStyleClass="tw-text-5xl"></app-avatar>
+                      styleClass="rounded-full" labelStyleClass="text-5xl"></app-avatar>
                   }
                 } @else {
                   @if (avatarPreviewName) {
                     @if (avatarPreviewUri) {
-                      <img class="tw-object-cover" [src]="avatarPreviewUri">
+                      <img class="object-cover" [src]="avatarPreviewUri">
                     }
                   } @else {
                     <app-avatar [label]="(currentUser.nickname || currentUser.username) | substring"
-                      styleClass="tw-rounded-full" labelStyleClass="tw-text-5xl"></app-avatar>
+                      styleClass="rounded-full" labelStyleClass="text-5xl"></app-avatar>
                   }
                 }
-                <div aria-label="Backdrop" class="tw-group hover:tw-bg-black hover:tw-bg-opacity-40 tw-absolute tw-inset-0
-              tw-rounded-full tw-transition-colors tw-duration-200 tw-cursor-pointer tw-z-1"
+                <div aria-label="Backdrop"
+                  class="group hover:bg-black/40 absolute inset-0 rounded-full transition-colors duration-200 cursor-pointer z-1"
                   (click)="inputUploadAvatar.click()">
-                  <p class="tw-absolute tw-absolute-center tw-invisible group-hover:tw-visible group-focus:tw-visible">
+                  <p class="absolute absolute-center invisible group-hover:visible group-focus:visible">
                     <i class="ms ms-add-photo-alternate ms-icon-3xl ms-opsz-xl"></i>
                   </p>
                 </div>
               </div>
             </div>
-            <div class="tw-flex-grow tw-flex-shrink-0 tw-py-4 tw-mx-4 tw-text-white tw-self-end">
+            <div class="grow shrink-0 py-4 mx-4 text-white self-end">
               @if (currentUser.nickname) {
-                <p class="tw-text-2xl tw-font-semibold">{{ currentUser.nickname }}</p>
+                <p class="text-2xl font-semibold">{{ currentUser.nickname }}</p>
                 <p>{{ currentUser.username }}</p>
               }
               <ng-template #noNickname>
-                <p class="tw-text-2xl tw-font-semibold">{{ currentUser.username }}</p>
+                <p class="text-2xl font-semibold">{{ currentUser.username }}</p>
               </ng-template>
             </div>
           </div>
-          <div class="tw-ml-auto max-sm:tw-w-full max-sm:tw-mt-2 max-sm:tw-text-right">
+          <div class="ml-auto max-sm:w-full max-sm:mt-2 max-sm:text-right">
             <input #inputUploadAvatar hidden="true" type="file" id="file-upload-avatar" onclick="this.value = null"
               (change)="onInputAvatarChange($event)" accept=".jpg, .jpeg, .png, .gif" aria-label="Upload avatar" />
-            <button pButton [label]="t('users.profileSettings.changeAvatar')" class="p-button p-button-sm"
-              (click)="inputUploadAvatar.click()"></button>
-            <button pButton [label]="t('users.profileSettings.removeAvatar')" (click)="onRemoveAvatar()"
-              class="p-button-text p-button-plain p-button-sm tw-ml-2"
-              [disabled]="!currentUser.thumbnailAvatarUrl || removingAvatar"></button>
+            <button snButton (click)="inputUploadAvatar.click()"
+              size="sm">{{ t('users.profileSettings.changeAvatar') }}</button>
+            <button snButton (click)="onRemoveAvatar()" class="ml-2"
+              [disabled]="!currentUser.thumbnailAvatarUrl || removingAvatar" variant="text" color="none"
+              size="sm">{{ t('users.profileSettings.removeAvatar') }}</button>
           </div>
         </div>
       </div>
-      <div class="tw-flex tw-flex-wrap">
-        <div class="tw-flex-1 sm:tw-mr-8">
+      <div class="flex flex-wrap">
+        <div class="flex-1 sm:mr-8">
           <form [formGroup]="updateProfileForm" formHandler>
-            <label for="nickname" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+            <label for="nickname" class="inline-block text-base font-medium mb-1.5">{{
                 t('users.updateProfile.nickname') }}</label>
-            <input formControlName="nickname" class="p-inputtext-sm tw-w-full" id="nickname" type="text"
-              aria-describedby="nickname-error" [placeholder]="currentUser.username" pInputText>
-            <small id="nickname-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="updateProfileForm.controls.nickname">{{ updateProfileForm.controls.nickname.errors
-                  | firstErrorKey:'updateProfile':'nickname' }}</small>
-            <label for="about" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5 tw-mt-2">{{
+            <sn-form-field subscriptSizing="fixed" class="w-full">
+              <input formControlName="nickname" class="w-full" id="nickname" type="text" size="sm"
+                aria-describedby="nickname-error" [placeholder]="currentUser.username" snInputText>
+              <sn-error>{{ updateProfileForm.controls.nickname.errors | firstErrorKey:'updateProfile':'nickname' }}</sn-error>
+            </sn-form-field>
+            <label for="about" class="inline-block text-base font-medium mb-1.5 mt-2">{{
                   t('users.updateProfile.about') }}</label>
-            <textarea formControlName="about" class="tw-w-full tw-resize-y" id="about" aria-describedby="about-error"
-              [placeholder]="t('users.updateProfile.aboutPlaceholder')" pInputTextarea [rows]="15"></textarea>
-            <small id="about-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="updateProfileForm.controls.about">{{ updateProfileForm.controls.about.errors
-                  | firstErrorKey:'updateProfile':'about' }}</small>
+            <sn-form-field subscriptSizing="fixed" class="w-full">
+              <textarea formControlName="about" class="w-full resize-y" id="about" aria-describedby="about-error"
+                [placeholder]="t('users.updateProfile.aboutPlaceholder')" snTextarea [rows]="15"></textarea>
+              <sn-error>{{ updateProfileForm.controls.about.errors | firstErrorKey:'updateProfile':'about' }}</sn-error>
+            </sn-form-field>
           </form>
         </div>
-        <div class="tw-ml-auto tw-w-full max-sm:tw-mt-4 sm:tw-w-2/5">
-          <div class="markdown-body tw-rounded-md tw-min-h-[24rem] tw-p-4 tw-shadow"
+        <div class="ml-auto w-full max-sm:mt-4 sm:w-2/5">
+          <div class="markdown-body rounded-md min-h-96 p-4 shadow-sm"
             [innerHTML]="previewAbout ? (previewAbout | marked) : null">
           </div>
         </div>
       </div>
       @if (hasUnsavedChanges) {
-        <div class="tw-bg-neutral-925 tw-fixed tw-max-w-5xl tw-mx-auto tw-bg-opacity-80 tw-left-2 tw-right-2
-      tw-bottom-12 sm:tw-bottom-4 tw-rounded-md tw-z-1" @updateProfileToast>
-          <div class="tw-flex tw-flex-wrap tw-mx-4 tw-my-2 tw-items-center">
-            <p class="tw-text-white tw-font-medium max-sm:tw-w-full">{{ t('users.profileSettings.unsavedChanges') }}</p>
-            <div class="tw-ml-auto max-sm:tw-mt-2">
-              <button pButton type="button" [label]="t('users.profileSettings.reset')" (click)="resetProfileUpdate()"
-                class="p-button-text p-button-secondary p-button-sm" [disabled]="isSavingChanges">
-              </button>
-              <button pButton type="button" [label]="t('users.profileSettings.save')" (click)="submitProfileUpdate()"
-                class="p-button-success p-button-sm tw-ml-2" [disabled]="isSavingChanges">
-              </button>
+        <div class="bg-neutral-925/80 fixed max-w-5xl mx-auto left-2 right-2 bottom-12 sm:bottom-4 rounded-md z-1"
+          @updateProfileToast>
+          <div class="flex flex-wrap mx-4 my-2 items-center">
+            <p class="text-white font-medium max-sm:w-full">{{ t('users.profileSettings.unsavedChanges') }}</p>
+            <div class="ml-auto max-sm:mt-2">
+              <button snButton type="button" (click)="resetProfileUpdate()" [disabled]="isSavingChanges" variant="text"
+                color="secondary" size="sm">{{ t('users.profileSettings.reset') }}</button>
+              <button snButton type="button" (click)="submitProfileUpdate()" class="ml-2" [disabled]="isSavingChanges"
+                color="success" size="sm">{{ t('users.profileSettings.save') }}</button>
             </div>
           </div>
         </div>

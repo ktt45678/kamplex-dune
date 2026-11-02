@@ -13,9 +13,9 @@ export class WsActivatorGuard {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
     this.wsService.init();
-    this.wsService.fromEventOnce('connect')
+    this.wsService.fromEvent('connect')
       .pipe(tap(() => {
-        this.authService.socketId = this.wsService.socket.id;
+        this.authService.socketId = this.wsService.sid;
       })).subscribe();
     return true;
   }

@@ -1,47 +1,39 @@
 <ng-container *transloco="let t">
-  <p class="tw-text-white tw-font-bold tw-text-2xl">{{ t('users.settings.privacy') }}</p>
-  <div class="tw-text-white tw-mt-4">
+  <p class="text-white font-bold text-2xl">{{ t('users.settings.privacy') }}</p>
+  <div class="text-white mt-4">
     <form [formGroup]="updatePrivacyForm" formHandler>
-      <label for="history-visibility" class="tw-inline-block tw-text-base tw-font-medium">{{
+      <label for="history-visibility" class="inline-block text-base font-medium">{{
         t('users.updatePrivacy.history') }}</label>
-      <div id="history-visibility" class="tw-mt-2">
-        <p-radioButton name="historyVisibility" [value]="1" [label]="t('users.privacy.everyone')"
-          formControlName="historyVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md">
-        </p-radioButton>
-        <p-radioButton name="historyVisibility" [value]="2" [label]="t('users.privacy.onlyMe')"
-          formControlName="historyVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md tw-mt-2">
-        </p-radioButton>
+      <div id="history-visibility" class="mt-2">
+        <sn-radio-group formControlName="historyVisibility">
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="1">{{ t('users.privacy.everyone') }}</sn-radio>
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="2">{{ t('users.privacy.onlyMe') }}</sn-radio>
+        </sn-radio-group>
       </div>
-      <label for="rating-visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <label for="rating-visibility" class="inline-block text-base font-medium mt-4">{{
         t('users.updatePrivacy.rating') }}</label>
-      <div id="rating-visibility" class="tw-mt-2">
-        <p-radioButton name="ratingVisibility" [value]="1" [label]="t('users.privacy.everyone')"
-          formControlName="ratingVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md">
-        </p-radioButton>
-        <p-radioButton name="ratingVisibility" [value]="2" [label]="t('users.privacy.onlyMe')"
-          formControlName="ratingVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md tw-mt-2">
-        </p-radioButton>
+      <div id="rating-visibility" class="mt-2">
+        <sn-radio-group formControlName="ratingVisibility">
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="1">{{ t('users.privacy.everyone') }}</sn-radio>
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="2">{{ t('users.privacy.onlyMe') }}</sn-radio>
+        </sn-radio-group>
       </div>
-      <label for="default-playlist-visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mt-4">{{
+      <label for="default-playlist-visibility" class="inline-block text-base font-medium mt-4">{{
         t('users.updatePrivacy.playlist') }}</label>
-      <p class="tw-text-gray-400 tw-text-sm tw-mt-2">{{ t('users.updatePrivacy.playlistDescription') }}</p>
-      <div id="default-playlist-visibility" class="tw-mt-2">
-        <p-radioButton name="defaultPlaylistVisibility" [value]="1" [label]="t('media.visibility.public')"
-          formControlName="defaultPlaylistVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md">
-        </p-radioButton>
-        <p-radioButton name="defaultPlaylistVisibility" [value]="2" [label]="t('media.visibility.unlisted')"
-          formControlName="defaultPlaylistVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md tw-mt-2">
-        </p-radioButton>
-        <p-radioButton name="defaultPlaylistVisibility" [value]="3" [label]="t('media.visibility.private')"
-          formControlName="defaultPlaylistVisibility"
-          class="tw-bg-neutral-875 hover:tw-bg-neutral-725 tw-flex tw-px-2 tw-py-4 tw-rounded-md tw-mt-2">
-        </p-radioButton>
+      <p class="text-gray-400 text-sm mt-2">{{ t('users.updatePrivacy.playlistDescription') }}</p>
+      <div id="default-playlist-visibility" class="mt-2">
+        <sn-radio-group formControlName="defaultPlaylistVisibility">
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="1">{{ t('media.visibility.public') }}</sn-radio>
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="2">{{ t('media.visibility.unlisted') }}</sn-radio>
+          <sn-radio class="flex rounded-md bg-neutral-875 px-2 py-3.5 hover:bg-neutral-725"
+            [value]="3">{{ t('media.visibility.private') }}</sn-radio>
+        </sn-radio-group>
       </div>
     </form>
   </div>

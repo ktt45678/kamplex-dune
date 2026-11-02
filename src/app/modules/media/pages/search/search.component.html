@@ -1,13 +1,13 @@
-<div class="tw-max-w-7xl tw-mx-auto tw-my-8">
-  <div class="tw-mx-4">
+<div class="max-w-7xl mx-auto my-8">
+  <div class="mx-4">
     <app-media-filter #mediaFilter (onChange)="onMediaFilterUpdate($event)"></app-media-filter>
-    <div class="tw-my-8">
+    <div class="my-8">
       <app-media-list [mediaList]="mediaList?.results" [loading]="loadingMediaList"></app-media-list>
     </div>
     @if (mediaList) {
-      <p-paginator [rows]="itemsPerPage" [totalRecords]="mediaList.totalResults"
-        (onPageChange)="onPageChange($event)">
-      </p-paginator>
+      <sn-paginator [rows]="itemsPerPage" [totalRecords]="mediaList.totalResults" justify="center" [showReport]="false"
+        (pageChange)="onPageChange($event)">
+      </sn-paginator>
     }
   </div>
 </div>

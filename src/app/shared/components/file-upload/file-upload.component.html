@@ -1,19 +1,18 @@
 <div dragDropFile [documentListener]="false" (dragChange)="isOverElement = $event" (fileDropped)="submitFile($event)"
   [disabled]="disabled"
-  class="tw-flex tw-justify-center tw-items-center tw-border-2 tw-border-dashed tw-rounded-md disabled:tw-border-gray-600 disabled:tw-text-gray-600"
-  [class]="styleClass" [ngClass]="{ 'tw-upload-file': !isOverElement, 'tw-upload-file-over': isOverElement }">
-  <div class="tw-text-center tw-mx-4">
+  class="flex justify-center items-center border-2 border-dashed rounded-md disabled:border-gray-600 disabled:text-gray-600"
+  [class]="styleClass" [ngClass]="{ 'upload-file': !isOverElement, 'upload-file-over': isOverElement }">
+  <div class="text-center mx-4">
     <input #inputFile hidden="true" type="file" id="file-upload" onclick="this.value = null"
       (change)="onFileInputChange($event)" [attr.accept]="accept" [attr.aria-label]="ariaLabel"
       [attr.aria-describedby]="ariaDescribedby" />
-    <button pButton type="button" class="p-button-secondary p-button-shrink" [label]="label" icon="ms ms-file-upload"
-      iconPos="right" ariaLabel="Select file" (click)="inputFile.click()" [disabled]="disabled">
-    </button>
+    <button snButton type="button" icon="file_upload" iconPosition="end" aria-label="Select file"
+      (click)="inputFile.click()" [disabled]="disabled" color="secondary">{{ label }}</button>
     @if (desciption) {
-      <p class="tw-text-sm tw-text-gray-400 tw-mt-2">{{ desciption }}</p>
+      <p class="text-sm text-gray-400 mt-2">{{ desciption }}</p>
     }
     @if (selectedFile && showFilename) {
-      <p class="tw-text-base tw-font-medium tw-line-clamp-2 tw-mt-2">{{
+      <p class="text-base font-medium line-clamp-2 mt-2">{{
         selectedFile.name }}</p>
     }
   </div>

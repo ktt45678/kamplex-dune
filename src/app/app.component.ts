@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
 import { ActivatedRoute, Event, NavigationEnd, Router, RouterOutlet, Scroll } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { ToastModule } from 'primeng/toast';
+import { Toast } from 'ashen-ui/toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { EMPTY, filter, first, map, pairwise, switchMap } from 'rxjs';
 
@@ -14,7 +14,7 @@ import { SITE_NAME } from '../environments/config';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  imports: [RouterOutlet, ToastModule, RouterLoaderComponent],
+  imports: [RouterOutlet, Toast, RouterLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent implements OnInit {

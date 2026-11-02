@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SliderAltModule } from 'primeng/slideralt';
+import { Slider } from 'ashen-ui/slider';
 
 import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/slide-menu-item-button';
 
@@ -9,9 +9,9 @@ import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/
   standalone: true,
   templateUrl: './subtitle-option-range-menu.component.html',
   styleUrl: './subtitle-option-range-menu.component.scss',
-  imports: [FormsModule, SliderAltModule, SlideMenuItemButton],
+  imports: [FormsModule, Slider, SlideMenuItemButton],
   host: {
-    class: 'tw-contents'
+    class: 'contents'
   },
   changeDetection: ChangeDetectionStrategy.OnPush
 })

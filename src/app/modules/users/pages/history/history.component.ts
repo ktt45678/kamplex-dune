@@ -2,29 +2,28 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { NgClass } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ConfirmationService, SharedModule } from 'primeng/api';
-import { DialogService } from 'primeng/dynamicdialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { TableModule } from 'primeng/table';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { CalendarModule } from 'primeng/calendar';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TooltipModule } from 'primeng/tooltip';
-import { ToggleButtonModule } from 'primeng/togglebutton';
+import { DialogService } from 'ashen-ui/dialog';
+import { ProgressBar } from 'ashen-ui/progress-bar';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { TableStyle } from 'ashen-ui/table';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { DatePicker } from 'ashen-ui/date-picker';
+import { SelectButton, SelectOption } from 'ashen-ui/select-button';
+import { ToggleButton } from 'ashen-ui/toggle-button';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
-import { first, takeUntil } from 'rxjs';
+import { first, take, takeUntil } from 'rxjs';
 
 import { CursorPageHistoryDto } from '../../../../core/dto/history';
 import { DropdownOptionDto } from '../../../../core/dto/media';
 import { CursorPaginated, Genre, HistoryGroup, HistoryGroupable, Media, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, GenresService, HistoryService, ItemDataService, MediaService } from '../../../../core/services';
-import { trackHistoryGroup, track_Id, translocoEscape } from '../../../../core/utils';
-import { AltAutoComplete } from '../../../../core/utils/primeng/autocomplete';
+import { isHistoryYearGroup, translocoEscape } from '../../../../core/utils';
+import { AutoComplete, AutoCompleteSummaryTemplate } from 'ashen-ui/autocomplete';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { RelativeDatePipe } from '../../../../shared/pipes/date-time-pipe/relative-date/relative-date.pipe';
@@ -35,6 +34,7 @@ import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-cus
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { HistoryCardComponent } from '../../components/history-card/history-card.component';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 
 interface FilterHistoryForm {
   startDate: FormControl<Date | null>;
@@ -52,13 +52,14 @@ interface FilterHistoryForm {
   templateUrl: './history.component.html',
   styleUrls: ['./history.component.scss'],
   providers: [HistoryService, ItemDataService, DestroyService],
-  imports: [TranslocoDirective, ToggleButtonModule, TooltipModule, SelectButtonModule, ReactiveFormsModule, FormHandlerDirective, CalendarModule, DisabledControlDirective, AltAutoComplete, RadioButtonModule, DropdownModule, ButtonModule, NgClass, InfiniteScrollDirective, HistoryCardComponent, TableModule, SharedModule, LazyLoadImageModule, ProgressBarModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, RelativeDatePipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, ToggleButton, Tooltip, SelectButton, SelectOption, ReactiveFormsModule, FormHandlerDirective, DatePicker, DisabledControlDirective, AutoComplete, AutoCompleteSummaryTemplate, RadioGroup, Radio, Select, ListOption, Button, NgClass, InfiniteScrollDirective, HistoryCardComponent, SkeletonComponent, TableStyle, LazyLoadImageModule, ProgressBar, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, DateAltPipe, RelativeDatePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HistoryComponent implements OnInit, OnDestroy {
   filterHistoryForm: FormGroup<FilterHistoryForm>;
   paginateHistoryOptions: Omit<CursorPageHistoryDto, 'pageToken' | 'limit'>;
   showFilterForm: boolean = true;
+  compareById = (a: any, b: any) => a._id === b._id;
   loadingHistoryList: boolean = false;
   loadingMoreHistoryList: boolean = false;
   historyLimit: number = 30;
@@ -75,12 +76,11 @@ export class HistoryComponent implements OnInit, OnDestroy {
   languages: DropdownOptionDto[] = [];
   maxCalendarDate: Date;
   listViewMode: 1 | 2 = 1;
-  track_Id = track_Id;
-  trackHistoryGroup = trackHistoryGroup;
+  isYearGroup = isHistoryYearGroup;
 
   constructor(private ref: ChangeDetectorRef, private renderer: Renderer2, private route: ActivatedRoute,
     private translocoService: TranslocoService, private dialogService: DialogService,
-    private confirmationService: ConfirmationService, private authService: AuthService,
+    private authService: AuthService,
     private historyService: HistoryService, private genresService: GenresService,
     private mediaService: MediaService, private itemDataService: ItemDataService, private destroyService: DestroyService) {
     this.skeletonArray = new Array(this.historyLimit);
@@ -98,7 +98,7 @@ export class HistoryComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.loadHistoryList();
+    this.loadHistoryList(true);
     this.yearOptions = this.itemDataService.createYearList();
     this.itemDataService.createLanguageList().subscribe({
       next: languages => this.languages = languages
@@ -252,56 +252,54 @@ export class HistoryComponent implements OnInit, OnDestroy {
       data: { ...media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
-  pauseAndUnpauseHistory(history: HistoryGroupable, event: Event, historyCard?: HistoryCardComponent): void {
+  pauseAndUnpauseHistory(history: HistoryGroupable, event: Event): void {
     const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
     this.renderer.setProperty(element, 'disabled', true);
     this.historyService.update(history._id, { paused: !history.paused }).subscribe(updatedHistory => {
-      history.paused = updatedHistory.paused;
+      const updateRow = (h: HistoryGroupable) => h._id === history._id ? { ...h, paused: updatedHistory.paused } : h;
+      if (this.historyList)
+        this.historyList.results = this.historyList.results.map(updateRow);
+      this.historyGroupList?.results.forEach(g => g.historyList = g.historyList.map(updateRow));
       this.ref.markForCheck();
-      historyCard?.ref.markForCheck();
     }).add(() => {
       this.renderer.setProperty(element, 'disabled', false);
     });
   }
 
-  showDeleteHistoryDialog(history: HistoryGroupable): void {
+  showDeleteHistoryDialog(history: HistoryGroupable, onlyDay?: boolean): void {
     const safeMediaName = translocoEscape(history.media.title);
-    this.confirmationService.confirm({
-      message: this.translocoService.translate('users.history.deleteConfirmation', { name: safeMediaName }),
+    const message = onlyDay ?
+      this.translocoService.translate('users.history.deleteDayConfirmation', {
+        name: safeMediaName,
+        date: this.isYearGroup(history.groupByDate) ? history.groupByDate : new RelativeDatePipe(this.translocoService).transform(history.groupByDate)
+      }) :
+      this.translocoService.translate('users.history.deleteConfirmation', { name: safeMediaName });
+    this.dialogService.confirm({
+      message,
       header: this.translocoService.translate('users.history.deleteConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => this.deleteHistory(history)
+      icon: 'delete',
+      severity: 'error'
+    }).pipe(take(1)).subscribe(confirmed => {
+      if (confirmed) this.deleteHistory(history, onlyDay);
     });
   }
 
-  deleteHistory(history: HistoryGroupable): void {
-    this.historyService.remove(history._id).subscribe(() => {
+  deleteHistory(history: HistoryGroupable, onlyDay?: boolean): void {
+    this.historyService.remove(history._id, onlyDay ? history.groupByDate : undefined).subscribe(() => {
+      const isKept = (h: HistoryGroupable) => h._id !== history._id || (onlyDay && h.groupByDate !== history.groupByDate);
       if (this.historyGroupList) {
-        const historyGroup = this.historyGroupList.results.find(g => g.groupByDate === history.groupByDate);
-        if (historyGroup) {
-          const historyIndex = historyGroup.historyList.findIndex(h => h._id === history._id);
-          if (historyIndex > -1)
-            historyGroup.historyList.splice(historyIndex, 1);
-        }
+        this.historyGroupList.results.forEach(g => g.historyList = g.historyList.filter(isKept));
+        this.historyGroupList.results = this.historyGroupList.results.filter(g => g.historyList.length);
       }
-      if (this.historyList) {
-        const historyIndex = this.historyList.results.findIndex(h => h._id === history._id);
-        this.historyList.results.splice(historyIndex, 1);
-      }
+      if (this.historyList)
+        this.historyList.results = this.historyList.results.filter(isKept);
       this.ref.markForCheck();
     });
   }
 
   ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 }

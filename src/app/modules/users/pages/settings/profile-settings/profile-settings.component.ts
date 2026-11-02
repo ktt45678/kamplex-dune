@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { NgStyle } from '@angular/common';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DialogService } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { Textarea } from 'ashen-ui/textarea';
+import { InputText } from 'ashen-ui/input-text';
+import { Button } from 'ashen-ui/button';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { debounceTime, finalize, first, forkJoin, map, of, takeUntil } from 'rxjs';
+import { debounceTime, finalize, first, take, forkJoin, map, of, takeUntil } from 'rxjs';
 
 import { AppErrorCode } from '../../../../../core/enums';
 import { UserDetails } from '../../../../../core/models';
@@ -21,7 +22,6 @@ import { MarkedService, MarkedPipe } from '../../../../../shared/pipes/markdown-
 import { DompurifyService } from '../../../../../shared/pipes/html-pipe';
 import { FirstErrorKeyPipe } from '../../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
 import { RgbColorPipe } from '../../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
-import { InvalidControlDirective } from '../../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
 import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { AvatarComponent } from '../../../../../shared/components/avatar/avatar.component';
@@ -44,7 +44,7 @@ interface UpdateProfileForm {
   selector: 'app-profile-settings',
   templateUrl: './profile-settings.component.html',
   styleUrls: ['./profile-settings.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, ContextMenuTriggerDirective, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, AvatarComponent, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, RgbColorPipe, FirstErrorKeyPipe, MarkedPipe, SubstringPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, ContextMenuTriggerDirective, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, AvatarComponent, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RgbColorPipe, FirstErrorKeyPipe, MarkedPipe, SubstringPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DompurifyService,
@@ -122,8 +122,8 @@ export class ProfileSettingsComponent implements OnInit, OnDestroy {
   }
 
   onAppMenuClick(element: HTMLElement, opened: boolean): void {
-    this.renderer[opened ? 'removeClass' : 'addClass'](element, 'tw-invisible');
-    this.renderer[opened ? 'addClass' : 'removeClass'](element, 'tw-visible');
+    this.renderer[opened ? 'removeClass' : 'addClass'](element, 'invisible');
+    this.renderer[opened ? 'addClass' : 'removeClass'](element, 'visible');
   }
 
   onInputAvatarChange(event: Event): void {
@@ -141,7 +141,7 @@ export class ProfileSettingsComponent implements OnInit, OnDestroy {
       aspectRatioWidth: UPLOAD_AVATAR_RATIO[0], aspectRatioHeight: UPLOAD_AVATAR_RATIO[1],
       minWidth: UPLOAD_AVATAR_MIN_WIDTH, minHeight: UPLOAD_AVATAR_MIN_HEIGHT,
       imageFile: file, maxSize: UPLOAD_AVATAR_SIZE
-    }).subscribe((result: string[] | null) => {
+    }).subscribe(result => {
       if (!result) return;
       const [previewUri, name] = result;
       this.avatarPreviewName = name;
@@ -166,7 +166,7 @@ export class ProfileSettingsComponent implements OnInit, OnDestroy {
     this.editImage({
       minWidth: UPLOAD_BANNER_MIN_WIDTH, minHeight: UPLOAD_BANNER_MIN_HEIGHT,
       imageFile: file, maxSize: UPLOAD_BANNER_SIZE
-    }).subscribe((result: string[] | null) => {
+    }).subscribe(result => {
       if (!result) return;
       const [previewUri, name] = result;
       this.bannerPreviewName = name;
@@ -178,15 +178,12 @@ export class ProfileSettingsComponent implements OnInit, OnDestroy {
   }
 
   editImage(data: any) {
-    const dialogRef = this.dialogService.open(ImageEditorComponent, {
+    const dialogRef = this.dialogService.open<ImageEditorComponent, string[] | null>(ImageEditorComponent, {
       data: data,
       header: this.translocoService.translate('common.imageEditor.header'),
       width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm'
     });
-    return dialogRef.onClose.pipe(first());
+    return dialogRef.afterClosed().pipe(take(1));
   }
 
   detectUpdateProfileFormChange(): void {
@@ -340,9 +337,6 @@ export class ProfileSettingsComponent implements OnInit, OnDestroy {
     this.hasUnsavedChanges = false;
   }
 
-  ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
-  }
+  ngOnDestroy(): void { }
+
 }

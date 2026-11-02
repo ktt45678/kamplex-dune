@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, viewChild } from '@angular/core';
-import { DOCUMENT, NgStyle } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { NgStyle } from '@angular/common';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
-import { ColorPicker, ColorPickerModule } from 'primeng/colorpicker';
 
 import { ColorPickerData } from '../../../../../core/interfaces/options';
 import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/slide-menu-item-button';
@@ -11,9 +10,9 @@ import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/
   standalone: true,
   templateUrl: './subtitle-option-color-menu.component.html',
   styleUrl: './subtitle-option-color-menu.component.scss',
-  imports: [ColorPickerModule, NgStyle, SlideMenuItemButton],
+  imports: [NgStyle, SlideMenuItemButton],
   host: {
-    class: 'tw-contents'
+    class: 'contents'
   },
   changeDetection: ChangeDetectionStrategy.OnPush
 })

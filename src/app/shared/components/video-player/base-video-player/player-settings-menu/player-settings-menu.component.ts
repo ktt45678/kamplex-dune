@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, OnInit, input, signal } from '@angular/core';
 import { NgClass, NgStyle } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TooltipModule } from 'primeng/tooltip';
+import { Toggle } from 'ashen-ui/toggle';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { SelectButton } from 'ashen-ui/select-button';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { patchState } from '@ngrx/signals';
 import { DeepSignal } from '@ngrx/signals';
@@ -13,9 +13,9 @@ import { MediaPlayerElement } from 'vidstack/elements';
 import { DropdownOptionDto } from '../../../../../core/dto/media';
 import { SubtitleOptions } from '../../../../../core/dto/users';
 import { ColorPickerData } from '../../../../../core/interfaces/options';
-import { SelectOption } from '../../../../../core/interfaces/primeng';
+import { SelectOption } from '../../../../../core/interfaces/options';
 import { AudioCodec, FontFamily, FontWeight, TextEdgeStyle } from '../../../../../core/enums';
-import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, track_Id } from '../../../../../core/utils';
+import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight } from '../../../../../core/utils';
 import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, SubtitleStore } from '../../interfaces';
 import { VideoPlayerStore } from '../../video-player.store';
 import { QualityLabelPipe } from '../../pipes/quality-label.pipe';
@@ -34,11 +34,10 @@ import { SubtitleOptionColorMenuComponent } from '../subtitle-option-color-menu/
   standalone: true,
   templateUrl: './player-settings-menu.component.html',
   styleUrl: './player-settings-menu.component.scss',
-  imports: [NgClass, FormsModule, InputSwitchModule, SelectButtonModule, TooltipModule, SlideMenuOverlay, SlideMenuItemCheckbox, SlideMenuItem, SlideMenuItemRadio, SlideMenuItemButton, SlideMenuTriggerDirective, SubtitleOptionRangeMenuComponent, SubtitleOptionColorMenuComponent, SplitPipe, QualityLabelPipe],
+  imports: [NgClass, FormsModule, Toggle, SelectButton, Tooltip, SlideMenuOverlay, SlideMenuItemCheckbox, SlideMenuItem, SlideMenuItemRadio, SlideMenuItemButton, SlideMenuTriggerDirective, SubtitleOptionRangeMenuComponent, SubtitleOptionColorMenuComponent, SplitPipe, QualityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlayerSettingsMenuComponent implements OnInit {
-  track_Id = track_Id;
   t = input.required<TranslocoTranslateFn>();
   player = input<MediaPlayerElement | null>(null);
   canReqNext = input<boolean>(false);

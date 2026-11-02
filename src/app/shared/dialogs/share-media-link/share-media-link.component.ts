@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
-import { DynamicDialogConfig } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
+import { Button } from 'ashen-ui/button';
+import { SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { InputText } from 'ashen-ui/input-text';
 
-import { trackLabel } from '../../../core/utils';
 import { SharingOption } from './interfaces';
 
 @Component({
@@ -13,14 +12,15 @@ import { SharingOption } from './interfaces';
   selector: 'app-share-media-link',
   templateUrl: './share-media-link.component.html',
   styleUrls: ['./share-media-link.component.scss'],
-  imports: [NgClass, InputTextModule, ButtonModule, CdkCopyToClipboard],
+  imports: [NgClass, InputText, Button, CdkCopyToClipboard],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShareMediaLinkComponent {
-  trackLabel = trackLabel;
   options: SharingOption[];
 
-  constructor(private config: DynamicDialogConfig<SharingOption[]>) {
-    this.options = this.config.data || [];
+  private data = inject<SharingOption[]>(SN_DIALOG_DATA);
+
+  constructor() {
+    this.options = this.data || [];
   }
 }

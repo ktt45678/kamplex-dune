@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/
 import { NgClass } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { ProgressBarModule } from 'primeng/progressbar';
+import { FormField, FormFieldLabel, FormFieldSuffix, FormFieldError } from 'ashen-ui/form-field';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
+import { ProgressBar } from 'ashen-ui/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { RegexPattern } from '../../../../core/enums';
 import { AuthService } from '../../../../core/services';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
@@ -23,7 +23,7 @@ interface ResetPasswordForm {
   selector: 'app-reset-password',
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss'],
-  imports: [TranslocoDirective, ProgressBarModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, ButtonModule, InvalidControlDirective, RouterLink, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldLabel, FormFieldSuffix, FormFieldError, Button, RouterLink, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ResetPasswordComponent {

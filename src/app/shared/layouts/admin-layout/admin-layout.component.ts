@@ -1,18 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy, HostListener } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
-import { MenuItem, SharedModule } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { PanelModule } from 'primeng/panel';
-import { MenuModule } from 'primeng/menu';
-import { TabMenuModule } from 'primeng/tabmenu';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Button } from 'ashen-ui/button';
+import { Panel } from 'ashen-ui/panel';
+import { TabLink, TabNav } from 'ashen-ui/tab-nav';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { first, Observable, takeUntil } from 'rxjs';
+import { Observable, takeUntil } from 'rxjs';
 
 import { CanComponentDeactivate } from '../../../core/guards';
 import { DestroyService, QueueUploadService } from '../../../core/services';
 import { QueueUploadStatus } from '../../../core/enums';
-import { FileUpload, trackId } from '../../../core/utils';
+import { FileUpload } from '../../../core/utils';
 import { CircularProgressComponent } from '../../components/circular-progress/circular-progress.component';
 import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
 
@@ -21,14 +19,11 @@ import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
   selector: 'app-admin-layout',
   templateUrl: './admin-layout.component.html',
   styleUrls: ['./admin-layout.component.scss'],
-  imports: [TabMenuModule, MenuModule, RouterOutlet, TranslocoDirective, PanelModule, SharedModule, ButtonModule, CircularProgressComponent, AsyncPipe, TimePipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TabNav, TabLink, TranslocoDirective, Panel, Button, CircularProgressComponent, AsyncPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy, CanComponentDeactivate {
-  trackId = trackId;
-  sideBarItems: MenuItem[] = [];
-  tabMenuItems: MenuItem[] = [];
   uploadQueue: FileUpload[] = [];
   displayQueue: Observable<boolean>;
   timeRemaining: Observable<number>;
@@ -42,28 +37,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy, CanComponentDeac
   }
 
   ngOnInit(): void {
-    this.translocoService.selectTranslation('admin').pipe(first()).subscribe(t => {
-      this.sideBarItems = [
-        { label: t['menu.media'], routerLink: '/admin/media' },
-        { label: t['menu.genres'], routerLink: '/admin/genres' },
-        { label: t['menu.productions'], routerLink: '/admin/productions' },
-        { separator: true, },
-        { label: t['menu.users'], routerLink: '/admin/users' },
-        { label: t['menu.roles'], routerLink: '/admin/roles' },
-        { separator: true, },
-        { label: t['menu.auditLog'], routerLink: '/admin/audit-log' },
-        { label: t['menu.settings'], routerLink: '/admin/settings' }
-      ];
-      this.tabMenuItems = [
-        { label: t['menu.media'], routerLink: '/admin/media' },
-        { label: t['menu.genres'], routerLink: '/admin/genres' },
-        { label: t['menu.productions'], routerLink: '/admin/productions' },
-        { label: t['menu.users'], routerLink: '/admin/users' },
-        { label: t['menu.roles'], routerLink: '/admin/roles' },
-        { label: t['menu.auditLog'], routerLink: '/admin/audit-log' },
-        { label: t['menu.settings'], routerLink: '/admin/settings' }
-      ];
-    });
     this.queueUploadService.uploadQueue.pipe(takeUntil(this.destroyService)).subscribe({
       next: queue => {
         this.uploadQueue = queue;

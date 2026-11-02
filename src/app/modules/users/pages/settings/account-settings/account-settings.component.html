@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <p class="tw-text-white tw-font-bold tw-text-2xl">{{ t('users.settings.myAccount') }}</p>
+  <p class="text-white font-bold text-2xl">{{ t('users.settings.myAccount') }}</p>
   <!--svg viewBox="0 0 660 100" style="min-width: 660px; min-height: 100px;">
   <mask id="uid_404">
     <rect fill="white" x="0" y="0" width="100%" height="100%"></rect>
@@ -7,62 +7,62 @@
   </mask>
   <foreignObject x="0" y="0" width="100%" height="100%" overflow="visible" mask="url(#uid_404)">
     <div role="banner" aria-label="User banner" *ngIf="currentUser.bannerUrl"
-      class="tw-h-[100px] tw-bg-cover tw-bg-no-repeat tw-bg-centertw-rounded-md" [lazyLoad]="currentUser.bannerUrl"
+      class="h-[100px] bg-cover bg-no-repeat bg-center rounded-md" [lazyLoad]="currentUser.bannerUrl"
       [ngStyle]="{ 'background-color': currentUser.bannerColor ? (currentUser.bannerColor | rgbColor) : '#2b2b2b' }">
     </div>
   </foreignObject>
 </svg-->
   @if (currentUser) {
-    <div class="tw-text-white tw-mt-4">
-      <p class="tw-font-medium">{{ t('users.accountSettings.username') }}</p>
-      <div class="tw-flex tw-items-center">
+    <div class="text-white mt-4">
+      <p class="font-medium">{{ t('users.accountSettings.username') }}</p>
+      <div class="flex items-center">
         <p>{{ currentUser.username }}</p>
-        <div class="tw-ml-auto">
-          <button pButton [label]="t('users.accountSettings.editUsername')" class="p-button-secondary p-button-sm"
-            (click)="showUpdateUsernameDialog()"></button>
+        <div class="ml-auto">
+          <button snButton (click)="showUpdateUsernameDialog()" color="secondary"
+            size="sm">{{ t('users.accountSettings.editUsername') }}</button>
         </div>
       </div>
-      <div class="tw-divider tw-my-4"></div>
-      <p class="tw-font-medium">{{ t('users.accountSettings.email') }}</p>
-      <div class="tw-flex tw-items-center">
-        <p class="[&>*]:tw-align-middle">
+      <div class="divider my-4"></div>
+      <p class="font-medium">{{ t('users.accountSettings.email') }}</p>
+      <div class="flex items-center">
+        <p class="*:align-middle">
           <span>{{ currentUser.email }}</span>
           @if (!currentUser.verified) {
-            <i [pTooltip]="t('users.accountSettings.unverifiedEmailStatus')"
-              class="ms ms-error ms-icon-sm ms-fill ms-font-bold tw-text-red-500 tw-ml-2"></i>
+            <i [snTooltip]="t('users.accountSettings.unverifiedEmailStatus')"
+              class="ms ms-error ms-icon-sm ms-fill ms-font-bold text-red-500 ml-2"></i>
           }
         </p>
-        <div class="tw-ml-auto">
+        <div class="ml-auto">
           @if (!currentUser.verified) {
-            <button pButton [label]="t('users.accountSettings.verifyEmail')" icon="ms ms-open-in-new"
-              class="p-button-secondary p-button-sm p-button-xs-icon tw-mr-2"></button>
+            <button snButton icon="open_in_new" class="mr-2" color="secondary"
+              size="sm">{{ t('users.accountSettings.verifyEmail') }}</button>
           }
-          <button pButton [label]="t('users.accountSettings.editEmail')" class="p-button-secondary p-button-sm"
-            (click)="showUpdateEmailDialog()"></button>
+          <button snButton (click)="showUpdateEmailDialog()" color="secondary"
+            size="sm">{{ t('users.accountSettings.editEmail') }}</button>
         </div>
       </div>
-      <div class="tw-divider tw-my-4"></div>
-      <p class="tw-font-medium">{{ t('users.accountSettings.dateOfBirth') }}</p>
-      <div class="tw-flex tw-items-center">
+      <div class="divider my-4"></div>
+      <p class="font-medium">{{ t('users.accountSettings.dateOfBirth') }}</p>
+      <div class="flex items-center">
         @if (currentUser.birthdate) {
           <p>{{ currentUser.birthdate | shortDate }}</p>
         }
-        <div class="tw-ml-auto">
-          <button pButton [label]="t('users.accountSettings.editDateOfBirth')" class="p-button-secondary p-button-sm"
-            (click)="showUpdateBirthdateDialog()"></button>
+        <div class="ml-auto">
+          <button snButton (click)="showUpdateBirthdateDialog()" color="secondary"
+            size="sm">{{ t('users.accountSettings.editDateOfBirth') }}</button>
         </div>
       </div>
-      <div class="tw-divider tw-my-4"></div>
-      <p class="tw-font-medium">{{ t('users.accountSettings.password') }}</p>
-      <button pButton [label]="t('users.accountSettings.changePassword')" class="p-button-secondary p-button-sm tw-mt-2"
-        (click)="showUpdatePasswordDialog()"></button>
-      <!-- <div class="tw-divider tw-my-4"></div>
-    <p class="tw-font-medium">{{ t('users.accountSettings.accountVerification') }}</p>
+      <div class="divider my-4"></div>
+      <p class="font-medium">{{ t('users.accountSettings.password') }}</p>
+      <button snButton class="mt-2" (click)="showUpdatePasswordDialog()" color="secondary"
+        size="sm">{{ t('users.accountSettings.changePassword') }}</button>
+      <!-- <div class="divider my-4"></div>
+    <p class="font-medium">{{ t('users.accountSettings.accountVerification') }}</p>
     <p *ngIf="currentUser.verified; else unverifiedEmail">{{ t('users.accountSettings.verifiedEmailStatus') }}</p>
     <ng-template #unverifiedEmail>
       <p>{{ t('users.accountSettings.unverifiedEmailStatus') }}</p>
-      <button pButton [label]="t('users.accountSettings.verifyEmail')"
-      class="p-button-secondary p-button-sm"></button>
+      <button snButton
+ color="secondary" size="sm">{{ t('users.accountSettings.verifyEmail') }}</button>
     </ng-template> -->
     </div>
   }

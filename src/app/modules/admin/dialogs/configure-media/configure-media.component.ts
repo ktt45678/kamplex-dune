@@ -1,24 +1,23 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, Inject, OnDestroy, ViewChild, AfterViewInit, DOCUMENT } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, Inject, inject, OnDestroy, ViewChild, AfterViewInit, DOCUMENT } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { ConfirmationService, MenuItem, SharedModule } from 'primeng/api';
-import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { Menu, MenuModule } from 'primeng/menu';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TooltipModule } from 'primeng/tooltip';
-import { DialogModule } from 'primeng/dialog';
-import { TableModule } from 'primeng/table';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { ChipModule } from 'primeng/chip';
-import { DropdownModule } from 'primeng/dropdown';
-import { InputMaskModule } from 'primeng/inputmask';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
-import { first, map, merge, Observable, switchMap, takeUntil, tap } from 'rxjs';
+import { DialogService, SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { Dialog } from 'ashen-ui/dialog';
+import { Toggle } from 'ashen-ui/toggle';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { Chip } from 'ashen-ui/chip';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { InputMask } from 'ashen-ui/input-mask';
+import { Textarea } from 'ashen-ui/textarea';
+import { InputText } from 'ashen-ui/input-text';
+import { Button } from 'ashen-ui/button';
+import { Menu, MenuItem, MenuSeparator, MenuTrigger } from 'ashen-ui/menu';
+import { TableStyle } from 'ashen-ui/table';
+import { take, map, merge, Observable, takeUntil, tap } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
@@ -27,7 +26,6 @@ import { DestroyService, GenresService, ItemDataService, MediaService, Productio
 import { WsService } from '../../../../shared/modules/ws';
 import { DropdownOptionDto, UpdateMediaDto } from '../../../../core/dto/media';
 import { MediaChange, MediaVideoChange } from '../../../../core/interfaces/ws';
-import { DataMenuItem } from '../../../../core/interfaces/primeng';
 import { AddVideoComponent } from '../add-video';
 import { UpdateVideoComponent } from '../update-video';
 import { AddSubtitleComponent } from '../add-subtitle';
@@ -43,16 +41,17 @@ import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/firs
 import { VideoPlayerComponent } from '../../../../shared/components/video-player/video-player.component';
 import { PanelToastDirective } from '../../../../shared/components/vertical-tab/panel-toast.directive';
 import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { TabPanelDirective } from '../../../../shared/components/vertical-tab/tab-panel.directive';
 import { VerticalTabComponent } from '../../../../shared/components/vertical-tab/vertical-tab.component';
-import { AltAutoComplete } from '../../../../core/utils/primeng/autocomplete';
+import { AutoComplete, AutoCompleteSummaryTemplate } from 'ashen-ui/autocomplete';
 import { fileExtension, maxFileSize, shortDate } from '../../../../core/validators';
 import { AddSubtitleForm, ExternalIdsForm, MediaScannerForm, ShortDateForm } from '../../../../core/interfaces/forms';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
 import { ImageEditorComponent } from '../../../../shared/dialogs/image-editor';
-import { dataURItoBlob, detectFormChange, translocoEscape, fixNestedDialogFocus, replaceDialogHideMethod, timeStringToSeconds, secondsToTimeString } from '../../../../core/utils';
+import { dataURItoBlob, detectFormChange, translocoEscape, timeStringToSeconds, secondsToTimeString } from '../../../../core/utils';
 import { AppErrorCode, MediaPStatus, MediaSourceStatus, MediaStatus, MediaType, SocketMessage, SocketRoom } from '../../../../core/enums';
 import {
   UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL, IMAGE_PREVIEW_SIZE, UPLOAD_POSTER_SIZE,
@@ -86,7 +85,7 @@ interface UpdateMediaForm {
   selector: 'app-configure-media',
   templateUrl: './configure-media.component.html',
   styleUrls: ['./configure-media.component.scss'],
-  imports: [TranslocoDirective, ButtonModule, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, AltAutoComplete, SharedModule, ChipModule, RadioButtonModule, InputSwitchModule, PanelToastDirective, LazyLoadImageModule, TableModule, DialogModule, FileUploadComponent, NgTemplateOutlet, VideoPlayerComponent, TooltipModule, ConfirmDialogModule, MenuModule, ProgressSpinnerModule, FirstErrorKeyPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, Button, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, InvalidControlDirective, FormField, FormFieldError, Textarea, InputMask, Select, ListOption, AutoComplete, AutoCompleteSummaryTemplate, Chip, RadioGroup, Radio, Toggle, PanelToastDirective, LazyLoadImageModule, Menu, MenuItem, MenuSeparator, MenuTrigger, TableStyle, Dialog, FileUploadComponent, NgTemplateOutlet, VideoPlayerComponent, Tooltip, ProgressSpinner, FirstErrorKeyPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -135,16 +134,26 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   genreSuggestions: Genre[] = [];
   productionSuggestions: Production[] = [];
   tagSuggestions: Tag[] = [];
-  sideBarItems: MenuItem[] = [];
-  episodeMenuItems: DataMenuItem<TVEpisode>[] = [];
+  compareById = (a: any, b: any) => a._id === b._id;
+  removeFromControl(control: any, item: any): void {
+    control.setValue((control.value || []).filter((i: any) => i._id !== item._id));
+  }
+  currentMenuEpisode?: TVEpisode;
+
+  isEpisodeUploadDisabled(episode: TVEpisode): boolean {
+    const mediaId = this.data?._id;
+    return episode.status !== MediaSourceStatus.PENDING || this.queueUploadService.isMediaInQueue(`${mediaId}:${episode._id}`);
+  }
+
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<MediaDetails>(SN_DIALOG_DATA);
 
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
-    private dialogRef: DynamicDialogRef, private config: DynamicDialogConfig<MediaDetails>, private dialogService: DialogService,
-    private confirmationService: ConfirmationService, private mediaService: MediaService,
+    private dialogService: DialogService, private mediaService: MediaService,
     private itemDataService: ItemDataService, private genresService: GenresService, private productionsService: ProductionsService,
     private tagsService: TagsService, private queueUploadService: QueueUploadService,
     private wsService: WsService, private translocoService: TranslocoService, private destroyService: DestroyService) {
-    const mediaType = this.config.data!.type || MediaType.MOVIE;
+    const mediaType = this.data.type || MediaType.MOVIE;
     const lang = this.translocoService.getActiveLang();
     this.updateMediaForm = new FormGroup<UpdateMediaForm>({
       title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(500)] }),
@@ -192,7 +201,6 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   ngOnInit(): void {
     this.loadMedia();
     this.checkUploadInQueue();
-    this.loadTranslations();
     this.initSocket();
     this.days = this.itemDataService.createDateList();
     this.months = this.itemDataService.createMonthList();
@@ -201,7 +209,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   initSocket(): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     const connect$ = this.wsService.fromEvent('connect').pipe(tap(() => {
       this.wsService.joinRoom(`${SocketRoom.ADMIN_MEDIA_DETAILS}:${mediaId}`);
     }));
@@ -222,9 +230,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngAfterViewInit(): void {
-    replaceDialogHideMethod(this.dialogService, () => {
-      this.closeDialog();
-    }, this.dialogRef);
+    this.dialogRef.setDismissResult(() => this.isUpdated);
   }
 
   updateMovieSourceStatus(status: MediaSourceStatus): void {
@@ -246,8 +252,8 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   loadMedia(showLoading: boolean = true): void {
-    if (!this.config.data) return;
-    const mediaId = this.config.data!._id;
+    if (!this.data) return;
+    const mediaId = this.data._id;
     showLoading && (this.loadingMedia = true);
     this.mediaService.findOne(mediaId, { includeHiddenEps: true, includeUnprocessedEps: true }).subscribe(media => {
       this.media = media;
@@ -262,9 +268,9 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   loadEpisodes(showLoading: boolean = true): void {
-    const mediaType = this.config.data!.type;
+    const mediaType = this.data.type;
     if (mediaType !== MediaType.TV) return;
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     showLoading && (this.loadingEpisodes = true);
     this.mediaService.findAllTVEpisodes(mediaId, {
       includeHidden: true,
@@ -297,7 +303,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   onUpdateMediaFormSubmit(): void {
     if (!this.media || this.updateMediaForm.invalid) return;
     this.updateMediaForm.disable({ emitEvent: false });
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     const formValue = this.updateMediaForm.getRawValue();
     const genreIds = formValue.genres?.map(g => g._id) || [];
     const producerIds = formValue.producers?.map(p => p._id) || [];
@@ -396,22 +402,18 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   editImage(data: any): Observable<string[] | null> {
-    const dialogRef = this.dialogService.open(ImageEditorComponent, {
+    const dialogRef = this.dialogService.open<ImageEditorComponent, string[] | null>(ImageEditorComponent, {
       data: data,
       header: this.translocoService.translate('common.imageEditor.header'),
       width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm'
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
-    return dialogRef.onClose.pipe(first());
+    return dialogRef.afterClosed().pipe(take(1), map((result) => result ?? null));
   }
 
   onUpdatePosterSubmit(): void {
     if (!this.posterPreviewName) return;
     this.isUpdatingPoster = true;
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     const posterBlob = dataURItoBlob(this.posterPreviewUri!);
     this.mediaService.uploadPoster(mediaId, posterBlob, this.posterPreviewName).subscribe({
       next: (paritalMedia) => {
@@ -430,7 +432,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   onUpdateBackdropSubmit(): void {
     if (!this.backdropPreviewName) return;
     this.isUpdatingBackdrop = true;
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     const backdropBlob = dataURItoBlob(this.backdropPreviewUri!);
     this.mediaService.uploadBackdrop(mediaId, backdropBlob, this.backdropPreviewName).subscribe({
       next: (paritalMedia) => {
@@ -458,64 +460,62 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   deletePoster(event: Event): void {
-    const mediaId = this.config.data!._id;
-    const safeMediaTitle = translocoEscape(this.config.data!.title);
-    this.confirmationService.confirm({
-      key: 'inModal',
+    const mediaId = this.data._id;
+    const safeMediaTitle = translocoEscape(this.data.title);
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.media.deletePosterConfirmation', { name: safeMediaTitle }),
       header: this.translocoService.translate('admin.media.deletePosterConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => {
-        const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
-        this.renderer.setProperty(element, 'disabled', true);
-        this.mediaService.deletePoster(mediaId).subscribe({
-          next: () => {
-            if (!this.media) return;
-            this.media = {
-              ...this.media, posterUrl: undefined, thumbnailPosterUrl: undefined, smallPosterUrl: undefined, fullPosterUrl: undefined,
-              posterColor: undefined, posterPlaceholder: undefined
-            };
-            this.isUpdated = true;
-          },
-          error: () => {
-            this.renderer.setProperty(element, 'disabled', false);
-          }
-        }).add(() => this.ref.markForCheck());
-      }
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
+      this.renderer.setProperty(element, 'disabled', true);
+      this.mediaService.deletePoster(mediaId).subscribe({
+        next: () => {
+          if (!this.media) return;
+          this.media = {
+            ...this.media, posterUrl: undefined, thumbnailPosterUrl: undefined, smallPosterUrl: undefined, fullPosterUrl: undefined,
+            posterColor: undefined, posterPlaceholder: undefined
+          };
+          this.isUpdated = true;
+        },
+        error: () => {
+          this.renderer.setProperty(element, 'disabled', false);
+        }
+      }).add(() => this.ref.markForCheck());
+    })
   }
 
   deleteBackdrop(event: Event): void {
-    const mediaId = this.config.data!._id;
-    const safeMediaTitle = translocoEscape(this.config.data!.title);
-    this.confirmationService.confirm({
-      key: 'inModal',
+    const mediaId = this.data._id;
+    const safeMediaTitle = translocoEscape(this.data.title);
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.media.deleteBackdropConfirmation', { name: safeMediaTitle }),
       header: this.translocoService.translate('admin.media.deleteBackdropConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => {
-        const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
-        this.renderer.setProperty(element, 'disabled', true);
-        this.mediaService.deleteBackdrop(mediaId).subscribe({
-          next: () => {
-            if (!this.media) return;
-            this.media = {
-              ...this.media, backdropUrl: undefined, thumbnailBackdropUrl: undefined, smallBackdropUrl: undefined,
-              fullBackdropUrl: undefined, backdropColor: undefined, backdropPlaceholder: undefined
-            };
-          },
-          error: () => {
-            this.renderer.setProperty(element, 'disabled', false);
-          }
-        }).add(() => this.ref.markForCheck());
-      }
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
+      this.renderer.setProperty(element, 'disabled', true);
+      this.mediaService.deleteBackdrop(mediaId).subscribe({
+        next: () => {
+          if (!this.media) return;
+          this.media = {
+            ...this.media, backdropUrl: undefined, thumbnailBackdropUrl: undefined, smallBackdropUrl: undefined,
+            fullBackdropUrl: undefined, backdropColor: undefined, backdropPlaceholder: undefined
+          };
+        },
+        error: () => {
+          this.renderer.setProperty(element, 'disabled', false);
+        }
+      }).add(() => this.ref.markForCheck());
+    })
   }
 
   loadVideos(): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.loadingVideo = true;
     this.mediaService.findAllVideos(mediaId).subscribe(videos => {
       if (!this.media) return;
@@ -534,63 +534,52 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
 
   showAddVideoDialog(): void {
     if (!this.media) return;
-    const dialogRef = this.dialogService.open(AddVideoComponent, {
+    const dialogRef = this.dialogService.open<AddVideoComponent, MediaVideo[]>(AddVideoComponent, {
       data: { ...this.media },
-      width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
+      width: '700px'
     });
-    dialogRef.onClose.pipe(first()).subscribe((videos: MediaVideo[]) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((videos) => {
       if (!videos || !this.media) return;
       this.media = { ...this.media, videos: [...videos] };
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   showUpdateVideoDialog(video: MediaVideo): void {
     if (!this.media) return;
-    const dialogRef = this.dialogService.open(UpdateVideoComponent, {
+    const dialogRef = this.dialogService.open<UpdateVideoComponent, MediaVideo[]>(UpdateVideoComponent, {
       data: { media: { ...this.media }, video: { ...video } },
       width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
     });
-    dialogRef.onClose.pipe(first()).subscribe((videos: MediaVideo[]) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((videos) => {
       if (!videos || !this.media) return;
       this.media = { ...this.media, videos };
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   deleteVideo(video: MediaVideo, event: Event): void {
-    const mediaId = this.config.data!._id;
-    this.confirmationService.confirm({
-      key: 'inModal',
+    const mediaId = this.data._id;
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.media.deleteVideoConfirmation'),
       header: this.translocoService.translate('admin.media.deleteVideoConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => {
-        const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
-        this.renderer.setProperty(element, 'disabled', true);
-        this.mediaService.deleteVideo(mediaId, video._id).subscribe({
-          next: () => {
-            if (!this.media) return;
-            const videos = this.media.videos.filter(v => v._id !== video._id);
-            this.media = { ...this.media, videos: [...videos] };
-          },
-          error: () => {
-            this.renderer.setProperty(element, 'disabled', false);
-          }
-        }).add(() => this.ref.markForCheck());
-      }
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
+      this.renderer.setProperty(element, 'disabled', true);
+      this.mediaService.deleteVideo(mediaId, video._id).subscribe({
+        next: () => {
+          if (!this.media) return;
+          const videos = this.media.videos.filter(v => v._id !== video._id);
+          this.media = { ...this.media, videos: [...videos] };
+        },
+        error: () => {
+          this.renderer.setProperty(element, 'disabled', false);
+        }
+      }).add(() => this.ref.markForCheck());
+    })
   }
 
   showAddSubtitleDialog(file?: File, episode?: TVEpisode): void {
@@ -598,20 +587,15 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
     if (file && file.size > UPLOAD_SUBTITLE_SIZE)
       throw new Error(AppErrorCode.UPLOAD_SUBTITLE_TOO_LARGE);
     this.subtitleFileUpload?.clear();
-    const dialogRef = this.dialogService.open(AddSubtitleComponent, {
+    const dialogRef = this.dialogService.open<AddSubtitleComponent, MediaSubtitle[]>(AddSubtitleComponent, {
       data: { media: { ...this.media }, episode: episode ? { ...episode } : undefined, file: file },
       width: '500px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
     });
-    dialogRef.onClose.pipe(first()).subscribe((subtitles: MediaSubtitle[]) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((subtitles) => {
       if (!subtitles || !this.media) return;
       this.media = { ...this.media, movie: { ...this.media.movie, subtitles } };
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   onAddSubtitleFormCancel(): void {
@@ -619,28 +603,27 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   deleteSubtitle(subtitle: MediaSubtitle, event: Event): void {
-    const mediaId = this.config.data!._id;
-    this.confirmationService.confirm({
-      key: 'inModal',
+    const mediaId = this.data._id;
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.media.deleteSubtitleConfirmation'),
       header: this.translocoService.translate('admin.media.deleteSubtitleConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => {
-        const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
-        this.renderer.setProperty(element, 'disabled', true);
-        this.mediaService.deleteMovieSubtitle(mediaId, subtitle._id).subscribe({
-          next: () => {
-            if (!this.media) return;
-            const subtitles = this.media.movie.subtitles.filter(v => v._id !== subtitle._id);
-            this.media = { ...this.media, movie: { ...this.media.movie, subtitles } };
-          },
-          error: () => {
-            this.renderer.setProperty(element, 'disabled', false);
-          }
-        }).add(() => this.ref.markForCheck());
-      }
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
+      this.renderer.setProperty(element, 'disabled', true);
+      this.mediaService.deleteMovieSubtitle(mediaId, subtitle._id).subscribe({
+        next: () => {
+          if (!this.media) return;
+          const subtitles = this.media.movie.subtitles.filter(v => v._id !== subtitle._id);
+          this.media = { ...this.media, movie: { ...this.media.movie, subtitles } };
+        },
+        error: () => {
+          this.renderer.setProperty(element, 'disabled', false);
+        }
+      }).add(() => this.ref.markForCheck());
+    })
   }
 
   showAddSourceDialog(episode?: TVEpisode): void {
@@ -648,23 +631,18 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
     const dialogRef = this.dialogService.open(AddSourceComponent, {
       data: { media: { ...this.media }, episode: episode ? { ...episode } : undefined },
       width: '500px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
     });
-    //dialogRef.onClose.pipe(first()).subscribe() => {
+    //dialogRef.afterClosed().pipe(take(1)).subscribe() => {
     //});
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   checkUploadInQueue(): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.isUploadingSource = this.queueUploadService.isMediaInQueue(mediaId);
   }
 
   uploadSource(file: File): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.queueUploadService.addToQueue(mediaId, file, `media/${mediaId}/movie/source`, `media/${mediaId}/movie/source/:id`);
     this.isUploadingSource = true;
     this.ref.markForCheck();
@@ -672,7 +650,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
 
   showSourcePreview(): void {
     this.showMoviePlayer = true;
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.mediaService.findMovieStreams(mediaId, { preview: true }).subscribe((movie) => {
       this.previewStream = movie;
       this.ref.markForCheck();
@@ -680,35 +658,34 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   deleteSource(event: Event): void {
-    const mediaId = this.config.data!._id;
-    const safeMediaTitle = translocoEscape(this.config.data!.title);
-    this.confirmationService.confirm({
-      key: 'inModal',
+    const mediaId = this.data._id;
+    const safeMediaTitle = translocoEscape(this.data.title);
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.media.deleteSourceConfirmation', { name: safeMediaTitle }),
       header: this.translocoService.translate('admin.media.deleteSourceConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => {
-        const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
-        this.renderer.setProperty(element, 'disabled', true);
-        this.mediaService.deleteMovieSource(mediaId).subscribe({
-          next: () => {
-            if (!this.media) return;
-            this.media.movie.status = MediaSourceStatus.PENDING;
-            this.media.pStatus = MediaPStatus.PENDING;
-            this.checkUploadInQueue();
-            this.isUpdated = true;
-          }
-        }).add(() => {
-          this.renderer.setProperty(element, 'disabled', false);
-          this.ref.markForCheck();
-        });
-      }
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      const element = event.target instanceof HTMLButtonElement ? event.target : <HTMLButtonElement>(<HTMLSpanElement>event.target).parentElement;
+      this.renderer.setProperty(element, 'disabled', true);
+      this.mediaService.deleteMovieSource(mediaId).subscribe({
+        next: () => {
+          if (!this.media) return;
+          this.media.movie.status = MediaSourceStatus.PENDING;
+          this.media.pStatus = MediaPStatus.PENDING;
+          this.checkUploadInQueue();
+          this.isUpdated = true;
+        }
+      }).add(() => {
+        this.renderer.setProperty(element, 'disabled', false);
+        this.ref.markForCheck();
+      });
+    })
   }
 
   updateExtStreams(event: ExtStreamSelected): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.mediaService.update(mediaId, { extStreams: event.streams }).subscribe({
       next: () => event.next(),
       error: () => event.error()
@@ -717,131 +694,57 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
 
   showCreateEpisodeDialog(): void {
     if (!this.media || !this.episodes) return;
-    const dialogRef = this.dialogService.open(CreateEpisodeComponent, {
+    const dialogRef = this.dialogService.open<CreateEpisodeComponent, TVEpisode>(CreateEpisodeComponent, {
       data: { media: { ...this.media }, episodes: [...this.episodes] },
       width: '980px',
-      height: '100%',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem', 'overflow-y': 'hidden', 'padding': '0px' }
+      panelClass: 'max-h-full',
+      bodyClass: 'p-0 overflow-y-hidden'
     });
-    dialogRef.onClose.pipe(first()).subscribe((episode) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((episode) => {
       if (!episode || !this.episodes) return;
       this.episodes.push(episode);
       this.isUpdated = true;
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   showConfigureEpisodeDialog(episode: TVEpisode): void {
     if (!this.media) return;
-    const dialogRef = this.dialogService.open(ConfigureEpisodeComponent, {
+    const dialogRef = this.dialogService.open<ConfigureEpisodeComponent, boolean>(ConfigureEpisodeComponent, {
       data: { media: { ...this.media }, episode: { ...episode } },
       width: '1280px',
-      height: '100%',
-      modal: true,
-      showHeader: false,
-      dismissableMask: false,
-      contentStyle: { 'padding': 0, 'overflow-y': 'hidden' },
-      styleClass: '!tw-max-h-full',
-      maskStyleClass: 'tw-z-[110]',
-      autoZIndex: false
+      // Full viewport height like the old dialog. The panel overflows the
+      // container's padding evenly, so it reaches both screen edges.
+      height: '100vh',
+      maxHeight: '100vh',
+      closable: false,
+      bodyClass: 'p-0 overflow-y-hidden'
     });
-    dialogRef.onClose.pipe(first()).subscribe((updated) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((updated) => {
       if (!updated || !this.media) return;
       this.loadEpisodes(true);
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   showDeleteEpisodeDialog(episode: TVEpisode): void {
-    this.confirmationService.confirm({
-      key: 'inModal',
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.media.deleteEpisodeConfirmation', { episodeNumber: episode.epNumber }),
       header: this.translocoService.translate('admin.media.deleteEpisodeConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => this.deleteEpisode(episode)
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      this.deleteEpisode(episode);
+    })
   }
 
   deleteEpisode(episode: TVEpisode): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.loadingEpisodes = true;
     this.ref.markForCheck();
     this.mediaService.deleteTVEpisode(mediaId, episode._id).subscribe({
       next: () => this.loadEpisodes(true)
     }).add(() => this.ref.markForCheck());
-  }
-
-  toggleEpisodeMenu(menu: Menu, event: Event, episode: TVEpisode): void {
-    if (!menu.visible) {
-      this.createEpisodeMenuItem(episode).subscribe({
-        next: (menuItems) => {
-          this.episodeMenuItems = menuItems;
-          menu.toggle(event);
-        }
-      });
-      return;
-    }
-    menu.toggle(event);
-  }
-
-  createEpisodeMenuItem(episode: TVEpisode): Observable<DataMenuItem<TVEpisode>[]> {
-    const mediaId = this.config.data!._id;
-    return this.translocoService.selectTranslation('admin').pipe(first(), map(t => {
-      const menuItems: DataMenuItem<TVEpisode>[] = [];
-      menuItems.push(
-        {
-          label: t['configureMedia.addSubtitle'],
-          data: episode,
-          command: (event) => this.showAddSubtitleDialog(undefined, (<DataMenuItem<TVEpisode | undefined>>event.item)?.data)
-        },
-        {
-          label: t['configureMedia.addSource'],
-          data: episode,
-          disabled: episode.status !== MediaSourceStatus.PENDING || this.queueUploadService.isMediaInQueue(`${mediaId}:${episode._id}`),
-          command: (event) => this.showAddSourceDialog((<DataMenuItem<TVEpisode | undefined>>event.item)?.data)
-        },
-        { separator: true },
-        {
-          label: t['configureMedia.deleteEpisode'],
-          icon: 'ms ms-delete',
-          data: episode,
-          command: (event) => {
-            if ((<DataMenuItem<TVEpisode | undefined>>event.item)?.data)
-              this.showDeleteEpisodeDialog((<DataMenuItem<TVEpisode>>event.item).data!)
-          }
-        }
-      );
-      return menuItems;
-    }), first());
-  }
-
-  loadTranslations(): void {
-    this.translocoService.selectTranslation('media').pipe(first(), switchMap(t2 => {
-      return this.translocoService.selectTranslation('admin').pipe(first(), map(t1 => ({ t1, t2 })));
-    }), first()).subscribe(({ t1, t2 }) => {
-      this.sideBarItems = [
-        {
-          label: t1['configureMedia.general']
-        },
-        {
-          label: t1['configureMedia.images']
-        },
-        {
-          label: t2['details.videos']
-        },
-        {
-          label: t1['configureMedia.subtitles']
-        },
-        {
-          label: t1['configureMedia.source']
-        }
-      ];
-    });
   }
 
   patchUpdateMediaForm(media: MediaDetails): void {
@@ -901,12 +804,8 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
     this.dialogRef.close(this.isUpdated);
   }
 
-  trackId(index: number, item: any): any {
-    return item?._id;
-  }
-
   ngOnDestroy(): void {
-    const mediaId = this.config.data!._id;
+    const mediaId = this.data._id;
     this.wsService.leaveRoom(`${SocketRoom.ADMIN_MEDIA_DETAILS}:${mediaId}`);
   }
 

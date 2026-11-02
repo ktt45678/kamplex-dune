@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
+import { Button } from 'ashen-ui/button';
+import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
@@ -25,7 +25,7 @@ interface AddSourceForm {
   selector: 'app-add-source',
   templateUrl: './add-source.component.html',
   styleUrls: ['./add-source.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, FileUploadComponent, DisabledControlDirective, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, FileUploadComponent, DisabledControlDirective, InvalidControlDirective, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -34,9 +34,10 @@ export class AddSourceComponent implements OnInit {
   isAddingSource: boolean = false;
   addSourceForm: FormGroup<AddSourceForm>;
 
-  constructor(private dialogRef: DynamicDialogRef,
-    private config: DynamicDialogConfig<{ media: MediaDetails, episode: TVEpisodeDetails }>,
-    private queueUploadService: QueueUploadService, private destroyService: DestroyService) {
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<{ media: MediaDetails; episode?: TVEpisodeDetails }>(SN_DIALOG_DATA);
+
+  constructor(private queueUploadService: QueueUploadService, private destroyService: DestroyService) {
     this.addSourceForm = new FormGroup<AddSourceForm>({
       file: new FormControl(null,
         [Validators.required, maxFileSize(UPLOAD_MEDIA_SOURCE_MAX_SIZE), fileExtension(UPLOAD_MEDIA_SOURCE_EXT)]
@@ -54,13 +55,13 @@ export class AddSourceComponent implements OnInit {
   }
 
   uploadFile(file: File): void {
-    const mediaId = this.config.data!.media._id;
-    const mediaType = this.config.data!['media']['type'];
+    const mediaId = this.data.media._id;
+    const mediaType = this.data.media.type;
     if (mediaType === MediaType.MOVIE) {
       this.queueUploadService.addToQueue(mediaId, file, `media/${mediaId}/movie/source`, `media/${mediaId}/movie/source/:id`);
       return;
     }
-    const episodeId = this.config.data!.episode._id;
+    const episodeId = this.data.episode!._id;
     this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file, `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
   }
 

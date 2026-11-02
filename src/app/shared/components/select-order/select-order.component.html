@@ -1,22 +1,25 @@
-<div [class]="styleClass()" class="tw-p-2 tw-bg-neutral-875">
-  <div class="tw-w-full tw-flex">
-    <p-dropdown #dropdownOptions [options]="availableOptions()" [optionLabel]="optionLabel()" class="tw-ml-auto"
-      styleClass="p-dropdown-sm tw-w-56" panelStyleClass="p-dropdown-sm" scrollHeight="300px" [virtualScroll]="true"
-      [virtualScrollItemSize]="49" [placeholder]="t()('users.mediaSettings.addLanguage')" [disabled]="disabled()"
-      (onChange)="addOption($event.value); dropdownOptions.updateModel(null)"></p-dropdown>
+<div [class]="styleClass()" class="p-2 bg-neutral-875">
+  <div class="w-full flex">
+    <sn-select [snClass]="{ panel: 'select-panel-sm max-h-75' }" #dropdownOptions
+      [placeholder]="t()('users.mediaSettings.addLanguage')" [disabled]="disabled()"
+      (valueChange)="addOption($any($event)); dropdownOptions.value.set(undefined)" class="controls-sm ml-auto w-56">
+      @for (snOpt of availableOptions(); track $index) {
+        <sn-list-option [value]="snOpt">{{ $any(snOpt)[$any(optionLabel())] }}</sn-list-option>
+      }
+    </sn-select>
   </div>
-  <div class="tw-divider tw-mt-2"></div>
+  <div class="divider mt-2"></div>
   <div>
     <ul cdkDropList (cdkDropListDropped)="dropOption($event)">
       @for (option of selectedOptions(); track option.value) {
-        <li cdkDrag [cdkDragDisabled]="disabled()" class="tw-flex tw-items-center tw-p-2">
-          <div cdkDragHandle class="tw-h-10 tw-w-10 tw-flex tw-items-center tw-justify-center tw-cursor-move">
+        <li cdkDrag [cdkDragDisabled]="disabled()" class="flex items-center p-2">
+          <div cdkDragHandle class="h-10 w-10 flex items-center justify-center cursor-move">
             <span class="ms ms-reorder"></span>
           </div>
-          <p class="tw-ml-2">{{ option.label }}</p>
+          <p class="ml-2">{{ option.label }}</p>
           @if (fixedValue() && option.value !== fixedValue()) {
-            <button type="button" pButton icon="ms ms-delete" (click)="removeOption(option)"
-              class="p-button-text p-button-sm p-button-rounded p-button-sm-icon p-button-plain tw-ml-auto"></button>
+            <button type="button" snButton icon="delete" (click)="removeOption(option)" class="ml-auto" variant="text"
+              size="sm" shape="pill" color="none" iconOnly></button>
           }
         </li>
       }

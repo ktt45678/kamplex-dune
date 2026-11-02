@@ -1,18 +1,19 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, ViewChild, Inject, DOCUMENT } from '@angular/core';
-
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, ViewChild, Inject, inject, DOCUMENT } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CdkStep, CdkStepperPrevious, CdkStepperNext } from '@angular/cdk/stepper';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { DialogService, SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
 import { addDays } from 'date-fns';
-import { ButtonModule } from 'primeng/button';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { DropdownModule } from 'primeng/dropdown';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { InputTextModule } from 'primeng/inputtext';
-import { InputMaskModule } from 'primeng/inputmask';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { EMPTY, first, Observable, switchMap, takeUntil } from 'rxjs';
+import { Button } from 'ashen-ui/button';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { Textarea } from 'ashen-ui/textarea';
+import { InputText } from 'ashen-ui/input-text';
+import { InputMask } from 'ashen-ui/input-mask';
+import { InputGroup } from 'ashen-ui/input-group';
+import { InputNumber, InputNumberStepper } from 'ashen-ui/input-number';
+import { EMPTY, first, map, take, Observable, switchMap, takeUntil } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
 
 import { AddSubtitleComponent } from '../add-subtitle';
@@ -20,8 +21,9 @@ import { StepperComponent } from '../../../../shared/components/stepper';
 import { FileUploadComponent } from '../../../../shared/components/file-upload';
 import { ImageEditorComponent } from '../../../../shared/dialogs/image-editor';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
 import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
+import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { AddTVEpisodeDto, DropdownOptionDto, UpdateTVEpisodeDto } from '../../../../core/dto/media';
@@ -31,7 +33,7 @@ import { shortDate } from '../../../../core/validators';
 import { ShortDateForm } from '../../../../core/interfaces/forms';
 import { AppErrorCode } from '../../../../core/enums';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
-import { dataURItoBlob, detectFormChange, fixNestedDialogFocus, replaceDialogHideMethod, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
+import { dataURItoBlob, detectFormChange, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
 import {
   IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_STILL_ASPECT_HEIGHT, UPLOAD_STILL_ASPECT_WIDTH, UPLOAD_STILL_MIN_HEIGHT,
   UPLOAD_STILL_MIN_WIDTH, UPLOAD_STILL_SIZE, UPLOAD_SUBTITLE_SIZE
@@ -53,7 +55,7 @@ interface UpdateEpisodeForm extends CreateEpisodeForm { }
   selector: 'app-create-episode',
   templateUrl: './create-episode.component.html',
   styleUrls: ['./create-episode.component.scss'],
-  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, InputNumberModule, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, InputMaskModule, InputTextModule, InputTextareaModule, DropdownModule, RadioButtonModule, ButtonModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, InputGroup, InputNumber, InputNumberStepper, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, FormField, FormFieldError, InputMask, InputText, Textarea, Select, ListOption, RadioGroup, Radio, Button, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -81,9 +83,11 @@ export class CreateEpisodeComponent implements OnInit {
   months: DropdownOptionDto[] = [];
   years: DropdownOptionDto[] = [];
 
-  constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef,
-    private dialogService: DialogService, private config: DynamicDialogConfig<{ media: MediaDetails, episodes: TVEpisode[] }>,
-    private renderer: Renderer2, private translocoService: TranslocoService, private mediaService: MediaService,
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<{ media: MediaDetails; episodes: TVEpisode[] }>(SN_DIALOG_DATA);
+
+  constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef,
+    private dialogService: DialogService, private renderer: Renderer2, private translocoService: TranslocoService, private mediaService: MediaService,
     private queueUploadService: QueueUploadService, private itemDataService: ItemDataService,
     private destroyService: DestroyService) {
     // Create episode form
@@ -122,21 +126,17 @@ export class CreateEpisodeComponent implements OnInit {
   }
 
   ngAfterViewInit(): void {
-    replaceDialogHideMethod(this.dialogService, () => {
-      this.closeDialog();
-    }, this.dialogRef);
+    this.dialogRef.setDismissResult(() => this.episode);
   }
 
   patchCreateEpisodeForm(): void {
-    const media = this.config.data!.media;
-    const episodes = this.config.data!.episodes;
-    let newAirDate: ShortDate;
+    const media = this.data.media;
+    const episodes = this.data.episodes;
+    let newAirDate: any;
     let newEpisodeNumber;
     let newEpisodeRuntime;
     if (episodes?.length) {
-      // Based on last created episode
-      const lastEpisode = episodes.reduce((prev, current) => (prev.epNumber > current.epNumber) ? prev : current);
-      //const lastEpisode = episodes[episodes.length - 1];
+      const lastEpisode = episodes.reduce((prev: any, current: any) => (prev.epNumber > current.epNumber) ? prev : current);
       const lastAirDate = new Date(lastEpisode.airDate.year, lastEpisode.airDate.month - 1, lastEpisode.airDate.day);
       const newAirDate_ = addDays(lastAirDate, 7);
       newAirDate = { day: newAirDate_.getDate(), month: newAirDate_.getMonth() + 1, year: newAirDate_.getFullYear() };
@@ -158,7 +158,7 @@ export class CreateEpisodeComponent implements OnInit {
   onCreateEpisodeFormSubmit(): void {
     if (this.createEpisodeForm.invalid) return;
     this.createEpisodeForm.disable({ emitEvent: false });
-    const mediaId = this.config.data!.media._id;
+    const mediaId = this.data.media._id;
     const formValue = this.createEpisodeForm.getRawValue();
     const runtimeValue = timeStringToSeconds(formValue.runtime)!;
     const addTVEpisodeDto: AddTVEpisodeDto = ({
@@ -220,7 +220,7 @@ export class CreateEpisodeComponent implements OnInit {
       return this.stepper?.next();
     if (!this.episode || this.updateEpisodeForm.invalid) return;
     this.updateEpisodeForm.disable({ emitEvent: false });
-    const mediaId = this.config.data!.media._id;
+    const mediaId = this.data.media._id;
     const formValue = this.updateEpisodeForm.getRawValue();
     const runtimeValue = timeStringToSeconds(formValue.runtime)!;
     const updateTVEpisodeDto: UpdateTVEpisodeDto = ({
@@ -259,7 +259,7 @@ export class CreateEpisodeComponent implements OnInit {
       throw new Error(AppErrorCode.UPLOAD_STILL_TOO_LARGE);
     if (!IMAGE_PREVIEW_MIMES.includes(file.type))
       throw new Error(AppErrorCode.UPLOAD_STILL_UNSUPORTED);
-    const mediaId = this.config.data!.media._id;
+    const mediaId = this.data.media._id;
     this.editImage({
       aspectRatioWidth: UPLOAD_STILL_ASPECT_WIDTH, aspectRatioHeight: UPLOAD_STILL_ASPECT_HEIGHT,
       minWidth: UPLOAD_STILL_MIN_WIDTH, minHeight: UPLOAD_STILL_MIN_HEIGHT,
@@ -278,16 +278,12 @@ export class CreateEpisodeComponent implements OnInit {
   }
 
   editImage(data: any): Observable<string[] | null> {
-    const dialogRef = this.dialogService.open(ImageEditorComponent, {
+    const dialogRef = this.dialogService.open<ImageEditorComponent, string[] | null>(ImageEditorComponent, {
       data: data,
       header: this.translocoService.translate('common.imageEditor.header'),
       width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm'
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
-    return dialogRef.onClose.pipe(first());
+    return dialogRef.afterClosed().pipe(take(1), map((result) => result ?? null));
   }
 
   showAddSubtitleDialog(file?: File): void {
@@ -295,27 +291,22 @@ export class CreateEpisodeComponent implements OnInit {
     if (file && file.size > UPLOAD_SUBTITLE_SIZE)
       throw new Error(AppErrorCode.UPLOAD_SUBTITLE_TOO_LARGE);
     this.subtitleFileUpload?.clear();
-    const media = this.config.data!.media;
-    const dialogRef = this.dialogService.open(AddSubtitleComponent, {
+    const media = this.data.media;
+    const dialogRef = this.dialogService.open<AddSubtitleComponent, MediaSubtitle[]>(AddSubtitleComponent, {
       data: { media: { ...media }, episode: { ...this.episode }, file: file },
       width: '500px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
     });
-    dialogRef.onClose.pipe(first()).subscribe((subtitles: MediaSubtitle[]) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((subtitles) => {
       if (!subtitles || !this.episode) return;
       this.episode.subtitles = subtitles;
       this.subtitleCount++;
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   uploadSource(file: File): void {
     if (!this.episode) return;
-    const mediaId = this.config.data!.media._id;
+    const mediaId = this.data.media._id;
     const episodeId = this.episode._id;
     this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file, `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
     this.isUploadingSource = true;
@@ -324,7 +315,7 @@ export class CreateEpisodeComponent implements OnInit {
 
   updateExtStreams(event: ExtStreamSelected): void {
     if (!this.episode) return;
-    const mediaId = this.config.data!.media._id;
+    const mediaId = this.data.media._id;
     this.mediaService.updateTVEpisode(mediaId, this.episode._id, { extStreams: event.streams }).subscribe({
       next: () => event.next(),
       error: () => event.error()

@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { remove } from 'lodash-es';
-
-import { SelectOption } from '../../../core/interfaces/primeng';
+import { SelectOption } from '../../../core/interfaces/options';
 
 @Component({
   standalone: true,
   selector: 'app-select-order',
   templateUrl: './select-order.component.html',
   styleUrl: './select-order.component.scss',
-  imports: [DropdownModule, CdkDropList, CdkDrag, CdkDragHandle, ButtonModule],
+  imports: [Select, ListOption, CdkDropList, CdkDrag, CdkDragHandle, Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

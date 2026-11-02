@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RadioButtonModule } from 'primeng/radiobutton';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
 import { cloneDeep } from 'lodash-es';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { catchError, debounceTime, first, of, switchMap, takeUntil, tap } from 'rxjs';
@@ -22,7 +22,7 @@ interface UpdatePrivacyForm {
   selector: 'app-privacy-settings',
   templateUrl: './privacy-settings.component.html',
   styleUrls: ['./privacy-settings.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, RadioButtonModule, DisabledControlDirective],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, RadioGroup, Radio, DisabledControlDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })

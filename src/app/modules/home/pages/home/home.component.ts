@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
-import { DialogService } from 'primeng/dynamicdialog';
+import { DialogService } from 'ashen-ui/dialog';
 import { withCache } from '@ngneat/cashew';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { merge, tap } from 'rxjs';

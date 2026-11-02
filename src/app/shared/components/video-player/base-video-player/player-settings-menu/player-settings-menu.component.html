@@ -1,13 +1,11 @@
-<app-slide-menu class="media-menu" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }">
+<app-slide-menu class="media-menu" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }">
   @if (canReqNext()) {
-    <p-inputSwitch slideMenuItemCheckbox [ngModel]="playerSettings.autoNext()" [label]="t()('player.menu.autoNext')"
-      styleClass="p-inputswitch-sm" icon="ms ms-queue-play-next" (onChange)="toggleAutoNext($event.checked)">
-    </p-inputSwitch>
+    <sn-toggle slideMenuItemCheckbox [ngModel]="playerSettings.autoNext()" size="sm" (checkedChange)="toggleAutoNext($event)"><i class="ms ms-queue-play-next"></i>{{ t()('player.menu.autoNext') }}</sn-toggle>
   }
   <button slideMenuItem [slideMenuTriggerFor]="playbackSpeedMenu">
     <i class="ms ms-slow-motion-video"></i>
-    <span class="tw-mr-8">{{ t()('player.menu.speed') }}</span>
-    <span class="tw-ml-auto tw-min-w-24 tw-text-sm tw-font-normal tw-text-right">
+    <span class="mr-8">{{ t()('player.menu.speed') }}</span>
+    <span class="ml-auto min-w-24 text-sm font-normal text-right">
       @switch (playerSettings.activeSpeedValue()) {
         @case (1) {
           {{ t()('player.speed.normal') }}
@@ -17,22 +15,22 @@
         }
       }
     </span>
-    <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+    <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
   </button>
   <button slideMenuItem [slideMenuTriggerFor]="audioMenu" [disabled]="!playerStore.canPlay()">
     <i class="ms ms-speaker"></i>
-    <span class="tw-mr-8">{{ t()('player.menu.audio') }}</span>
-    <span class="tw-ml-auto tw-min-w-24 tw-text-sm tw-font-normal tw-text-right">
+    <span class="mr-8">{{ t()('player.menu.audio') }}</span>
+    <span class="ml-auto min-w-24 text-sm font-normal text-right">
       @if (playerStore.audioTrack(); as audioTrack) {
         {{ audioTrack.label | split:' - ':1 }} ({{ audioLanguage(audioTrack) }})
       }
     </span>
-    <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+    <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
   </button>
   <button slideMenuItem [slideMenuTriggerFor]="qualityMenu" [disabled]="!playerStore.canPlay()">
     <i class="ms ms-tune"></i>
-    <span class="tw-mr-8">{{ t()('player.menu.quality') }}</span>
-    <span class="tw-ml-auto tw-min-w-24 tw-text-sm tw-font-normal tw-text-right">
+    <span class="mr-8">{{ t()('player.menu.quality') }}</span>
+    <span class="ml-auto min-w-24 text-sm font-normal text-right">
       @if (!playerStore.autoQuality() && playerStore.quality()) {
         {{ playerStore.quality()!.height | qualityLabel:0:playerStore.quality()!.id }}
       } @else {
@@ -40,25 +38,25 @@
           qualityLabel:0:playerStore.quality()!.id }}) }
       }
     </span>
-    <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+    <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
   </button>
   @if (playerSettings.subtitleTracks().length) {
     <button slideMenuItem [slideMenuTriggerFor]="subtitleMenu">
       <i class="ms ms-subtitles"></i>
-      <span class="tw-mr-8">{{ t()('player.menu.subtitle') }}</span>
-      <span class="tw-ml-auto tw-min-w-24 tw-text-sm tw-font-normal tw-text-right">
+      <span class="mr-8">{{ t()('player.menu.subtitle') }}</span>
+      <span class="ml-auto min-w-24 text-sm font-normal text-right">
         @if (playerStore.textTrack(); as textTrack) {
           {{ textTrack.label }}
         } @else {
           {{ t()('player.subtitles.off') }}
         }
       </span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
   }
 </app-slide-menu>
 <ng-template #playbackSpeedMenu>
-  <app-slide-menu class="media-menu" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.menu.speed')">
     @for (speed of playerSettings.playbackSpeeds(); track speed) {
       <button slideMenuItemRadio [menuItemChecked]="playerSettings.activeSpeedValue() === speed"
@@ -79,15 +77,15 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #audioMenu>
-  <app-slide-menu class="media-menu tw-max-h-80" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-80" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.menu.audio')">
-    <button ngProjectAs="header-options" class="slide-menu-options !tw-text-xs !tw-px-2" slideMenuItemButton
+    <button ngProjectAs="header-options" class="slide-menu-options !text-xs !px-2" slideMenuItemButton
       [slideMenuTriggerFor]="audioOptionsMenu">Options</button>
-    @for (audio of playerStore.audioTracks(); track track_Id(i, audio); let i = $index) {
+    @for (audio of playerStore.audioTracks(); track audio.id; let i = $index) {
       <button slideMenuItemRadio [menuItemChecked]="audio.selected" (menuItemTriggered)="changeAudioTrack(i)">
         <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
         <span>{{ audio.label | split:' - ':1 }}</span>
-        <span class="tw-ml-auto tw-pl-2 tw-text-sm">
+        <span class="ml-auto pl-2 text-sm">
           <span>{{ audioLanguage(audio) }}</span>
           @if (audio.label | split:' - ':4; as audioTrackTitle) { <span> ({{ audioTrackTitle }})</span> }
         </span>
@@ -96,43 +94,49 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #audioOptionsMenu>
-  <app-slide-menu class="media-menu tw-w-96 tw-max-h-80" [ngClass]="{ 'media-menu-mobile': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu w-96 max-h-80" [ngClass]="{ 'media-menu-mobile': playerSupports.isMobile() }"
     [backLabel]="t()('player.menu.audio')">
     <div slideMenuItemButton>
       <label>{{ t()('player.audioOptions.maxVolume') }}</label>
-      <span class="ms ms-help tw-text-base tw-ml-1 tw-mr-4"
-        pTooltip="Adjust maximum volume using audio gain on supported browsers"></span>
-      <p-selectButton [options]="audioGainOptions" [initValue]="playerSettings.audioGain()" optionLabel="label"
-        optionValue="value" class="tw-ml-auto" styleClass="p-button-sm" (onChange)="setAudioGain($event.value)">
-      </p-selectButton>
+      <span class="ms ms-help text-base ml-1 mr-4"
+        snTooltip="Adjust maximum volume using audio gain on supported browsers"></span>
+      <sn-select-button [value]="playerSettings.audioGain()" (valueChange)="setAudioGain($any($event))" class="ml-auto">
+      @for (opt of audioGainOptions; track opt.value) {
+        <button snSelectOption [value]="opt.value">{{ opt.label }}</button>
+      }
+    </sn-select-button>
     </div>
   </app-slide-menu>
 </ng-template>
 <ng-template #audioPreferedOptionsMenu>
-  <app-slide-menu class="media-menu tw-max-h-80" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-80" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.audioOptions.preferedAudioOptions')">
     <div slideMenuItemButton>
       <label>{{ t()('player.audioOptions.codec') }}</label>
-      <span class="ms ms-help tw-text-base tw-ml-1 tw-mr-4"
-        [pTooltip]="t()('player.audioOptions.codecDescription')"></span>
-      <p-selectButton [options]="audioCodecOptions()" [initValue]="1" optionLabel="label" optionValue="value"
-        class="tw-ml-auto" styleClass="p-button-sm" (onChange)="setAudioCodecOption($event.value)">
-      </p-selectButton>
+      <span class="ms ms-help text-base ml-1 mr-4"
+        [snTooltip]="t()('player.audioOptions.codecDescription')"></span>
+      <sn-select-button [value]="1" (valueChange)="setAudioCodecOption($any($event))" class="ml-auto">
+        @for (opt of audioCodecOptions(); track opt.value) {
+          <button snSelectOption [value]="opt.value">{{ opt.label }}</button>
+        }
+      </sn-select-button>
     </div>
     <div slideMenuItemButton>
       <label>{{ t()('player.audioOptions.audioChannels') }}</label>
-      <span class="ms ms-help tw-text-base tw-ml-1 tw-mr-4"
-        [pTooltip]="t()('player.audioOptions.audioChannelsDescription')"></span>
-      <p-selectButton [options]="audioChannelOptions()" [initValue]="1" optionLabel="label" optionValue="value"
-        class="tw-ml-auto" styleClass="p-button-sm" (onChange)="setAudioChannelOption($event.value)">
-      </p-selectButton>
+      <span class="ms ms-help text-base ml-1 mr-4"
+        [snTooltip]="t()('player.audioOptions.audioChannelsDescription')"></span>
+      <sn-select-button [value]="1" (valueChange)="setAudioChannelOption($any($event))" class="ml-auto">
+        @for (opt of audioChannelOptions(); track opt.value) {
+          <button snSelectOption [value]="opt.value">{{ opt.label }}</button>
+        }
+      </sn-select-button>
     </div>
   </app-slide-menu>
 </ng-template>
 <ng-template #qualityMenu>
-  <app-slide-menu class="media-menu tw-max-h-80" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-80" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.menu.quality')">
-    @for (quality of playerStore.qualities(); track track_Id($index, quality)) {
+    @for (quality of playerStore.qualities(); track $index) {
       <button slideMenuItemRadio [menuItemChecked]="quality.selected && !playerStore.autoQuality()"
         (menuItemTriggered)="changeVideoQualityById(quality.id)">
         <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
@@ -147,16 +151,16 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleMenu>
-  <app-slide-menu class="media-menu tw-max-h-80" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-80" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.menu.subtitle')">
-    <button ngProjectAs="header-options" class="slide-menu-options !tw-text-xs !tw-px-2" slideMenuItemButton
+    <button ngProjectAs="header-options" class="slide-menu-options !text-xs !px-2" slideMenuItemButton
       [slideMenuTriggerFor]="subtitleOptionsMenu">{{ t()('player.menu.options') }}</button>
     <button slideMenuItemRadio [menuItemChecked]="!playerSettings.showSubtitle()"
       (menuItemTriggered)="setPlayerTrack(null)">
       <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
       <span>{{ t()('player.subtitles.off') }}</span>
     </button>
-    @for (track of playerSettings.subtitleTracks(); track track_Id($index, track)) {
+    @for (track of playerSettings.subtitleTracks(); track track._id) {
       <button slideMenuItemRadio
         [menuItemChecked]="playerSettings.showSubtitle() && playerSettings.activeTrackValue() === track.lang"
         (menuItemTriggered)="setPlayerTrack(track.lang)">
@@ -167,62 +171,62 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleOptionsMenu>
-  <app-slide-menu class="media-menu media-subtitle-options-menu tw-w-96 tw-max-h-96"
+  <app-slide-menu class="media-menu media-subtitle-options-menu w-96 max-h-96"
     [ngClass]="{ 'media-menu-mobile': playerSupports.isMobile() }" [backLabel]="t()('player.subtitleOptions.title')">
     <button slideMenuItem [slideMenuTriggerFor]="subtitleFontSizeMenu">
       <span>{{ t()('player.subtitleOptions.fontSize') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('fontSize') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('fontSize') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleFontFamilyMenu">
       <span>{{ t()('player.subtitleOptions.fontFamily') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('fontFamily') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('fontFamily') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleFontWeightMenu">
       <span>{{ t()('player.subtitleOptions.fontWeight') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('fontWeight') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('fontWeight') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleTextColorMenu">
       <span>{{ t()('player.subtitleOptions.textColor') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('textColor') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('textColor') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleTextAlphaMenu">
       <span>{{ t()('player.subtitleOptions.textAlpha') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('textAlpha') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('textAlpha') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleTextEdgeMenu">
       <span>{{ t()('player.subtitleOptions.textEdge') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('textEdge') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('textEdge') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleBgColorMenu">
       <span>{{ t()('player.subtitleOptions.bgColor') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('bgColor') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('bgColor') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleBgAlphaMenu">
       <span>{{ t()('player.subtitleOptions.bgAlpha') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('bgAlpha') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('bgAlpha') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleWinColorMenu">
       <span>{{ t()('player.subtitleOptions.winColor') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('winColor') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('winColor') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
     <button slideMenuItem [slideMenuTriggerFor]="subtitleWinAlphaMenu">
       <span>{{ t()('player.subtitleOptions.winAlpha') }}</span>
-      <span class="tw-ml-auto tw-text-sm">{{ subtitleOptionLabel('winAlpha') }}</span>
-      <i class="ms ms-navigate-next ms-icon-sm tw-ml-1"></i>
+      <span class="ml-auto text-sm">{{ subtitleOptionLabel('winAlpha') }}</span>
+      <i class="ms ms-navigate-next ms-icon-sm ml-1"></i>
     </button>
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleFontSizeMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.fontSize')">
     <app-subtitle-option-range-menu [value]="subtitleStore.options().fontSize || 100"
       [presets]="[50, 75, 100, 150, 200, 250, 300]" [min]="25" [max]="300" [step]="5"
@@ -231,7 +235,7 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleTextAlphaMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.textAlpha')">
     <app-subtitle-option-range-menu [value]="subtitleStore.options().textAlpha ?? 100"
       [presets]="[0, 25, 50, 75, 100]" [min]="0" [max]="100" [step]="5"
@@ -240,7 +244,7 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleBgAlphaMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.bgAlpha')">
     <app-subtitle-option-range-menu [value]="subtitleStore.options().bgAlpha ?? 100"
       [presets]="[0, 25, 50, 75, 100]" [min]="0" [max]="100" [step]="5"
@@ -249,7 +253,7 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleWinAlphaMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.winAlpha')">
     <app-subtitle-option-range-menu [value]="subtitleStore.options().winAlpha ?? 100"
       [presets]="[0, 25, 50, 75, 100]" [min]="0" [max]="100" [step]="5"
@@ -258,14 +262,14 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleFontFamilyMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.fontFamily')">
     @for (option of subtitleFontFamilyOptions; track option.value) {
-      <button slideMenuItemButton class="tw-w-full" (menuItemTriggered)="updateSubtitleFontFamily(option.value)">
+      <button slideMenuItemButton class="w-full" (menuItemTriggered)="updateSubtitleFontFamily(option.value)">
         @if (subtitleStore.options().fontFamily === option.value) {
           <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
         } @else {
-          <span class="tw-w-5 tw-mr-3"></span>
+          <span class="w-5 mr-3"></span>
         }
         <span>{{ option.label }}</span>
       </button>
@@ -273,15 +277,15 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleFontWeightMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.fontWeight')">
     @for (option of subtitleFontWeightOptions; track option.value) {
-      <button slideMenuItemButton class="tw-w-full"
+      <button slideMenuItemButton class="w-full"
         (menuItemTriggered)="updateSubtitleNumberOption('fontWeight', option.value)">
         @if (subtitleStore.options().fontWeight === option.value) {
           <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
         } @else {
-          <span class="tw-w-5 tw-mr-3"></span>
+          <span class="w-5 mr-3"></span>
         }
         <span>{{ option.label }}</span>
       </button>
@@ -289,15 +293,15 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleTextEdgeMenu>
-  <app-slide-menu class="media-menu tw-max-h-96" [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu max-h-96" [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.textEdge')">
     @for (option of subtitleTextEdgeOptions; track option.value) {
-      <button slideMenuItemButton class="tw-w-full"
+      <button slideMenuItemButton class="w-full"
         (menuItemTriggered)="updateSubtitleNumberOption('textEdge', option.value)">
         @if (subtitleStore.options().textEdge === option.value) {
           <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
         } @else {
-          <span class="tw-w-5 tw-mr-3"></span>
+          <span class="w-5 mr-3"></span>
         }
         <span>{{ option.label }}</span>
       </button>
@@ -305,8 +309,8 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleTextColorMenu>
-  <app-slide-menu class="media-menu player-subtitle-color-slide-menu tw-max-h-96"
-    [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu player-subtitle-color-slide-menu max-h-96"
+    [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.textColor')">
     <app-subtitle-option-color-menu [value]="subtitleColorValue(subtitleStore.options().textColor)"
       [colors]="subtitleColorOptions" [t]="t()" (valueChange)="updateSubtitleColorOption('textColor', $event)">
@@ -314,8 +318,8 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleBgColorMenu>
-  <app-slide-menu class="media-menu player-subtitle-color-slide-menu tw-max-h-96"
-    [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu player-subtitle-color-slide-menu max-h-96"
+    [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.bgColor')">
     <app-subtitle-option-color-menu [value]="subtitleColorValue(subtitleStore.options().bgColor)"
       [colors]="subtitleColorOptions" [t]="t()" (valueChange)="updateSubtitleColorOption('bgColor', $event)">
@@ -323,8 +327,8 @@
   </app-slide-menu>
 </ng-template>
 <ng-template #subtitleWinColorMenu>
-  <app-slide-menu class="media-menu player-subtitle-color-slide-menu tw-max-h-96"
-    [ngClass]="{ 'media-menu-mobile tw-w-96': playerSupports.isMobile() }"
+  <app-slide-menu class="media-menu player-subtitle-color-slide-menu max-h-96"
+    [ngClass]="{ 'media-menu-mobile w-96': playerSupports.isMobile() }"
     [backLabel]="t()('player.subtitleOptions.winColor')">
     <app-subtitle-option-color-menu [value]="subtitleColorValue(subtitleStore.options().winColor)"
       [colors]="subtitleColorOptions" [t]="t()" (valueChange)="updateSubtitleColorOption('winColor', $event)">

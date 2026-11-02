@@ -1,88 +1,87 @@
 <ng-container *transloco="let t; loadingTpl: loadingTpl">
-  <div class="tw-mx-auto tw-max-w-lg">
-    <div class="tw-mx-4 tw-my-14 tw-bg-neutral-875 tw-rounded-md tw-overflow-hidden">
-      <p-progressBar mode="indeterminate"
-        [ngClass]="signUpForm.disabled ? 'tw-visible' : 'tw-invisible'"></p-progressBar>
-      <div class="tw-px-8 tw-py-14 tw-shadow-md">
-        <h3 class="tw-text-white tw-text-3xl tw-font-bold tw-text-center tw-mb-8">{{ t('auth.signUp.formHeader') }}</h3>
+  <div class="mx-auto max-w-lg">
+    <div class="mx-4 my-14 bg-neutral-875 rounded-md overflow-hidden">
+      <sn-progress-bar indeterminate [showValue]="false"
+        [ngClass]="signUpForm.disabled ? 'visible' : 'invisible'"></sn-progress-bar>
+      <div class="px-8 py-14 shadow-md">
+        <h3 class="text-white text-3xl font-bold text-center mb-8">{{ t('auth.signUp.formHeader') }}</h3>
         @if (!success) {
           <form [formGroup]="signUpForm" formHandler (ngSubmit)="onsignUpFormSubmit()">
-            <span class="p-float-label">
-              <input formControlName="username" class="tw-w-full" id="username" type="text"
-                aria-describedby="username-error" pInputText controlAutofocus>
-              <label for="username">{{ t('auth.signUp.username') }}</label>
-            </span>
-            <small id="username-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="signUpForm.controls.username">{{ signUpForm.controls.username.errors |
-              firstErrorKey:'signUp':'username' }}</small>
-            <span class="p-float-label">
-              <input formControlName="email" class="tw-w-full" id="email" type="text" aria-describedby="email-error"
-                pInputText>
-              <label for="email">{{ t('auth.signUp.email') }}</label>
-            </span>
-            <small id="email-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="signUpForm.controls.email">{{ signUpForm.controls.email.errors |
-                firstErrorKey:'signUp':'email' }}</small>
-            <span class="p-float-label p-input-button-right">
-              <input formControlName="password" class="tw-w-full" id="password"
-                [type]="showPassword ? 'text' : 'password'" aria-describedby="password-error" pInputText>
-              <label for="password">{{ t('auth.signUp.password') }}</label>
-              <button pButton type="button" [icon]="showPassword ? 'ms ms-visibility-off' : 'ms ms-visibility'"
-                class="p-button-rounded p-button-secondary p-button-text" (click)="showPassword = !showPassword">
+            <sn-form-field floatLabel="auto" subscriptSizing="fixed" class="w-full">
+              <sn-label for="username">{{ t('auth.signUp.username') }}</sn-label>
+              <input formControlName="username" class="w-full" id="username" type="text"
+                aria-describedby="username-error" snInputText controlAutofocus>
+              <sn-error>{{ signUpForm.controls.username.errors | firstErrorKey:'signUp':'username' }}</sn-error>
+            </sn-form-field>
+            <sn-form-field floatLabel="auto" subscriptSizing="fixed" class="w-full">
+              <sn-label for="email">{{ t('auth.signUp.email') }}</sn-label>
+              <input formControlName="email" class="w-full" id="email" type="text" aria-describedby="email-error"
+                snInputText>
+              <sn-error>{{ signUpForm.controls.email.errors | firstErrorKey:'signUp':'email' }}</sn-error>
+            </sn-form-field>
+            <sn-form-field floatLabel="auto" subscriptSizing="fixed" class="w-full">
+              <sn-label for="password">{{ t('auth.signUp.password') }}</sn-label>
+              <input formControlName="password" class="w-full" id="password" [type]="showPassword ? 'text' : 'password'"
+                aria-describedby="password-error" snInputText>
+              <button snButton type="button" snSuffix [icon]="showPassword ? 'visibility_off' : 'visibility'"
+                (click)="showPassword = !showPassword" shape="pill" color="secondary" variant="text" size="lg" iconOnly>
               </button>
-            </span>
-            <small id="password-error" class="p-error tw-text-xs tw-block tw-my-2"
-              [invalidControl]="signUpForm.controls.password">{{ signUpForm.controls.password.errors |
-                  firstErrorKey:'signUp':'password' }}</small>
-            <label for="birthdate" class="tw-text-white tw-inline-block tw-text-base tw-font-medium tw-mb-2">{{
+              <sn-error>{{ signUpForm.controls.password.errors | firstErrorKey:'signUp':'password' }}</sn-error>
+            </sn-form-field>
+            <label for="birthdate" class="text-white inline-block text-base font-medium mb-2">{{
                   t('auth.signUp.birthdate') }}</label>
-            <div id="birthdate" formGroupName="birthdate" class="dropdown-group tw-flex tw-flex-wrap tw-w-full"
+            <div id="birthdate" formGroupName="birthdate" class="dropdown-group flex flex-wrap w-full"
               aria-describedby="birthdate-error">
-              <p-dropdown class="dropdown-group tw-w-full sm:tw-w-3/12" styleClass="tw-w-full" [options]="days"
-                formControlName="day" [appendTo]="dropdownZone" [placeholder]="t('auth.signUp.birthdateDay')"
-                scrollHeight="300px">
-              </p-dropdown>
-              <p-dropdown class="tw-w-full sm:tw-w-5/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-                [options]="months" formControlName="month" [appendTo]="dropdownZone"
-                [placeholder]="t('auth.signUp.birthdateMonth')" scrollHeight="300px">
-              </p-dropdown>
-              <p-dropdown class="tw-w-full sm:tw-w-4/12 tw-pt-2 sm:tw-pt-0 sm:tw-pl-2" styleClass="tw-w-full"
-                [options]="years" formControlName="year" [appendTo]="dropdownZone" [virtualScroll]="true"
-                [virtualScrollItemSize]="40.98" [placeholder]="t('auth.signUp.birthdateYear')" scrollHeight="300px">
-              </p-dropdown>
+              <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="day"
+                [placeholder]="t('auth.signUp.birthdateDay')" class="dropdown-group w-full sm:w-3/12">
+                @for (snOpt of days; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
+              <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="month"
+                [placeholder]="t('auth.signUp.birthdateMonth')" class="w-full sm:w-5/12 pt-2 sm:pt-0 sm:pl-2">
+                @for (snOpt of months; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
+              <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="year"
+                [placeholder]="t('auth.signUp.birthdateYear')" class="w-full sm:w-4/12 pt-2 sm:pt-0 sm:pl-2">
+                @for (snOpt of years; track $index) {
+                  <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+                }
+              </sn-select>
             </div>
-            <small id="birthdate-error" class="p-error tw-text-xs tw-block tw-my-2"
+            <small id="birthdate-error" class="text-invalid text-xs block my-2"
               [invalidControl]="signUpForm.controls.birthdate">{{ signUpForm.controls.birthdate.errors |
                   firstErrorKey:'signUp':'birthdate' }}</small>
-            <div class="tw-flex tw-flex-wrap-reverse tw-mt-4">
-              <div class="tw-mr-auto">
-                <button pButton type="button" routerLink="/sign-in" [label]="t('auth.signUp.signIn')"
-                  class="p-button-text tw-block" [disabled]="signUpForm.disabled"></button>
+            <div class="flex flex-wrap-reverse mt-4">
+              <div class="mr-auto">
+                <button snButton type="button" routerLink="/sign-in" class="block" [disabled]="signUpForm.disabled"
+                  variant="text">{{ t('auth.signUp.signIn') }}</button>
               </div>
-              <div class="tw-ml-auto">
-                <button pButton type="submit" [label]="t('auth.signUp.submit')"
-                  class="p-button tw-px-8 tw-w-full md:tw-w-auto" [disabled]="signUpForm.disabled"></button>
+              <div class="ml-auto">
+                <button snButton type="submit" class="px-8 w-full md:w-auto"
+                  [disabled]="signUpForm.disabled">{{ t('auth.signUp.submit') }}</button>
               </div>
             </div>
           </form>
         } @else {
-          <div class="tw-text-center tw-text-white">
-            <i class="ms ms-mail ms-opsz-xl tw-text-6xl"></i>
-            <p class="tw-text-xl tw-font-medium">{{ t('auth.signUp.successMessageSummary') }}</p>
+          <div class="text-center text-white">
+            <i class="ms ms-mail ms-opsz-xl text-6xl"></i>
+            <p class="text-xl font-medium">{{ t('auth.signUp.successMessageSummary') }}</p>
             <p>{{ t('auth.signUp.successMessageDetail') }}</p>
-            <button pButton class="p-button p-button-shrink tw-px-4 tw-mt-8" icon="ms ms-send"
-              [disabled]="!canResendEmail" [label]="t('auth.signUp.resendEmail')" (click)="resendEmail()">
-            </button>
-            <p class="tw-text-gray-400 tw-text-xs tw-mt-2 before:tw-content-['\200b']"
-              [class.tw-invisible]="resendEmailTtl <= 0">{{ t('auth.signUp.resendEmailCountdown') }} {{ resendEmailTtl *
+            <button snButton class="px-4 mt-8" icon="send" [disabled]="!canResendEmail"
+              (click)="resendEmail()">{{ t('auth.signUp.resendEmail') }}</button>
+            <p class="text-gray-400 text-xs mt-2 before:content-invisible" [class.invisible]="resendEmailTtl <= 0">
+              {{ t('auth.signUp.resendEmailCountdown') }} {{ resendEmailTtl *
               1000 | time:{ format:['minutes','seconds'], display:'shortColon' } }}</p>
           </div>
         }
       </div>
     </div>
   </div>
-  <div #dropdownZone class="p-dropdown-xs"></div>
+  <div #dropdownZone class=""></div>
 </ng-container>
 <ng-template #loadingTpl>
-  <div class="tw-h-screen-75"></div>
+  <div class="h-screen-75"></div>
 </ng-template>

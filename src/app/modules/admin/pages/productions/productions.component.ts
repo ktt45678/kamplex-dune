@@ -1,12 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, OnDestroy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { ConfirmationService, SharedModule } from 'primeng/api';
-import { DialogService } from 'primeng/dynamicdialog';
-import { Table, TableModule } from 'primeng/table';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { first } from 'rxjs';
+import { DialogService } from 'ashen-ui/dialog';
+import { Table as SnTable, TableColumn, TableCellDef, TableLoadEvent } from 'ashen-ui/table';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
+import { Paginator, PaginatorReport } from 'ashen-ui/paginator';
+import { take } from 'rxjs';
 
 import { ProductionsService } from '../../../../core/services';
 import { Paginated, Production } from '../../../../core/models';
@@ -20,42 +19,39 @@ import { translocoEscape } from '../../../../core/utils';
   selector: 'app-productions',
   templateUrl: './productions.component.html',
   styleUrls: ['./productions.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, ButtonModule, TableModule, SharedModule, ConfirmDialogModule],
+  imports: [TranslocoDirective, InputText, Button, SnTable, TableColumn, TableCellDef, Paginator, PaginatorReport],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductionsComponent implements OnInit, OnDestroy {
-  @ViewChild('productionTable') productionTable?: Table;
   loadingProductionList: boolean = false;
   rowsPerPage: number = 10;
   productionList?: Paginated<Production>;
-  selectedProductions?: Production[];
+  selectedProductions: Production[] = [];
+  searchQuery = '';
+  lastLoadEvent?: TableLoadEvent;
+  readonly rowKey = (item: any) => item?._id;
 
   constructor(private ref: ChangeDetectorRef,
-    public dialogService: DialogService, private confirmationService: ConfirmationService,
-    private productionsService: ProductionsService, private translocoService: TranslocoService) { }
+    public dialogService: DialogService, private productionsService: ProductionsService, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
+    this.loadProductions();
   }
 
-  loadProductions(): void {
+  loadProductions(event?: TableLoadEvent): void {
+    if (event) this.lastLoadEvent = event;
     const params: PaginateProductionsDto = {};
-    if (this.productionTable) {
-      params.limit = this.productionTable.rows || 0;
-      params.page = this.productionTable.first ? this.productionTable.first / params.limit + 1 : 1;
-      const sortOrder = this.productionTable.sortOrder === -1 ? 'desc' : 'asc';
-      if (this.productionTable.sortField) {
-        params.sort = `${sortOrder}(${this.productionTable.sortField})`;
-      } else {
-        params.sort = 'desc(createdAt)';
-      }
-      if (this.productionTable.filters['name'] && !Array.isArray(this.productionTable.filters['name'])) {
-        (params.search = this.productionTable.filters['name'].value);
-      }
+    const e = this.lastLoadEvent;
+    if (e) {
+      params.limit = e.rows;
+      params.page = e.page + 1;
+      params.sort = e.sortField ? `${e.sortOrder || 'asc'}(${e.sortField})` : 'desc(createdAt)';
     } else {
       params.page = 1;
       params.limit = this.rowsPerPage;
       params.sort = 'desc(createdAt)';
     }
+    if (this.searchQuery) params.search = this.searchQuery;
     this.loadingProductionList = true;
     this.productionsService.findPage(params).subscribe({
       next: (productionList) => {
@@ -68,12 +64,8 @@ export class ProductionsComponent implements OnInit, OnDestroy {
   showCreateProductionDialog(): void {
     const dialogRef = this.dialogService.open(CreateProductionComponent, {
       width: '500px',
-      modal: true,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' },
-      dismissableMask: true
     });
-    dialogRef.onClose.pipe(first()).subscribe((result: boolean) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((result: any) => {
       if (!result) return;
       this.loadProductions();
     });
@@ -83,12 +75,8 @@ export class ProductionsComponent implements OnInit, OnDestroy {
     const dialogRef = this.dialogService.open(UpdateProductionComponent, {
       data: { ...production },
       width: '500px',
-      modal: true,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' },
-      dismissableMask: true
     });
-    dialogRef.onClose.pipe(first()).subscribe((result: boolean) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((result: any) => {
       if (!result) return;
       this.loadProductions();
     });
@@ -96,31 +84,28 @@ export class ProductionsComponent implements OnInit, OnDestroy {
 
   showDeleteProductionDialog(production: Production): void {
     const safeProductionName = translocoEscape(production.name);
-    this.confirmationService.confirm({
+    this.dialogService.confirm({
       message: this.translocoService.translate('admin.productions.deleteConfirmation', { name: safeProductionName }),
       header: this.translocoService.translate('admin.productions.deleteConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => this.removeProduction(production._id)
-    });
+      icon: 'delete',
+      severity: 'error'
+    }).subscribe((accepted: boolean) => {
+      if (!accepted) return;
+      this.removeProduction(production._id);
+    })
   }
 
   removeProduction(id: string): void {
     this.productionsService.remove(id).subscribe().add(() => this.loadProductions());
   }
 
-  onPage() {
-    this.productionTable?.el.nativeElement.scrollIntoView();
-  }
-
-  trackId(index: number, item: any): any {
-    return item?._id;
+  onSearch(query: string): void {
+    this.searchQuery = query;
+    this.lastLoadEvent = undefined;
+    this.loadProductions();
   }
 
   ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 
 }

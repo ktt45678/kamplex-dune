@@ -1,7 +1,9 @@
+@reference "tailwindcss";
+
 /* Media time slider */
 media-time-slider {
   --media-slider-height: 16px;
-  @apply tw-w-full tw-mx-4;
+  @apply w-full mx-4;
 }
 
 /* PLay/pause button */
@@ -16,8 +18,12 @@ media-time-slider {
 }
 
 /* Volume controls */
+.player-volume-area > media-volume-slider {
+  @apply w-0;
+}
+
 .player-volume-area.player-volume-area-active > media-volume-slider, media-volume-slider:focus-visible {
-  @apply tw-w-14;
+  @apply w-14;
 }
 
 .media-settings-button.media-settings-button-active > player-settings-icon > svg {

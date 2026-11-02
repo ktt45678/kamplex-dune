@@ -1,18 +1,18 @@
 @for (preset of presets(); track preset) {
-  <button slideMenuItemButton class="tw-w-full" (menuItemTriggered)="setPresetValue(preset)">
+  <button slideMenuItemButton class="w-full" (menuItemTriggered)="setPresetValue(preset)">
     @if (selectedPresetValue() === preset) {
       <i role="checkbox" class="ms ms-icon-sm ms-check"></i>
     } @else {
-      <span class="tw-w-5 tw-mr-3"></span>
+      <span class="w-5 mr-3"></span>
     }
     <span>{{ preset }}%</span>
   </button>
 }
-<div slideMenuItemButton class="tw-block tw-w-full">
-  <div class="tw-flex tw-w-full tw-items-center tw-gap-3">
-    <span class="tw-w-14 tw-shrink-0">{{ customValue() }}%</span>
-    <p-sliderAlt class="tw-w-full" [ngModel]="customValue()"
-      [min]="min()" [max]="max()" [step]="step()" (onChange)="setCustomValue($event.value)">
-    </p-sliderAlt>
+<div slideMenuItemButton class="block w-full">
+  <div class="flex w-full items-center gap-3">
+    <span class="w-14 shrink-0">{{ customValue() }}%</span>
+    <sn-slider class="w-full" [value]="customValue()" [showValue]="false"
+      [min]="min()" [max]="max()" [step]="step()" (valueChange)="setCustomValue($event)">
+    </sn-slider>
   </div>
 </div>

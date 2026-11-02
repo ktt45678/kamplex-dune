@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { map } from 'rxjs';
 
 import { CursorPageHistoryDto, FindWatchTimeDto, UpdateHistoryDto, UpdateWatchTimeDto } from '../dto/history';
-import { History, HistoryGroupable, HistoryWatchTime, CursorPaginated } from '../models';
+import { CursorPageHistory, History, HistoryWatchTime } from '../models';
 import { StorageKey } from '../enums';
 
 @Injectable()
@@ -24,7 +25,15 @@ export class HistoryService {
       mediaAdult && (params['mediaAdult'] = mediaAdult);
       mediaGenres && (params['mediaGenres'] = mediaGenres);
     }
-    return this.http.get<CursorPaginated<HistoryGroupable>>('history', { params });
+    return this.http.get<CursorPageHistory>('history', { params }).pipe(map(data => {
+      data.results.forEach(result => {
+        const mapMedia = data.mediaList.find(m => m._id === <string><unknown>result.media);
+        if (mapMedia)
+          result.media = mapMedia;
+      });
+      data.mediaList = [];
+      return data;
+    }));
   }
 
   update(id: string, updateHistoryDto: UpdateHistoryDto) {
@@ -41,8 +50,10 @@ export class HistoryService {
     return this.http.patch<History>('history/watch_time', updateWatchTimeDto);
   }
 
-  remove(id: string) {
-    return this.http.delete(`history/${id}`);
+  remove(id: string, date?: string) {
+    const params: { [key: string]: any } = {};
+    date && (params['date'] = date);
+    return this.http.delete(`history/${id}`, { params });
   }
 
   updateLocal(updateHistoryDto: UpdateWatchTimeDto) {
@@ -63,11 +74,9 @@ export class HistoryService {
 
   updateToServer() {
     const historyList = this.getLocalHistory();
-    for (let i = 0; i < historyList.length; i++) {
+    for (let i = 0; i < historyList.length; i++)
       this.updateWatchTime(historyList[i]).subscribe();
-      historyList.splice(i, 1);
-    }
-    localStorage.setItem(StorageKey.LOCAL_HISTORY_STORE, JSON.stringify(historyList));
+    localStorage.setItem(StorageKey.LOCAL_HISTORY_STORE, JSON.stringify([]));
   }
 
   private getLocalHistory() {

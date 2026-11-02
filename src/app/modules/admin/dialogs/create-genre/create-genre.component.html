@@ -1,21 +1,19 @@
 <ng-container *transloco="let t">
-  <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center tw-mb-4">{{ t('admin.createGenre.formHeader') }}</h3>
+  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('admin.createGenre.formHeader') }}</h3>
   <form [formGroup]="createGenreForm" formHandler (ngSubmit)="onCreateGenreFormSubmit()">
-    <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{ t('admin.createGenre.name')
+    <label for="name" class="inline-block text-base font-medium mb-1.5">{{ t('admin.createGenre.name')
       }}</label>
-    <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error" pInputText
-      autofocus>
-    <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
-      [invalidControl]="createGenreForm.controls.name">{{ createGenreForm.controls.name.errors
-      | firstErrorKey:'createGenre':'name' }}</small>
-    <div class="tw-flex tw-mt-4">
-      <div class="tw-ml-auto">
-        <button pButton type="button" [label]="t('admin.createGenre.cancel')" (click)="onCreateGenreFormCancel()"
-          class="p-button-text p-button-secondary p-button-sm">
-        </button>
-        <button pButton type="submit" [label]="t('admin.createGenre.submit')" class="p-button p-button-sm tw-ml-1"
-          [disabled]="createGenreForm.disabled">
-        </button>
+    <sn-form-field subscriptSizing="fixed" class="w-full">
+      <input formControlName="name" class="w-full" id="name" type="text" aria-describedby="name-error" snInputText
+        autofocus>
+      <sn-error>{{ createGenreForm.controls.name.errors | firstErrorKey:'createGenre':'name' }}</sn-error>
+    </sn-form-field>
+    <div class="flex mt-4">
+      <div class="ml-auto">
+        <button snButton type="button" (click)="onCreateGenreFormCancel()" variant="text" color="secondary"
+          size="sm">{{ t('admin.createGenre.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="createGenreForm.disabled"
+          size="sm">{{ t('admin.createGenre.submit') }}</button>
       </div>
     </div>
   </form>

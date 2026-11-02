@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, inject, Component } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
+import { DialogFooter, SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
@@ -25,7 +26,7 @@ interface UpdateBirthdateForm {
   selector: 'app-update-birthdate',
   templateUrl: './update-birthdate.component.html',
   styleUrls: ['./update-birthdate.component.scss'],
-  imports: [DynamicDialogModule, TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DropdownModule, DisabledControlDirective, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Select, ListOption, DisabledControlDirective, InvalidControlDirective, Button, FirstErrorKeyPipe, DialogFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -35,14 +36,16 @@ export class UpdateBirthdateComponent {
   months: DropdownOptionDto[];
   years: DropdownOptionDto[];
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef,
-    private config: DynamicDialogConfig<UserDetails>, private usersService: UsersService,
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<UserDetails>(SN_DIALOG_DATA);
+
+  constructor(private ref: ChangeDetectorRef, private usersService: UsersService,
     private itemDataService: ItemDataService, private destroyService: DestroyService) {
     this.updateBirthdateForm = new FormGroup<UpdateBirthdateForm>({
       birthdate: new FormGroup<ShortDateForm>({
-        day: new FormControl(this.config.data!.birthdate?.day || null),
-        month: new FormControl(this.config.data!.birthdate?.month || null),
-        year: new FormControl(this.config.data!.birthdate?.year || null)
+        day: new FormControl(this.data.birthdate?.day || null),
+        month: new FormControl(this.data.birthdate?.month || null),
+        year: new FormControl(this.data.birthdate?.year || null)
       }, {
         validators: shortDate('day', 'month', 'year', true, new Date()),
         updateOn: 'change'
@@ -59,7 +62,7 @@ export class UpdateBirthdateComponent {
     const formValue = this.updateBirthdateForm.getRawValue();
     const { day, month, year } = formValue.birthdate;
     const birthdate = (day != undefined && month != undefined && year != undefined) ? { day, month, year } : null;
-    this.usersService.update(this.config.data!._id, { birthdate })
+    this.usersService.update(this.data._id, { birthdate })
       .pipe(takeUntil(this.destroyService)).subscribe({
         next: (user) => this.dialogRef.close(user.birthdate),
         error: () => {

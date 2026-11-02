@@ -1,21 +1,19 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2, ViewContainerRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ConfirmationService, SharedModule } from 'primeng/api';
-import { DialogService } from 'primeng/dynamicdialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TooltipModule } from 'primeng/tooltip';
-import { TableModule } from 'primeng/table';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { TableStyle } from 'ashen-ui/table';
+import { SelectButton, SelectOption } from 'ashen-ui/select-button';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { Button } from 'ashen-ui/button';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
-import { first, takeUntil } from 'rxjs';
+import { take, takeUntil } from 'rxjs';
 
-import { CursorPaginated, Playlist, PlaylistDetails, UserDetails } from '../../../../core/models';
+import { CursorPaginated, Playlist, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, PlaylistsService } from '../../../../core/services';
-import { track_Id, translocoEscape } from '../../../../core/utils';
+import { translocoEscape } from '../../../../core/utils';
 import { MediaVisibility } from '../../../../core/enums';
 import { AddAllToPlaylistComponent } from '../../../../shared/dialogs/add-all-to-playlist';
 import { PlaylistSettingsComponent } from '../../../../shared/dialogs/playlist-settings';
@@ -25,6 +23,7 @@ import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom
 import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
 import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
 import { PlaylistCardComponent } from '../../components/playlist-card';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 import { CreatePlaylistComponent } from '../../dialogs/create-playlist';
 
 @Component({
@@ -32,12 +31,11 @@ import { CreatePlaylistComponent } from '../../dialogs/create-playlist';
   selector: 'app-playlists',
   templateUrl: './playlists.component.html',
   styleUrls: ['./playlists.component.scss'],
-  imports: [TranslocoDirective, ButtonModule, SelectButtonModule, InfiniteScrollDirective, PlaylistCardComponent, TableModule, SharedModule, LazyLoadImageModule, TooltipModule, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, Button, SelectButton, SelectOption, InfiniteScrollDirective, PlaylistCardComponent, SkeletonComponent, TableStyle, LazyLoadImageModule, Tooltip, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, DecimalPipe, DateAltPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [PlaylistsService, DestroyService]
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
-  track_Id = track_Id;
   MediaVisibility = MediaVisibility;
   loadingPlaylists: boolean = false;
   loadingMorePlaylists: boolean = false;
@@ -48,9 +46,9 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   listViewMode: 1 | 2 = 1;
   userId: string | null = null;
 
-  constructor(private ref: ChangeDetectorRef, private viewContainerRef: ViewContainerRef, private renderer: Renderer2,
+  constructor(private ref: ChangeDetectorRef,
     private route: ActivatedRoute, private router: Router, private dialogService: DialogService,
-    private confirmationService: ConfirmationService, private translocoService: TranslocoService, private authService: AuthService,
+    private translocoService: TranslocoService, private authService: AuthService,
     private playlistsService: PlaylistsService, private destroyService: DestroyService) {
     this.skeletonArray = new Array(this.playlistLimit);
   }
@@ -58,7 +56,7 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.route.parent?.paramMap.pipe(takeUntil(this.destroyService)).subscribe(params => {
       this.userId = params.get('id');
-      this.loadPlaylists();
+      this.loadPlaylists(true);
     });
     this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe(user => {
       this.currentUser = user;
@@ -110,12 +108,8 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   showCreatePlaylistDialog() {
     const dialogRef = this.dialogService.open(CreatePlaylistComponent, {
       width: '500px',
-      modal: true,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' },
-      dismissableMask: true
     });
-    dialogRef.onClose.pipe(first()).subscribe((result: PlaylistDetails) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((result: any) => {
       if (!result || !this.playlistList) return;
       this.playlistList.results.unshift({
         _id: result._id,
@@ -138,10 +132,6 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
       data: { ...playlist },
       header: this.translocoService.translate('media.playlists.addAllToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm',
-      viewContainerRef: this.viewContainerRef
     });
   }
 
@@ -150,13 +140,8 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
       data: { ...playlist },
       header: this.translocoService.translate('media.playlists.settings'),
       width: '720px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm',
-      minimal: true,
-      viewContainerRef: this.viewContainerRef
     });
-    dialogRef.onClose.pipe(first()).subscribe((updatedPlaylist?: PlaylistDetails) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((updatedPlaylist: any) => {
       if (!updatedPlaylist) return;
       Object.assign(playlist, {
         _id: updatedPlaylist._id,
@@ -179,12 +164,13 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
 
   showDeletePlaylistDialog(playlist: Playlist): void {
     const safePlaylistName = translocoEscape(playlist.name);
-    this.confirmationService.confirm({
+    this.dialogService.confirm({
       message: this.translocoService.translate('users.playlist.deleteConfirmation', { name: safePlaylistName }),
       header: this.translocoService.translate('users.playlist.deleteConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => this.deletePlaylist(playlist)
+      icon: 'delete',
+      severity: 'error'
+    }).pipe(take(1)).subscribe(confirmed => {
+      if (confirmed) this.deletePlaylist(playlist);
     });
   }
 
@@ -198,8 +184,5 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 }

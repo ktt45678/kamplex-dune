@@ -1,21 +1,19 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ConfirmationService, SharedModule } from 'primeng/api';
-import { DialogService } from 'primeng/dynamicdialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TableModule } from 'primeng/table';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { TableStyle } from 'ashen-ui/table';
+import { Toggle } from 'ashen-ui/toggle';
+import { SelectButton, SelectOption } from 'ashen-ui/select-button';
+import { Button } from 'ashen-ui/button';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
-import { takeUntil } from 'rxjs';
+import { take, takeUntil } from 'rxjs';
 
 import { CursorPaginated, Media, RatingDetails, UserDetails } from '../../../../core/models';
 import { AuthService, DestroyService, RatingsService } from '../../../../core/services';
-import { track_Id, translocoEscape } from '../../../../core/utils';
+import { translocoEscape } from '../../../../core/utils';
 import { StarRatingComponent } from '../../../../shared/components/star-rating';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
@@ -25,18 +23,18 @@ import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/men
 import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
 import { AppOverlayOrigin, AppConnectedOverlay } from '../../../../shared/directives/overlay-panel/overlay-panel/overlay-panel.directive';
 import { RatingCardComponent } from '../../components/rating-card/rating-card.component';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 
 @Component({
   standalone: true,
   selector: 'app-rated',
   templateUrl: './rated.component.html',
   styleUrls: ['./rated.component.scss'],
-  imports: [TranslocoDirective, ButtonModule, AppOverlayOrigin, SelectButtonModule, ReactiveFormsModule, FormsModule, AppConnectedOverlay, InputSwitchModule, InfiniteScrollDirective, RatingCardComponent, TableModule, SharedModule, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, ConfirmDialogModule, DateAltPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, Button, AppOverlayOrigin, SelectButton, SelectOption, ReactiveFormsModule, FormsModule, AppConnectedOverlay, Toggle, InfiniteScrollDirective, RatingCardComponent, SkeletonComponent, TableStyle, LazyLoadImageModule, StarRatingComponent, RouterLink, MenuTriggerDirective, MenuDirective, MenuItemDirective, DateAltPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [RatingsService, DestroyService]
 })
 export class RatedComponent implements OnInit, OnDestroy {
-  track_Id = track_Id;
   loadingRatings: boolean = false;
   loadingMoreRatings: boolean = false;
   displaySettings: boolean = false;
@@ -50,7 +48,7 @@ export class RatedComponent implements OnInit, OnDestroy {
 
   constructor(private ref: ChangeDetectorRef, private renderer: Renderer2, private translocoService: TranslocoService,
     private route: ActivatedRoute, private router: Router, private dialogService: DialogService,
-    private confirmationService: ConfirmationService, private authService: AuthService,
+    private authService: AuthService,
     private ratingsService: RatingsService, private destroyService: DestroyService) {
     this.skeletonArray = new Array(this.ratingLimit);
   }
@@ -58,7 +56,7 @@ export class RatedComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.route.parent?.paramMap.pipe(takeUntil(this.destroyService)).subscribe(params => {
       this.userId = params.get('id');
-      this.loadRatings();
+      this.loadRatings(true);
     });
     this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe(user => {
       this.currentUser = user;
@@ -115,9 +113,6 @@ export class RatedComponent implements OnInit, OnDestroy {
       data: { ...media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
@@ -138,12 +133,13 @@ export class RatedComponent implements OnInit, OnDestroy {
 
   showDeleteRatingDialog(rating: RatingDetails): void {
     const safeMediaName = translocoEscape(rating.media.title);
-    this.confirmationService.confirm({
+    this.dialogService.confirm({
       message: this.translocoService.translate('users.rating.deleteConfirmation', { name: safeMediaName }),
       header: this.translocoService.translate('users.rating.deleteConfirmationHeader'),
-      icon: 'ms ms-delete',
-      defaultFocus: 'reject',
-      accept: () => this.deleteRating(rating)
+      icon: 'delete',
+      severity: 'error'
+    }).pipe(take(1)).subscribe(confirmed => {
+      if (confirmed) this.deleteRating(rating);
     });
   }
 
@@ -157,8 +153,5 @@ export class RatedComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 }

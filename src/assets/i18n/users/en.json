@@ -22,9 +22,12 @@
     "emptyHistory": "Nothing was recorded",
     "pauseHistory": "Pause updating",
     "unpauseHistory": "Resume updating",
-    "delete": "Delete",
+    "delete": "Remove from history",
+    "deleteDay": "Remove from this day",
+    "deleteYear": "Remove from this year",
     "deleteConfirmationHeader": "Delete History",
-    "deleteConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong> from your history? This action cannot be undone."
+    "deleteConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong> from your history on all days? This action cannot be undone.",
+    "deleteDayConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong> from your history on <strong>{{ date }}</strong>? This action cannot be undone."
   },
   "historyTable": {
     "title": "Title",

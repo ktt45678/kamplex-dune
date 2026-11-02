@@ -42,6 +42,11 @@
               "src/manifest.webmanifest"
             ],
             "styles": [
+              "src/assets/css/tailwindcss/tailwind.css",
+              "node_modules/ashen-ui/styles/index.css",
+              "src/assets/css/theme/kamplex-theme.scss",
+              "node_modules/@fontsource-variable/noto-sans/index.css",
+              "node_modules/@fontsource/noto-sans-jp/400.css",
               "src/styles.scss"
             ],
             "scripts": [],
@@ -116,6 +121,11 @@
               "src/manifest.webmanifest"
             ],
             "styles": [
+              "src/assets/css/tailwindcss/tailwind.css",
+              "node_modules/ashen-ui/styles/index.css",
+              "src/assets/css/theme/kamplex-theme.scss",
+              "node_modules/@fontsource-variable/noto-sans/index.css",
+              "node_modules/@fontsource/noto-sans-jp/400.css",
               "src/styles.scss"
             ],
             "scripts": [],

@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChil
 import { NgClass } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
+import { FormField, FormFieldLabel, FormFieldError } from 'ashen-ui/form-field';
+import { ProgressBar } from 'ashen-ui/progress-bar';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RecaptchaComponent, RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
@@ -16,7 +17,6 @@ import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thum
 import { SubstringPipe } from '../../../../shared/pipes/string-pipe/substring/substring.pipe';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
 import { AvatarComponent } from '../../../../shared/components/avatar/avatar.component';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
 import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
@@ -33,7 +33,7 @@ interface SignInForm {
   selector: 'app-sign-in',
   templateUrl: './sign-in.component.html',
   styleUrls: ['./sign-in.component.scss'],
-  imports: [TranslocoDirective, ProgressBarModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, RecaptchaModule, RecaptchaFormsModule, ButtonModule, RouterLink, LazyLoadImageModule, AvatarComponent, FirstErrorKeyPipe, SubstringPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, RecaptchaModule, RecaptchaFormsModule, Button, RouterLink, LazyLoadImageModule, AvatarComponent, FirstErrorKeyPipe, SubstringPipe, ThumbhashUrlPipe, FormFieldError],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })

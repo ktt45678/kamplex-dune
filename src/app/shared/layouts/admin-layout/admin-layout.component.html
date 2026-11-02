@@ -1,57 +1,72 @@
-<p-tabMenu [model]="tabMenuItems" [scrollable]="true" class="md:tw-hidden"></p-tabMenu>
-<div class="tw-max-w-8xl tw-mx-auto">
-  <div class="tw-flex tw-my-4">
-    <div class="tw-w-60 tw-rounded-md tw-min-h-screen tw-hidden md:tw-block">
-      <p-menu [model]="sideBarItems" styleClass="tw-w-full tw-h-full tw-border-0 tw-rounded-md"></p-menu>
+<ng-container *transloco="let t">
+  <nav snTabNav class="md:hidden">
+    <a snTabLink routerLink="/admin/media" routerLinkActive>{{ t('admin.menu.media') }}</a>
+    <a snTabLink routerLink="/admin/genres" routerLinkActive>{{ t('admin.menu.genres') }}</a>
+    <a snTabLink routerLink="/admin/productions" routerLinkActive>{{ t('admin.menu.productions') }}</a>
+    <a snTabLink routerLink="/admin/users" routerLinkActive>{{ t('admin.menu.users') }}</a>
+    <a snTabLink routerLink="/admin/roles" routerLinkActive>{{ t('admin.menu.roles') }}</a>
+    <a snTabLink routerLink="/admin/audit-log" routerLinkActive>{{ t('admin.menu.auditLog') }}</a>
+    <a snTabLink routerLink="/admin/settings" routerLinkActive>{{ t('admin.menu.settings') }}</a>
+  </nav>
+  <div class="max-w-8xl mx-auto">
+    <div class="flex my-4">
+      <div class="w-60 rounded-md min-h-screen hidden md:block">
+        <nav snTabNav orientation="vertical" class="h-full">
+          <a snTabLink routerLink="/admin/media" routerLinkActive>{{ t('admin.menu.media') }}</a>
+          <a snTabLink routerLink="/admin/genres" routerLinkActive>{{ t('admin.menu.genres') }}</a>
+          <a snTabLink routerLink="/admin/productions" routerLinkActive>{{ t('admin.menu.productions') }}</a>
+          <hr class="my-2 border-neutral-700">
+          <a snTabLink routerLink="/admin/users" routerLinkActive>{{ t('admin.menu.users') }}</a>
+          <a snTabLink routerLink="/admin/roles" routerLinkActive>{{ t('admin.menu.roles') }}</a>
+          <hr class="my-2 border-neutral-700">
+          <a snTabLink routerLink="/admin/audit-log" routerLinkActive>{{ t('admin.menu.auditLog') }}</a>
+          <a snTabLink routerLink="/admin/settings" routerLinkActive>{{ t('admin.menu.settings') }}</a>
+        </nav>
+      </div>
+      <div class="w-full md:w-[calc(100%-10rem)]">
+        <router-outlet></router-outlet>
+      </div>
     </div>
-    <div class="tw-w-full md:tw-w-[calc(100%-10rem)]">
-      <router-outlet></router-outlet>
-    </div>
-  </div>
-  <ng-container *transloco="let t">
-    <div [hidden]="!(displayQueue | async)"
-      class="tw-fixed tw-bottom-0 tw-right-0 sm:tw-right-8 tw-w-[28rem] tw-max-w-md tw-z-10">
-      <p-panel [toggleable]="true" expandIcon="ms ms-expand-less" collapseIcon="ms ms-expand-more" iconPos="end"
-        styleClass="p-panel-header-neutral p-panel-content-neutral p-panel-icons-rtl p-panel-content-p-0">
-        <ng-template pTemplate="header">
-          {{ t('admin.uploadQueue.uploading', { fileCount: totalUploading }) }}
-        </ng-template>
-        <ng-template pTemplate="icons">
-          <button pButton class="p-panel-header-icon p-link tw-ml-2" icon="ms ms-close" (click)="hideUploadQueue()">
+    <div [hidden]="!(displayQueue | async)" class="fixed bottom-0 right-0 sm:right-8 w-md max-w-md z-10">
+      <sn-panel [toggleable]="true">
+        <span snPanelTitle>{{ t('admin.uploadQueue.uploading', { fileCount: totalUploading }) }}</span>
+        <span snPanelActions>
+          <button snButton class="ml-2" icon="close" (click)="hideUploadQueue()" shape="pill" variant="text"
+            color="none" iconOnly>
           </button>
-        </ng-template>
+        </span>
         @if (totalUploading) {
           @if ((timeRemaining | async); as _timeRemaining) {
             @if (_timeRemaining | time; as durationRemaining) {
-              <p class="tw-px-4 tw-py-2 tw-text-base tw-text-right">{{ t('admin.uploadQueue.remaining', { time:
+              <p class="px-4 py-2 text-base text-right">{{ t('admin.uploadQueue.remaining', { time:
                 durationRemaining }) }}</p>
             } @else {
-              <p class="tw-px-4 tw-py-2 tw-text-base tw-text-right">{{ t('admin.uploadQueue.finishing') }}</p>
+              <p class="px-4 py-2 text-base text-right">{{ t('admin.uploadQueue.finishing') }}</p>
             }
           } @else {
-            <p class="tw-px-4 tw-py-2 tw-text-base tw-text-right">{{ t('admin.uploadQueue.preparing') }}</p>
+            <p class="px-4 py-2 text-base text-right">{{ t('admin.uploadQueue.preparing') }}</p>
           }
         } @else {
-          <p class="tw-px-4 tw-py-2 tw-text-base tw-text-right">{{ t('admin.uploadQueue.allFilesUploaded') }}</p>
+          <p class="px-4 py-2 text-base text-right">{{ t('admin.uploadQueue.allFilesUploaded') }}</p>
         }
-        <div class="p-scrollbar tw-max-h-64 tw-overflow-y-auto">
-          @for (upload of uploadQueue; track trackId($index, upload)) {
+        <div class="sn-scrollbar max-h-64 overflow-y-auto">
+          @for (upload of uploadQueue; track upload.id) {
             <div
-              class="tw-flex tw-items-center tw-px-4 tw-py-2 hover:tw-bg-neutral-700 tw-transition-colors tw-duration-200 tw-delay-75 hover:tw-transition-none">
-              <p class="tw-truncate tw-flex-1 tw-text-base tw-mr-2">{{ upload.file.name }}</p>
-              <div class="tw-relative tw-ml-auto tw-w-30px tw-h-30px">
-                <app-circular-progress class="tw-absolute tw-absolute-center" [percent]="upload.progress" [radius]="15"
+              class="flex items-center px-4 py-2 hover:bg-neutral-700 transition-colors duration-200 delay-75 hover:transition-none">
+              <p class="truncate flex-1 text-base mr-2">{{ upload.file.name }}</p>
+              <div class="relative ml-auto w-30px h-30px">
+                <app-circular-progress class="absolute absolute-center" [percent]="upload.progress" [radius]="15"
                   [strokeWidth]="5">
                 </app-circular-progress>
-                <button pButton type="text"
-                  class="p-button-success p-button-rounded p-button-xs tw-absolute tw-absolute-center tw-z-20 tw-opacity-0 hover:tw-opacity-100 tw-transition-opacity tw-duration-200"
-                  icon="ms ms-close" (click)="cancelUpload(upload)">
+                <button snButton type="text"
+                  class="size-30px absolute absolute-center z-20 opacity-0 hover:opacity-100 transition-opacity duration-200"
+                  icon="close" (click)="cancelUpload(upload)" color="success" shape="pill" size="xs" iconOnly>
                 </button>
               </div>
             </div>
           }
         </div>
-      </p-panel>
+      </sn-panel>
     </div>
-  </ng-container>
-</div>
+  </div>
+</ng-container>

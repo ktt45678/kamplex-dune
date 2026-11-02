@@ -1,323 +1,324 @@
 <ng-container *transloco="let t; loadingTpl: loadingMediaTpl">
   @if (media) {
     @if (media.thumbnailBackdropUrl) {
-      <div role="banner" aria-label="Background" class="tw-relative tw-w-full tw-h-72 sm:tw-h-80 tw-bg-cover tw-bg-no-repeat
-      [background-position-x:50%] [background-position-y:35%] before:tw-absolute before:tw-inset-y-0 before:tw-w-full
-    before:tw-bg-zinc-900/75 -tw-z-1" [lazyLoad]="media.thumbnailBackdropUrl"
+      <div role="banner" aria-label="Background"
+        class="relative w-full h-72 sm:h-80 bg-cover bg-no-repeat [background-position-x:50%] [background-position-y:35%] before:absolute before:inset-y-0 before:w-full before:bg-zinc-900/75 -z-1"
+        [lazyLoad]="media.thumbnailBackdropUrl"
         [ngStyle]="{ 'background-color': media.backdropColor ? '#' + (media.backdropColor | toString:16) : '#212121' }">
       </div>
     } @else {
-      <div role="banner" aria-label="Empty background" class="tw-bg-neutral-850 tw-w-full tw-h-72 sm:tw-h-80 -tw-z-1">
+      <div role="banner" aria-label="Empty background" class="bg-neutral-850 w-full h-72 sm:h-80 -z-1">
       </div>
     }
-    <div class="tw-mb-8 tw-max-w-7xl tw-mx-auto">
-      <div class="tw-mx-2 md:tw-mx-8">
-        <div class="tw-flex tw-items-center sm:tw-items-start">
-          <div class="tw-w-2/5 sm:tw-w-1/5 tw-mx-2 md:tw-mx-4 tw-max-w-115px sm:tw-max-w-none -tw-mt-64 sm:-tw-mt-56">
+    <div class="mb-8 max-w-7xl mx-auto">
+      <div class="mx-2 md:mx-8">
+        <div class="flex items-center sm:items-start">
+          <div class="w-2/5 sm:w-1/5 mx-2 md:mx-4 max-w-115px sm:max-w-none -mt-64 sm:-mt-56">
             <!-- Poster -->
-            <div class="tw-aspect-w-2 tw-aspect-h-3 tw-rounded-lg tw-overflow-hidden">
+            <div class="aspect-w-2 aspect-h-3 rounded-lg overflow-hidden">
               @if (media.thumbnailPosterUrl) {
-                <img class="tw-object-cover" [lazyLoad]="media.thumbnailPosterUrl"
+                <img class="object-cover" [lazyLoad]="media.thumbnailPosterUrl"
                   [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
                   errorImage="assets/images/media-poster-md.png">
               } @else {
-                <img class="tw-object-cover" lazyLoad="assets/images/media-poster-md.png"
+                <img class="object-cover" lazyLoad="assets/images/media-poster-md.png"
                   defaultImage="assets/images/media-poster-sm.png" [alt]="media.title">
               }
             </div>
             @if (!isMobile) {
               <ng-container [ngTemplateOutlet]="mediaActions"
-                [ngTemplateOutletContext]="{ actionsStyleClass: 'tw-mt-2' }"></ng-container>
+                [ngTemplateOutletContext]="{ actionsStyleClass: 'mt-2' }"></ng-container>
             }
           </div>
-          <div class="tw-w-3/5 sm:tw-w-4/5 tw-ml-2 sm:tw-ml-4">
-            <div class="sm:tw-h-76 sm:tw-flex sm:tw-items-end -tw-mt-52 sm:-tw-mt-76">
+          <div class="w-3/5 sm:w-4/5 ml-2 sm:ml-4">
+            <div class="sm:h-76 sm:flex sm:items-end -mt-52 sm:-mt-76">
               <!-- Primary info -->
-              <div class="tw-text-white tw-mb-4">
-                <p class="tw-text-2xl sm:tw-text-3xl md:tw-text-4xl tw-font-bold tw-mt-2
-                  tw-leading-6 tw-line-clamp-5" [appTextResize]="media.title" [resizeOptions]="titleResizes">{{
+              <div class="text-white mb-4">
+                <p class="text-2xl sm:text-3xl md:text-4xl font-bold mt-2 md:leading-10 line-clamp-5"
+                  [appTextResize]="media.title" [resizeOptions]="titleResizes">{{
                     media.title }}</p>
                 @if (media.originalTitle) {
-                  <p class="tw-text-lg sm:tw-text-xl md:tw-text-2xl tw-mt-1 tw-line-clamp-2"
-                    [appTextResize]="media.originalTitle" [resizeOptions]="originalTitleResizes">{{ media.originalTitle
+                  <p class="text-lg sm:text-xl md:text-2xl mt-1 line-clamp-2" [appTextResize]="media.originalTitle"
+                    [resizeOptions]="originalTitleResizes">{{ media.originalTitle
                     }}</p>
                 }
-                <div class="tw-flex max-xs:tw-flex-wrap tw-text-base xs:tw-text-xl 2md:tw-text-2xl tw-mt-1 xs:tw-mt-2">
-                  <p class="max-xs:tw-w-full [&>*]:tw-align-middle">
-                    <i class="ms ms-star tw-text-xl xs:tw-text-2xl 2md:tw-text-3xl tw-text-yellow-500 -tw-mt-0.5"></i>
-                    <span class="tw-font-medium tw-ml-1.5">{{ media.ratingAverage }}</span>
+                <div class="flex max-xs:flex-wrap text-base xs:text-xl 2md:text-2xl mt-1 xs:mt-2">
+                  <p class="max-xs:w-full *:align-middle">
+                    <i class="ms ms-star text-xl xs:text-2xl 2md:text-3xl text-yellow-500 -mt-0.5"></i>
+                    <span class="font-medium ml-1.5">{{ media.ratingAverage }}</span>
                   </p>
-                  <p class="xs:tw-ml-4 max-xs:tw-w-full [&>*]:tw-align-middle">
-                    <i class="ms ms-visibility tw-text-xl xs:tw-text-2xl 2md:tw-text-3xl tw-text-green-500"></i>
-                    <span class="tw-font-medium tw-ml-1.5">{{ media.views | number }}</span>
+                  <p class="xs:ml-4 max-xs:w-full *:align-middle">
+                    <i class="ms ms-visibility text-xl xs:text-2xl 2md:text-3xl text-green-500"></i>
+                    <span class="font-medium ml-1.5">{{ media.views | number }}</span>
                   </p>
                 </div>
                 @if (!isMobile) {
-                  <div class="tw-flex tw-text-sm md:tw-text-base tw-mt-2">
+                  <div class="flex text-sm md:text-base mt-2">
                     <ng-container [ngTemplateOutlet]="mediaDetails2"></ng-container>
                   </div>
                 }
                 @if (!isMobile) {
                   <ng-container [ngTemplateOutlet]="genreList"
-                    [ngTemplateOutletContext]="{ genreListStyleClass: 'tw-mt-4' }">
+                    [ngTemplateOutletContext]="{ genreListStyleClass: 'mt-4' }">
                   </ng-container>
                 }
               </div>
             </div>
             @if (!isMobile) {
-              <ng-container [ngTemplateOutlet]="mediaTabs" [ngTemplateOutletContext]="{ tabStyleClass: 'tw-text-lg' }">
+              <ng-container [ngTemplateOutlet]="mediaTabs" [ngTemplateOutletContext]="{ tabStyleClass: 'text-lg' }">
               </ng-container>
             }
           </div>
         </div>
         @if (isMobile) {
-          <div class="tw-text-white tw-text-sm tw-flex tw-mx-2 -tw-mt-8">
+          <div class="text-white text-sm flex mx-2 -mt-8">
             <ng-container [ngTemplateOutlet]="mediaDetails2"></ng-container>
           </div>
         }
         @if (isMobile) {
           <ng-container [ngTemplateOutlet]="mediaActions"
-            [ngTemplateOutletContext]="{ actionsStyleClass: 'tw-mt-4' }"></ng-container>
+            [ngTemplateOutletContext]="{ actionsStyleClass: 'mt-4' }"></ng-container>
           <ng-container [ngTemplateOutlet]="genreList"
-            [ngTemplateOutletContext]="{ genreListStyleClass: 'tw-mt-2' }"></ng-container>
-          <ng-container [ngTemplateOutlet]="mediaTabs"
-            [ngTemplateOutletContext]="{ tabStyleClass: 'tw-mt-4 tw-text-base' }"> </ng-container>
+            [ngTemplateOutletContext]="{ genreListStyleClass: 'mt-2' }"></ng-container>
+          <ng-container [ngTemplateOutlet]="mediaTabs" [ngTemplateOutletContext]="{ tabStyleClass: 'mt-4 text-base' }">
+          </ng-container>
         }
         <ng-template #mediaTabs let-tabStyleClass="tabStyleClass">
-          <p-tabView [styleClass]="tabStyleClass">
-            <p-tabPanel class="tw-text-white" [header]="t('media.details.information')">
-              <p class="tw-text-base sm:tw-text-lg tw-leading-5">{{
-                  t('media.details.overview') }}</p>
-              <p class="tw-text-gray-200 tw-text-base tw-mt-2">{{ media.overview }}</p>
-              <p class="tw-text-base tw-leading-5 tw-mt-4">
-                <span>{{ t('media.details.studios') }}: </span>
-                @if (media.studios.length) {
-                  @for (studio of media.studios; track track_Id($index, studio); let first = $first; let last = $last) {
-                    <a class="hover:tw-underline focus-visible:tw-underline tw-font-semibold" [class.tw-ml-2]="!first"
-                      [routerLink]="['/list', 'studio', studio._id]">{{ studio.name }}</a>
-                    @if (!last) {
-                      <span>,</span>
+          <sn-tabs [class]="tabStyleClass">
+            <sn-tab [label]="t('media.details.information')">
+              <div class="text-white">
+                <p class="text-base leading-5 sm:text-lg sm:leading-7">{{
+                    t('media.details.overview') }}</p>
+                <p class="text-gray-200 text-base mt-2">{{ media.overview }}</p>
+                <p class="text-base leading-5 mt-4">
+                  <span>{{ t('media.details.studios') }}: </span>
+                  @if (media.studios.length) {
+                    @for (studio of media.studios; track studio._id; let first = $first; let last = $last) {
+                      <a class="hover:underline focus-visible:underline font-semibold" [class.ml-2]="!first"
+                        [routerLink]="['/list', 'studio', studio._id]">{{ studio.name }}</a>
+                      @if (!last) {
+                        <span>,</span>
+                      }
                     }
-                  }
-                } @else {
-                  <span class="tw-text-gray-400 tw-italic">{{ t('media.details.noStudios') }}</span>
-                }
-              </p>
-              <p class="tw-text-base tw-leading-5 tw-mt-2">
-                <span>{{ t('media.details.producers') }}: </span>
-                @if (media.producers.length) {
-                  @for (producer of media.producers; track track_Id($index, producer); let first = $first; let last = $last) {
-                    <a class="hover:tw-underline focus-visible:tw-underline tw-font-semibold" [class.tw-ml-2]="!first"
-                      [routerLink]="['/list', 'producer', producer._id]">{{ producer.name }}</a>
-                    @if (!last) {
-                      <span>,</span>
-                    }
-                  }
-                } @else {
-                  <span class="tw-text-gray-400 tw-italic">{{ t('media.details.noProducers') }}</span>
-                }
-              </p>
-              <p class="tw-text-base tw-leading-5 tw-mt-2">
-                <span>{{ t('media.details.releaseDate') }}: </span>
-                <span>{{ media.releaseDate | shortDate }}</span>
-                @if (media.type === MediaType.TV) {
-                  <span> {{ t('media.details.releaseDateTo')
-                        }}
-                    @if (media.tv.lastAirDate) {
-                      {{ media.tv.lastAirDate | shortDate }}
-                    }
-                    @else {
-                      {{ t('media.details.releaseDateToNow') }}
-                    }
-                  </span>
-                }
-              </p>
-              <p class="tw-text-base tw-leading-5 tw-mt-2">
-                <span>{{ t('media.details.status') }}: </span>
-                <span>{{ t('media.statusOptions.' + media.status) }}</span>
-              </p>
-              @if (media.tags.length) {
-                <p class="tw-text-base tw-leading-5 tw-mt-2">
-                  <span>{{ t('media.details.tags') }}: </span>
-                  @for (tag of media.tags; track track_Id($index, tag); let first = $first; let last = $last) {
-                    <a class="hover:tw-underline focus-visible:tw-underline tw-font-semibold" [class.tw-ml-2]="!first"
-                      [routerLink]="['/list', 'tag', tag._id]">{{ tag.name }}</a>
-                    @if (!last) {
-                      <span>,</span>
-                    }
+                  } @else {
+                    <span class="text-gray-400 italic">{{ t('media.details.noStudios') }}</span>
                   }
                 </p>
-              }
-              <p class="tw-text-base tw-leading-5 tw-mt-2">
-                <span>{{ t('media.details.releaseYear') }}: </span>
-                <a class="hover:tw-underline focus-visible:tw-underline tw-font-semibold"
-                  [routerLink]="['/list', 'year', media.releaseDate.year]">{{ media.releaseDate.year }}</a>
-              </p>
-            </p-tabPanel>
-            <p-tabPanel [header]="t('media.details.videos')">
+                <p class="text-base leading-5 mt-2">
+                  <span>{{ t('media.details.producers') }}: </span>
+                  @if (media.producers.length) {
+                    @for (producer of media.producers; track producer._id; let first = $first; let last = $last) {
+                      <a class="hover:underline focus-visible:underline font-semibold" [class.ml-2]="!first"
+                        [routerLink]="['/list', 'producer', producer._id]">{{ producer.name }}</a>
+                      @if (!last) {
+                        <span>,</span>
+                      }
+                    }
+                  } @else {
+                    <span class="text-gray-400 italic">{{ t('media.details.noProducers') }}</span>
+                  }
+                </p>
+                <p class="text-base leading-5 mt-2">
+                  <span>{{ t('media.details.releaseDate') }}: </span>
+                  <span>{{ media.releaseDate | shortDate }}</span>
+                  @if (media.type === MediaType.TV) {
+                    <span> {{ t('media.details.releaseDateTo')
+                          }}
+                      @if (media.tv.lastAirDate) {
+                        {{ media.tv.lastAirDate | shortDate }}
+                      }
+                      @else {
+                        {{ t('media.details.releaseDateToNow') }}
+                      }
+                    </span>
+                  }
+                </p>
+                <p class="text-base leading-5 mt-2">
+                  <span>{{ t('media.details.status') }}: </span>
+                  <span>{{ t('media.statusOptions.' + media.status) }}</span>
+                </p>
+                @if (media.tags.length) {
+                  <p class="text-base leading-5 mt-2">
+                    <span>{{ t('media.details.tags') }}: </span>
+                    @for (tag of media.tags; track tag._id; let first = $first; let last = $last) {
+                      <a class="hover:underline focus-visible:underline font-semibold" [class.ml-2]="!first"
+                        [routerLink]="['/list', 'tag', tag._id]">{{ tag.name }}</a>
+                      @if (!last) {
+                        <span>,</span>
+                      }
+                    }
+                  </p>
+                }
+                <p class="text-base leading-5 mt-2">
+                  <span>{{ t('media.details.releaseYear') }}: </span>
+                  <a class="hover:underline focus-visible:underline font-semibold"
+                    [routerLink]="['/list', 'year', media.releaseDate.year]">{{ media.releaseDate.year }}</a>
+                </p>
+              </div>
+            </sn-tab>
+            <sn-tab [label]="t('media.details.videos')">
               @if (media.videos.length) {
-                <div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-2">
-                  @for (video of media.videos; track track_Id(index, video); let index = $index) {
-                    <button class="tw-group tw-aspect-w-16
-                  tw-aspect-h-9 tw-rounded-md tw-overflow-hidden tw-cursor-pointer focus-visible:tw-shadow-focus-box
-                  focus-visible:tw-outline-none" (click)="viewVideo(index)">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  @for (video of media.videos; track video._id; let index = $index) {
+                    <button
+                      class="group aspect-w-16 aspect-h-9 rounded-md overflow-hidden cursor-pointer focus-visible:shadow-focus-box focus-visible:outline-hidden"
+                      (click)="viewVideo(index)">
                       <img [src]="youtubeThumbnailUrl + video.key + '/hqdefault.jpg'" [alt]="video.key || ''"
-                        class="tw-object-cover" />
+                        class="object-cover" />
                       <div
-                        class="tw-flex tw-justify-center tw-items-center tw-opacity-0 group-hover:tw-opacity-100 tw-transition-opacity tw-duration-200">
-                        <i class="ms ms-play-circle tw-text-white tw-text-5xl md:tw-text-6xl"></i>
+                        class="flex justify-center items-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <i class="ms ms-play-circle text-white text-5xl md:text-6xl"></i>
                       </div>
                     </button>
                   }
                 </div>
               } @else {
-                <p class="tw-text-gray-400 tw-text-base tw-italic">{{ t('media.details.noVideos') }}</p>
+                <p class="text-gray-400 text-base italic">{{ t('media.details.noVideos') }}</p>
               }
-            </p-tabPanel>
+            </sn-tab>
             @if (media.type === MediaType.TV) {
-              <p-tabPanel [header]="t('media.details.episodes')">
+              <sn-tab [label]="t('media.details.episodes')">
                 <app-episode-list [media]="media" [episodeList]="media.tv.episodes">
                 </app-episode-list>
-              </p-tabPanel>
+              </sn-tab>
             }
             @if (media.inCollections) {
-              <p-tabPanel [header]="t('media.details.collections')">
+              <sn-tab [label]="t('media.details.collections')">
                 <app-collection-list [t]="t" [collectionList]="media.inCollections"
                   [currentMedia]="media"></app-collection-list>
-              </p-tabPanel>
+              </sn-tab>
             }
-          </p-tabView>
+          </sn-tabs>
         </ng-template>
         <ng-template #mediaDetails2>
-          <div class="[&>*]:tw-align-middle">
-            <i class="ms tw-text-blue-300 tw-text-base sm:tw-text-lg"
+          <div class="*:align-middle">
+            <i class="ms text-blue-300 text-base sm:text-lg"
               [class]="media.type === MediaType.MOVIE ? 'ms-movie' : 'ms-tv'"></i>
-            <span class="tw-font-medium tw-ml-1.5">{{
+            <span class="font-medium ml-1.5">{{
                 media.type === MediaType.MOVIE ? t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</span>
           </div>
-          <div class="[&>*]:tw-align-middle tw-ml-3">
-            <i class="ms ms-schedule tw-text-gray-400 tw-text-base sm:tw-text-lg"></i>
-            <span class="tw-font-medium tw-ml-1.5">{{ media.runtime * 1000 | time:{ format:['hours', 'minutes'],
+          <div class="*:align-middle ml-3">
+            <i class="ms ms-schedule text-gray-400 text-base sm:text-lg"></i>
+            <span class="font-medium ml-1.5">{{ media.runtime * 1000 | time:{ format:['hours', 'minutes'],
                 display:'short' } }}</span>
           </div>
-          <div class="[&>*]:tw-align-middle tw-ml-3">
-            <i class="ms ms-calendar-today tw-text-base sm:tw-text-lg"></i>
-            <span class="tw-font-medium tw-ml-1.5">{{ media.releaseDate.year }}</span>
+          <div class="*:align-middle ml-3">
+            <i class="ms ms-calendar-today text-base sm:text-lg"></i>
+            <span class="font-medium ml-1.5">{{ media.releaseDate.year }}</span>
           </div>
         </ng-template>
         <ng-template #mediaActions let-actionsStyleClass="actionsStyleClass">
-          <div class="tw-flex tw-flex-wrap" [ngClass]="actionsStyleClass">
-            <button type="button" role="navigation" aria-label="Play media" pButton icon="ms ms-play-arrow"
-              iconPos="left" [label]="t('media.actions.play')" [routerLink]="['/watch', media._id]"
-              class="p-button-shrink tw-flex-1 sm:tw-flex-none sm:tw-w-full tw-text-lg sm:tw-text-xl">
-            </button>
-            <button type="button" role="button" aria-label="Add media to playlist" pButton icon="ms ms-playlist-add"
-              class="p-button-secondary p-button-shrink tw-text-lg sm:tw-text-xl tw-ml-2 sm:tw-ml-auto sm:tw-mt-2"
-              (click)="showAddToPlaylistDialog()" [pTooltip]="t('media.playlists.addToPlaylists')">
+          <div class="flex flex-wrap" [ngClass]="actionsStyleClass">
+            <button type="button" role="navigation" snButton icon="play_arrow" [routerLink]="['/watch', media._id]"
+              class="flex-1 sm:flex-none sm:w-full text-lg sm:text-xl"
+              aria-label="Play media">{{ t('media.actions.play') }}</button>
+            <button type="button" role="button" snButton icon="playlist_add"
+              class="w-12 py-3 text-lg sm:text-xl ml-2 sm:ml-auto sm:mt-2" (click)="showAddToPlaylistDialog()"
+              [snTooltip]="t('media.playlists.addToPlaylists')" color="secondary" aria-label="Add media to playlist">
             </button>
           </div>
         </ng-template>
         <ng-template #genreList let-genreListStyleClass="genreListStyleClass">
           @if (media.genres.length) {
-            <div class="tw-text-white tw-flex tw-flex-wrap tw-gap-1" [ngClass]="genreListStyleClass">
-              @for (genre of media.genres; track track_Id($index, genre); let first = $first) {
-                <p-tag [value]="genre.name" [link]="['/list', 'genre', genre._id]"
-                  styleClass="p-tag-secondary tw-text-sm tw-font-medium tw-px-2.5 tw-rounded-full"></p-tag>
+            <div class="text-white flex flex-wrap gap-1" [ngClass]="genreListStyleClass">
+              @for (genre of media.genres; track genre._id; let first = $first) {
+                <a [routerLink]="['/list', 'genre', genre._id]">
+                  <sn-tag [value]="genre.name" severity="secondary"
+                    class="text-sm font-medium tracking-normal px-2.5 py-1 rounded-full"
+                    [snClass]="{ label: 'leading-normal' }"></sn-tag>
+                </a>
               }
             </div>
           } @else {
-            <p class="tw-text-gray-400 tw-text-sm tw-font-medium tw-italic" [ngClass]="genreListStyleClass">{{
+            <p class="text-gray-400 text-sm font-medium italic" [ngClass]="genreListStyleClass">{{
                 t('media.details.noGenres') }}</p>
           }
         </ng-template>
       </div>
     </div>
     @if (media.videos[activeVideoIndex]) {
-      <p-dialog [header]="media.videos[activeVideoIndex].name" [(visible)]="displayVideo" [modal]="true"
-        styleClass="p-dialog-header-sm tw-w-2/3 tw-h-auto !tw-max-h-full" [draggable]="false" [resizable]="false"
-        [dismissableMask]="true" transitionOptions="0ms linear" contentStyleClass="!tw-p-0">
-        <div class="tw-aspect-w-16 tw-aspect-h-9">
+      <sn-dialog [title]="media.videos[activeVideoIndex].name" [(open)]="displayVideo">
+        <div class="aspect-w-16 aspect-h-9">
           <iframe [src]="youtubeUrl + media.videos[activeVideoIndex].key + '?autoplay=1' | safeUrl: 'resourceUrl'"
             allow="autoplay; fullscreen" width="100%" height="auto">
           </iframe>
         </div>
-      </p-dialog>
+      </sn-dialog>
     }
   } @else {
     <ng-container *ngTemplateOutlet="loadingMediaTpl"></ng-container>
   }
 </ng-container>
 <ng-template #loadingMediaTpl>
-  <div role="banner" aria-label="Empty background" class="tw-bg-neutral-850 tw-w-full tw-h-72 sm:tw-h-80 -tw-z-1">
+  <div role="banner" aria-label="Empty background" class="bg-neutral-850 w-full h-72 sm:h-80 -z-1">
   </div>
-  <div class="tw-mb-8 tw-max-w-7xl tw-mx-auto">
-    <div class="tw-mx-2 md:tw-mx-8">
-      <div class="tw-flex tw-items-center sm:tw-items-start">
-        <div class="tw-w-2/5 sm:tw-w-1/5 tw-mx-2 md:tw-mx-4 tw-max-w-115px sm:tw-max-w-none -tw-mt-48 sm:-tw-mt-56">
-          <div class="tw-aspect-w-2 tw-aspect-h-3">
-            <app-skeleton width="100%" height="100%" styleClass="tw-rounded-lg"></app-skeleton>
+  <div class="mb-8 max-w-7xl mx-auto">
+    <div class="mx-2 md:mx-8">
+      <div class="flex items-center sm:items-start">
+        <div class="w-2/5 sm:w-1/5 mx-2 md:mx-4 max-w-115px sm:max-w-none -mt-48 sm:-mt-56">
+          <div class="aspect-w-2 aspect-h-3">
+            <app-skeleton width="100%" height="100%" styleClass="rounded-lg"></app-skeleton>
           </div>
           @if (!isMobile) {
             <ng-container [ngTemplateOutlet]="mediaActionSkeletons"
-              [ngTemplateOutletContext]="{ actionsStyleClass: 'tw-mt-2' }"></ng-container>
+              [ngTemplateOutletContext]="{ actionsStyleClass: 'mt-2' }"></ng-container>
           }
         </div>
-        <div class="tw-w-3/5 sm:tw-w-4/5 tw-ml-2 sm:tw-ml-4">
-          <div class="sm:tw-h-76 sm:tw-flex sm:tw-items-end -tw-mt-44 sm:-tw-mt-76">
+        <div class="w-3/5 sm:w-4/5 ml-2 sm:ml-4">
+          <div class="sm:h-76 sm:flex sm:items-end -mt-44 sm:-mt-76">
             <!-- Primary info -->
-            <div class="tw-mb-4 tw-w-full">
-              <app-skeleton styleClass="tw-w-4/5 md:tw-w-80 tw-h-6 md:tw-h-10 tw-mt-2"></app-skeleton>
-              <app-skeleton styleClass="tw-w-3/5 md:tw-w-64 tw-h-4 md:tw-h-8 tw-mt-2"></app-skeleton>
-              <div class="tw-text-white tw-flex tw-flex-wrap tw-text-xs xs:tw-text-sm md:tw-text-base tw-mt-2
-                sm:tw-mt-4">
-                <div class="tw-w-full xs:tw-w-auto">
-                  <app-skeleton styleClass="tw-w-16 md:tw-w-20 tw-h-4 md:tw-h-6"></app-skeleton>
+            <div class="mb-4 w-full">
+              <app-skeleton styleClass="w-4/5 md:w-80 h-6 md:h-10 mt-2"></app-skeleton>
+              <app-skeleton styleClass="w-3/5 md:w-64 h-4 md:h-8 mt-2"></app-skeleton>
+              <div class="text-white flex flex-wrap text-xs xs:text-sm md:text-base mt-2 sm:mt-4">
+                <div class="w-full xs:w-auto">
+                  <app-skeleton styleClass="w-16 md:w-20 h-4 md:h-6"></app-skeleton>
                 </div>
-                <div class="tw-w-full xs:tw-w-auto xs:tw-ml-2 tw-mt-1 xs:tw-mt-0">
-                  <app-skeleton styleClass="tw-w-14 md:tw-w-16 tw-h-4 md:tw-h-6"></app-skeleton>
+                <div class="w-full xs:w-auto xs:ml-2 mt-1 xs:mt-0">
+                  <app-skeleton styleClass="w-14 md:w-16 h-4 md:h-6"></app-skeleton>
                 </div>
               </div>
               @if (!isMobile) {
                 <ng-container [ngTemplateOutlet]="genreListSkeletons"
-                  [ngTemplateOutletContext]="{ genreListStyleClass: 'tw-mt-4' }"></ng-container>
+                  [ngTemplateOutletContext]="{ genreListStyleClass: 'mt-4' }"></ng-container>
               }
             </div>
           </div>
           @if (!isMobile) {
             <ng-container [ngTemplateOutlet]="mediaTabSkeletons"
-              [ngTemplateOutletContext]="{ tabStyleClass: 'tw-mt-8' }"></ng-container>
+              [ngTemplateOutletContext]="{ tabStyleClass: 'mt-8' }"></ng-container>
           }
         </div>
       </div>
       @if (isMobile) {
         <ng-container [ngTemplateOutlet]="genreListSkeletons"
-          [ngTemplateOutletContext]="{ genreListStyleClass: 'tw-mt-1' }"></ng-container>
+          [ngTemplateOutletContext]="{ genreListStyleClass: 'mt-1' }"></ng-container>
         <ng-container [ngTemplateOutlet]="mediaActionSkeletons"
-          [ngTemplateOutletContext]="{ actionsStyleClass: 'tw-mt-1' }"></ng-container>
-        <ng-container [ngTemplateOutlet]="mediaTabSkeletons" [ngTemplateOutletContext]="{ tabStyleClass: 'tw-mt-4' }">
+          [ngTemplateOutletContext]="{ actionsStyleClass: 'mt-1' }"></ng-container>
+        <ng-container [ngTemplateOutlet]="mediaTabSkeletons" [ngTemplateOutletContext]="{ tabStyleClass: 'mt-4' }">
         </ng-container>
       }
       <ng-template #mediaActionSkeletons let-actionsStyleClass="actionsStyleClass">
         <div [class]="actionsStyleClass">
-          <app-skeleton height="48px" styleClass="tw-w-full"></app-skeleton>
+          <app-skeleton height="48px" styleClass="w-full"></app-skeleton>
         </div>
       </ng-template>
       <ng-template #genreListSkeletons let-genreListStyleClass="genreListStyleClass">
-        <div class="tw-flex tw-flex-wrap tw-gap-1" [class]="genreListStyleClass">
-          <app-skeleton styleClass="tw-w-16 tw-h-7"></app-skeleton>
-          <app-skeleton styleClass="tw-w-24 tw-h-7"></app-skeleton>
-          <app-skeleton styleClass="tw-w-20 tw-h-7"></app-skeleton>
-          <app-skeleton styleClass="tw-w-32 tw-h-7"></app-skeleton>
-          <app-skeleton styleClass="tw-w-24 tw-h-7"></app-skeleton>
+        <div class="flex flex-wrap gap-1" [class]="genreListStyleClass">
+          <app-skeleton styleClass="w-16 h-7"></app-skeleton>
+          <app-skeleton styleClass="w-24 h-7"></app-skeleton>
+          <app-skeleton styleClass="w-20 h-7"></app-skeleton>
+          <app-skeleton styleClass="w-32 h-7"></app-skeleton>
+          <app-skeleton styleClass="w-24 h-7"></app-skeleton>
         </div>
       </ng-template>
       <ng-template #mediaTabSkeletons let-tabStyleClass="tabStyleClass">
         <div [class]="tabStyleClass">
-          <app-skeleton styleClass="tw-w-full tw-h-5"></app-skeleton>
-          <app-skeleton styleClass="tw-w-full tw-h-5 tw-mt-2"></app-skeleton>
-          <app-skeleton styleClass="tw-w-full tw-h-5 tw-mt-2"></app-skeleton>
-          <app-skeleton styleClass="tw-w-full tw-h-5 tw-mt-2"></app-skeleton>
-          <app-skeleton styleClass="tw-w-5/6 tw-h-5 tw-mt-2"></app-skeleton>
+          <app-skeleton styleClass="w-full h-5"></app-skeleton>
+          <app-skeleton styleClass="w-full h-5 mt-2"></app-skeleton>
+          <app-skeleton styleClass="w-full h-5 mt-2"></app-skeleton>
+          <app-skeleton styleClass="w-full h-5 mt-2"></app-skeleton>
+          <app-skeleton styleClass="w-5/6 h-5 mt-2"></app-skeleton>
         </div>
       </ng-template>
     </div>

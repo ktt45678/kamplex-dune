@@ -1,18 +1,18 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, AfterViewInit, DOCUMENT } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, Renderer2, Inject, inject, AfterViewInit, DOCUMENT } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CdkStep, CdkStepperPrevious, CdkStepperNext } from '@angular/cdk/stepper';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { DropdownModule } from 'primeng/dropdown';
-import { InputMaskModule } from 'primeng/inputmask';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { InputTextModule } from 'primeng/inputtext';
-import { ChipModule } from 'primeng/chip';
-import { SharedModule } from 'primeng/api';
-import { EMPTY, first, Observable, switchMap, takeUntil } from 'rxjs';
+import { DialogService, SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { InputMask } from 'ashen-ui/input-mask';
+import { Textarea } from 'ashen-ui/textarea';
+import { InputText } from 'ashen-ui/input-text';
+import { Chip } from 'ashen-ui/chip';
+import { EMPTY, map, take, Observable, switchMap, takeUntil } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
 
 import { AddVideoComponent } from '../add-video';
@@ -25,18 +25,19 @@ import { CreateMediaDto, DropdownOptionDto, UpdateMediaDto } from '../../../../c
 import { AppErrorCode, MediaStatus, MediaType } from '../../../../core/enums';
 import { ShortDateForm } from '../../../../core/interfaces/forms';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
-import { Genre, MediaDetails, MediaSubtitle, MediaVideo, Production, Tag } from '../../../../core/models';
+import { Genre, MediaDetails, MediaSubtitle, MediaVideo, Production, Tag, TVEpisode } from '../../../../core/models';
 import { DestroyService, GenresService, ItemDataService, MediaService, ProductionsService, QueueUploadService, TagsService } from '../../../../core/services';
 import { shortDate } from '../../../../core/validators';
-import { dataURItoBlob, detectFormChange, fixNestedDialogFocus, replaceDialogHideMethod, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
+import { dataURItoBlob, detectFormChange, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
 import {
   IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_BACKDROP_ASPECT_HEIGHT, UPLOAD_BACKDROP_ASPECT_WIDTH, UPLOAD_BACKDROP_MIN_HEIGHT,
   UPLOAD_BACKDROP_MIN_WIDTH, UPLOAD_BACKDROP_SIZE, UPLOAD_POSTER_ASPECT_HEIGHT, UPLOAD_POSTER_ASPECT_WIDTH, UPLOAD_POSTER_MIN_HEIGHT,
   UPLOAD_POSTER_MIN_WIDTH, UPLOAD_POSTER_SIZE, UPLOAD_SUBTITLE_SIZE
 } from '../../../../../environments/config';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { AltAutoComplete } from '../../../../core/utils/primeng/autocomplete';
+import { AutoComplete, AutoCompleteSummaryTemplate } from 'ashen-ui/autocomplete';
 import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
@@ -65,7 +66,7 @@ interface UpdateMediaForm extends Omit<CreateMediaForm, 'type'> { }
   selector: 'app-create-media',
   templateUrl: './create-media.component.html',
   styleUrls: ['./create-media.component.scss'],
-  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, InputTextareaModule, InputMaskModule, DropdownModule, NgTemplateOutlet, RadioButtonModule, ButtonModule, AltAutoComplete, SharedModule, ChipModule, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, InvalidControlDirective, FormField, FormFieldError, Textarea, InputMask, Select, ListOption, NgTemplateOutlet, RadioGroup, Radio, Button, AutoComplete, AutoCompleteSummaryTemplate, Chip, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -102,14 +103,21 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
   genreSuggestions: Genre[] = [];
   productionSuggestions: Production[] = [];
   tagSuggestions: Tag[] = [];
+  compareById = (a: any, b: any) => a._id === b._id;
+  removeFromControl(control: any, item: any): void {
+    control.setValue((control.value || []).filter((i: any) => i._id !== item._id));
+  }
+
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<{ type?: MediaType }>(SN_DIALOG_DATA);
 
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef,
-    private dialogRef: DynamicDialogRef, private dialogService: DialogService, private config: DynamicDialogConfig<{ type: string }>,
+    private dialogService: DialogService,
     private renderer: Renderer2, private translocoService: TranslocoService,
     private mediaService: MediaService, private genresService: GenresService, private productionsService: ProductionsService,
     private tagsService: TagsService, private queueUploadService: QueueUploadService, private itemDataService: ItemDataService,
     private destroyService: DestroyService) {
-    const mediaType = this.config.data!.type || MediaType.MOVIE;
+    const mediaType = this.data.type || MediaType.MOVIE;
     // Create media form
     this.createMediaForm = new FormGroup<CreateMediaForm>({
       type: new FormControl(mediaType, { nonNullable: true }),
@@ -177,79 +185,7 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    replaceDialogHideMethod(this.dialogService, () => {
-      this.closeDialog();
-    }, this.dialogRef);
-  }
-
-  loadGenreSuggestions(search?: string): void {
-    this.genresService.findGenreSuggestions(search).subscribe({
-      next: genres => this.genreSuggestions = genres
-    }).add(() => this.ref.markForCheck());
-  }
-
-  loadProductionSuggestions(search?: string): void {
-    this.productionsService.findProductionSuggestions(search).subscribe({
-      next: productions => this.productionSuggestions = productions
-    }).add(() => this.ref.markForCheck());
-  }
-
-  loadTagSuggestions(search?: string): void {
-    this.tagsService.findTagSuggestions(search).subscribe({
-      next: tags => this.tagSuggestions = tags
-    }).add(() => this.ref.markForCheck());
-  }
-
-  onCreateMediaFormSubmit(): void {
-    if (this.createMediaForm.invalid) return;
-    this.createMediaForm.disable({ emitEvent: false });
-    const formValue = this.createMediaForm.getRawValue();
-    const genreIds = formValue.genres?.map(g => g._id) || [];
-    const studioIds = formValue.studios?.map(p => p._id) || [];
-    const producerIds = formValue.producers?.map(p => p._id) || [];
-    const tagIds = formValue.tags?.map(p => p._id) || [];
-    const runtimeValue = timeStringToSeconds(formValue.runtime)!;
-    const createMediaDto: CreateMediaDto = {
-      type: formValue.type,
-      title: formValue.title,
-      originalTitle: formValue.originalTitle || null,
-      overview: formValue.overview,
-      genres: genreIds,
-      originalLang: formValue.originalLanguage,
-      producers: producerIds,
-      studios: studioIds,
-      tags: tagIds,
-      runtime: runtimeValue,
-      adult: formValue.adult,
-      releaseDate: {
-        day: formValue.releaseDate.day!,
-        month: formValue.releaseDate.month!,
-        year: formValue.releaseDate.year!
-      },
-      visibility: formValue.visibility,
-      status: formValue.status
-    };
-    if (createMediaDto.type === MediaType.TV) {
-      if (formValue.lastAirDate && formValue.lastAirDate.day && formValue.lastAirDate.month && formValue.lastAirDate.year) {
-        createMediaDto.lastAirDate = {
-          day: formValue.lastAirDate.day,
-          month: formValue.lastAirDate.month,
-          year: formValue.lastAirDate.year
-        }
-      } else {
-        createMediaDto.lastAirDate = null;
-      }
-    }
-    this.mediaService.create(createMediaDto).pipe(takeUntil(this.destroyService)).subscribe({
-      next: (media) => {
-        this.media = media;
-        this.patchUpdateMediaForm(media);
-        this.ref.markForCheck();
-        this.stepper?.next();
-      }
-    }).add(() => {
-      this.createMediaForm.enable({ emitEvent: false });
-    });
+    this.dialogRef.setDismissResult(() => this.media);
   }
 
   onCreateMediaFormCancel(): void {
@@ -399,16 +335,12 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
   }
 
   editImage(data: any): Observable<string[] | null> {
-    const dialogRef = this.dialogService.open(ImageEditorComponent, {
+    const dialogRef = this.dialogService.open<ImageEditorComponent, string[] | null>(ImageEditorComponent, {
       data: data,
       header: this.translocoService.translate('common.imageEditor.header'),
       width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm'
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
-    return dialogRef.onClose.pipe(first());
+    return dialogRef.afterClosed().pipe(take(1), map((result) => result ?? null));
   }
 
   /*
@@ -446,21 +378,16 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
 
   showAddVideoDialog(): void {
     if (!this.media) return;
-    const dialogRef = this.dialogService.open(AddVideoComponent, {
+    const dialogRef = this.dialogService.open<AddVideoComponent, MediaVideo[]>(AddVideoComponent, {
       data: { ...this.media },
-      width: '700px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
+      width: '700px'
     });
-    dialogRef.onClose.pipe(first()).subscribe((videos: MediaVideo[]) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((videos) => {
       if (!videos || !this.media) return;
       this.media.videos = videos;
       this.videoCount++;
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   showAddSubtitleDialog(file?: File): void {
@@ -468,41 +395,30 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
     if (file && file.size > UPLOAD_SUBTITLE_SIZE)
       throw new Error(AppErrorCode.UPLOAD_SUBTITLE_TOO_LARGE);
     this.subtitleFileUpload?.clear();
-    const dialogRef = this.dialogService.open(AddSubtitleComponent, {
+    const dialogRef = this.dialogService.open<AddSubtitleComponent, MediaSubtitle[]>(AddSubtitleComponent, {
       data: { media: { ...this.media }, file: file },
       width: '500px',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem' }
     });
-    dialogRef.onClose.pipe(first()).subscribe((subtitles: MediaSubtitle[]) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((subtitles) => {
       if (!subtitles || !this.media) return;
       this.media.movie.subtitles = subtitles;
       this.subtitleCount++;
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   showAddEpisodeDialog(): void {
     if (this.media?.type !== MediaType.TV) return;
-    const dialogRef = this.dialogService.open(CreateEpisodeComponent, {
+    const dialogRef = this.dialogService.open<CreateEpisodeComponent, TVEpisode>(CreateEpisodeComponent, {
       data: { media: { ...this.media }, episodes: [...this.media.tv.episodes] },
       width: '980px',
-      height: '100%',
-      modal: true,
-      dismissableMask: false,
-      styleClass: 'p-dialog-header-sm',
-      contentStyle: { 'margin-top': '-1.5rem', 'overflow-y': 'hidden', 'padding': '0px' }
     });
-    dialogRef.onClose.pipe(first()).subscribe((episode) => {
+    dialogRef.afterClosed().pipe(take(1)).subscribe((episode) => {
       if (!episode || !this.media) return;
       this.media.tv.episodes.push(episode);
       this.episodeCount++;
       this.ref.markForCheck();
     });
-    fixNestedDialogFocus(dialogRef, this.dialogRef, this.dialogService, this.renderer, this.document);
   }
 
   uploadSource(file: File): void {
@@ -517,6 +433,76 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
     this.mediaService.update(this.media._id, { extStreams: event.streams }).subscribe({
       next: () => event.next(),
       error: () => event.error()
+    });
+  }
+
+  loadGenreSuggestions(search?: string): void {
+    this.genresService.findGenreSuggestions(search).subscribe({
+      next: genres => this.genreSuggestions = genres
+    }).add(() => this.ref.markForCheck());
+  }
+
+  loadProductionSuggestions(search?: string): void {
+    this.productionsService.findProductionSuggestions(search).subscribe({
+      next: productions => this.productionSuggestions = productions
+    }).add(() => this.ref.markForCheck());
+  }
+
+  loadTagSuggestions(search?: string): void {
+    this.tagsService.findTagSuggestions(search).subscribe({
+      next: tags => this.tagSuggestions = tags
+    }).add(() => this.ref.markForCheck());
+  }
+
+  onCreateMediaFormSubmit(): void {
+    if (this.createMediaForm.invalid) return;
+    this.createMediaForm.disable({ emitEvent: false });
+    const formValue = this.createMediaForm.getRawValue();
+    const genreIds = formValue.genres?.map(g => g._id) || [];
+    const studioIds = formValue.studios?.map(p => p._id) || [];
+    const producerIds = formValue.producers?.map(p => p._id) || [];
+    const tagIds = formValue.tags?.map(p => p._id) || [];
+    const runtimeValue = timeStringToSeconds(formValue.runtime)!;
+    const createMediaDto: CreateMediaDto = {
+      type: formValue.type,
+      title: formValue.title,
+      originalTitle: formValue.originalTitle || null,
+      overview: formValue.overview,
+      genres: genreIds,
+      originalLang: formValue.originalLanguage,
+      producers: producerIds,
+      studios: studioIds,
+      tags: tagIds,
+      runtime: runtimeValue,
+      adult: formValue.adult,
+      releaseDate: {
+        day: formValue.releaseDate.day!,
+        month: formValue.releaseDate.month!,
+        year: formValue.releaseDate.year!
+      },
+      visibility: formValue.visibility,
+      status: formValue.status
+    };
+    if (createMediaDto.type === MediaType.TV) {
+      if (formValue.lastAirDate && formValue.lastAirDate.day && formValue.lastAirDate.month && formValue.lastAirDate.year) {
+        createMediaDto.lastAirDate = {
+          day: formValue.lastAirDate.day,
+          month: formValue.lastAirDate.month,
+          year: formValue.lastAirDate.year
+        }
+      } else {
+        createMediaDto.lastAirDate = null;
+      }
+    }
+    this.mediaService.create(createMediaDto).pipe(takeUntil(this.destroyService)).subscribe({
+      next: (media) => {
+        this.media = media;
+        this.patchUpdateMediaForm(media);
+        this.ref.markForCheck();
+        this.stepper?.next();
+      }
+    }).add(() => {
+      this.createMediaForm.enable({ emitEvent: false });
     });
   }
 

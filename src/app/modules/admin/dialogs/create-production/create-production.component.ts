@@ -1,16 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { SnDialogRef } from 'ashen-ui/dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs';
 
 import { DropdownOptionDto } from '../../../../core/dto/media';
 import { DestroyService, ItemDataService, ProductionsService } from '../../../../core/services';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
-import { InputTextModule } from 'primeng/inputtext';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
+import { InputText } from 'ashen-ui/input-text';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
@@ -24,15 +25,15 @@ interface CreateProductionForm {
   selector: 'app-create-production',
   templateUrl: './create-production.component.html',
   styleUrls: ['./create-production.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, DropdownModule, ButtonModule, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Select, ListOption, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
 export class CreateProductionComponent implements OnInit {
   createProductionForm: FormGroup<CreateProductionForm>;
   countryOptions?: DropdownOptionDto[];
-
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef, private productionsService: ProductionsService,
+  private dialogRef = inject(SnDialogRef);
+  constructor(private ref: ChangeDetectorRef, private productionsService: ProductionsService,
     private itemDataService: ItemDataService, private destroyService: DestroyService) {
     this.createProductionForm = new FormGroup<CreateProductionForm>({
       name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(150)] }),

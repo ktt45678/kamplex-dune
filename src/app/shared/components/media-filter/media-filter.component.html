@@ -1,129 +1,114 @@
 <ng-container *transloco="let t">
-  <form [formGroup]="filterForm" formHandler (ngSubmit)="onFilterFormSubmit()">
-    <div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-4 tw-gap-4">
-      <span class="p-input-icon-left">
-        <i class="ms ms-search"></i>
-        <input type="text" pInputText [placeholder]="t('media.filter.search')" formControlName="search"
-          class="tw-w-full p-inputtext-xs" />
+  <form [formGroup]="filterForm" formHandler (ngSubmit)="onFilterFormSubmit()" class="controls-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <span class="relative flex items-center">
+        <i class="ms ms-search absolute left-4 pointer-events-none"></i>
+        <input type="text" snInputText [placeholder]="t('media.filter.search')" formControlName="search"
+          class="w-full pl-12" size="xs" />
       </span>
       <!-- <p-multiSelect formControlName="genres" [options]="genres || []" optionLabel="name" optionValue="_id"
         [overlayOptions]="{ baseZIndex: 100 }" scrollHeight="400px" [appendTo]="multiSelectZone" [showHeader]="false"
-        [placeholder]="t('media.filter.genre')" styleClass="tw-w-full p-multiselect-xs"
-        panelStyleClass="md:tw-dropdown-cols-4 md:tw-w-full md:tw-max-w-xl">
+        [placeholder]="t('media.filter.genre')" styleClass="w-full p-multiselect-xs"
+        panelStyleClass="md:dropdown-cols-4 md:w-full md:max-w-xl">
       </p-multiSelect> -->
-      <p-altAutoComplete #genreAutoComplete formControlName="genres" [suggestions]="genreSuggestions"
-        (completeMethod)="loadGenreSuggestions($event.query)" field="name" dataKey="_id" [multiple]="true"
-        [unique]="true" [placeholder]="t('media.filter.genre')" [completeOnFocus]="true" [hideOnSelect]="false"
-        scrollHeight="300px" appendTo="body" styleClass="p-autocomplete-full p-autocomplete-xs"
-        panelStyleClass="p-autocomplete-xs" inputId="genres" ariaLabel="Find genres"
-        dropdownAriaLabel="Genre search results">
-        <ng-template let-values pTemplate="selectedItem">{{ t('media.filter.selectedGenres', { genreCount:
-        values.length }) }}</ng-template>
-        <ng-template let-item pTemplate="item">
-          <div class="tw-max-w-32 lg:tw-max-w-none tw-truncate">
-            <span>{{ item.name }}</span>
-          </div>
-        </ng-template>
-      </p-altAutoComplete>
+      <sn-autocomplete #genreAutoComplete formControlName="genres" [suggestions]="genreSuggestions"
+        (complete)="loadGenreSuggestions($event.query)" [optionLabel]="'name'" [compareWith]="compareById"
+        [multiple]="true" [unique]="true" [placeholder]="t('media.filter.genre')" [completeOnFocus]="true"
+        [maxSelectedLabels]="0" keepPlaceholder class="w-full autocomplete-xs">
+        <ng-template snAutoCompleteSummary
+          let-values>{{ t('media.filter.selectedGenres', { genreCount: values.length }) }}</ng-template>
+      </sn-autocomplete>
       <!-- <p-dropdown formControlName="sort" [options]="sortOptions || []" [overlayOptions]="{ baseZIndex: 100 }"
       scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone" [placeholder]="t('media.filter.sort')"
-      styleClass="tw-w-full p-dropdown-xs" panelStyleClass="md:tw-dropdown-cols-2 md:tw-w-full md:tw-max-w-lg">
+      styleClass="w-full " panelStyleClass="md:dropdown-cols-2 md:w-full md:max-w-lg">
     </p-dropdown> -->
-      <p-dropdown formControlName="type" [options]="typeOptions || []" [overlayOptions]="{ baseZIndex: 100 }"
-        [showClear]="true" [appendTo]="dropdownZone" [placeholder]="t('media.filter.type')"
-        styleClass="tw-w-full p-dropdown-xs">
-      </p-dropdown>
-      <p-dropdown [hidden]="!showAdvanced" formControlName="status" [options]="statusOptions || []"
-        [overlayOptions]="{ baseZIndex: 100 }" scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone"
-        [placeholder]="t('media.filter.status')" styleClass="tw-w-full p-dropdown-xs">
-      </p-dropdown>
-      <p-dropdown [hidden]="!showAdvanced" formControlName="originalLang" [options]="languages || []"
-        [overlayOptions]="{ baseZIndex: 100 }" scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone"
-        [placeholder]="t('media.filter.language')" styleClass="tw-w-full p-dropdown-xs"
-        panelStyleClass="md:tw-dropdown-cols-4 md:tw-w-full md:tw-max-w-2xl">
-      </p-dropdown>
-      <p-dropdown [hidden]="!showAdvanced" formControlName="year" [options]="yearOptions || []"
-        [overlayOptions]="{ baseZIndex: 100 }" scrollHeight="400px" [showClear]="true" [appendTo]="dropdownZone"
-        [placeholder]="t('media.filter.year')" styleClass="tw-w-full p-dropdown-xs"
-        panelStyleClass="md:tw-dropdown-cols-4 md:tw-w-full md:tw-max-w-xl">
-      </p-dropdown>
-      <p-altAutoComplete [hidden]="!showAdvanced" #tagAutoComplete formControlName="tags" [suggestions]="tagSuggestions"
-        (completeMethod)="loadTagSuggestions($event.query)" field="name" dataKey="_id" [multiple]="true" [unique]="true"
-        [placeholder]="t('media.filter.tag')" [completeOnFocus]="true" [hideOnSelect]="false" scrollHeight="300px"
-        appendTo="body" styleClass="p-autocomplete-full p-autocomplete-xs" panelStyleClass="p-autocomplete-xs"
-        inputId="tags" ariaLabel="Find tags" dropdownAriaLabel="Tag search results">
-        <ng-template let-values pTemplate="selectedItem">{{ t('media.filter.selectedTags', { tagCount:
-      values.length }) }}</ng-template>
-        <ng-template let-item pTemplate="item">
-          <div class="tw-max-w-32 lg:tw-max-w-none tw-truncate">
-            <span>{{ item.name }}</span>
-          </div>
-        </ng-template>
-      </p-altAutoComplete>
-      <button pButton type="submit" [label]="t('media.filter.beginFilter')" class="p-button-sm p-button-shrink"
-        icon="ms ms-filter-alt"></button>
+      <sn-select formControlName="type" clearable [placeholder]="t('media.filter.type')" class="w-full">
+        @for (snOpt of typeOptions || []; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <sn-select [snClass]="{ panel: 'max-h-100' }" [hidden]="!showAdvanced" formControlName="status" clearable
+        [placeholder]="t('media.filter.status')" class="w-full">
+        @for (snOpt of statusOptions || []; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <sn-select [snClass]="{ panel: 'md:dropdown-cols-4 md:max-w-2xl max-h-100' }" panelWidth="auto"
+        [hidden]="!showAdvanced" formControlName="originalLang" clearable [placeholder]="t('media.filter.language')"
+        class="w-full">
+        @for (snOpt of languages || []; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <sn-select [snClass]="{ panel: 'md:dropdown-cols-4 md:max-w-xl max-h-100' }" panelWidth="auto"
+        [hidden]="!showAdvanced" formControlName="year" clearable [placeholder]="t('media.filter.year')" class="w-full">
+        @for (snOpt of yearOptions || []; track $index) {
+          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
+        }
+      </sn-select>
+      <sn-autocomplete [hidden]="!showAdvanced" #tagAutoComplete formControlName="tags" [suggestions]="tagSuggestions"
+        (complete)="loadTagSuggestions($event.query)" [optionLabel]="'name'" [compareWith]="compareById"
+        [multiple]="true" [unique]="true" [placeholder]="t('media.filter.tag')" [completeOnFocus]="true"
+        [maxSelectedLabels]="0" keepPlaceholder class="w-full autocomplete-xs">
+        <ng-template snAutoCompleteSummary
+          let-values>{{ t('media.filter.selectedTags', { tagCount: values.length }) }}</ng-template>
+      </sn-autocomplete>
+      <button snButton type="submit" icon="filter_alt" size="sm">{{ t('media.filter.beginFilter') }}</button>
     </div>
-    <div class="tw-flex tw-mt-4">
-      <div class="tw-ml-auto">
-        <button pButton type="button" icon="ms ms-sort" aria-label="Sort media menu" [appMenuTriggerFor]="sortMenu"
-          class="p-button-secondary p-button-sm p-button-sm-icon" [pTooltip]="t('media.filter.sort')">
+    <div class="flex mt-4">
+      <div class="ml-auto">
+        <button snButton type="button" icon="sort" [appMenuTriggerFor]="sortMenu" [snTooltip]="t('media.filter.sort')"
+          color="secondary" size="sm" aria-label="Sort media menu" iconOnly></button>
+        <button snToggleButton type="button" size="sm" class="ml-2 border-none!" formControlName="showAdvanced"
+          (selectedChange)="showAdvanced = $event" [snTooltip]="t('media.filter.toggleAdvanced')">
+          <i [class]="showAdvanced ? 'ms ms-expand-less' : 'ms ms-expand-more'"></i>
         </button>
-        <p-toggleButton formControlName="showAdvanced" class="tw-inline-block tw-ml-2"
-          styleClass="p-button-sm p-togglebutton-dark !tw-border-none" [onIcon]="'ms ms-expand-less'"
-          offIcon="ms ms-expand-more" [pTooltip]="t('media.filter.toggleAdvanced')"
-          (onChange)="showAdvanced = !!$event.checked">
-        </p-toggleButton>
       </div>
     </div>
-    <div class="tw-flex tw-flex-wrap tw-items-center tw-mt-4 tw-gap-y-2">
-      <i class="ms ms-label tw-mr-2 tw-text-white only:tw-hidden"></i>
+    <div class="flex flex-wrap items-center mt-4 gap-y-2">
+      <i class="ms ms-label mr-2 text-white only:hidden"></i>
       @if (filterForm.value.search) {
-        <p-chip [label]="t('media.filter.enteredSearch') + filterForm.value.search" [removable]="true"
-          styleClass="p-chip-sm tw-rounded-full tw-mr-2" textStyleClass="tw-max-w-sm tw-truncate tw-capitalize"
-          (onRemove)="filterForm.controls.search.setValue(null)"></p-chip>
+        <sn-chip [label]="t('media.filter.enteredSearch') + filterForm.value.search" [removable]="true"
+          class="rounded-full mr-2" [snClass]="{ label: 'max-w-sm truncate capitalize' }"
+          (removed)="filterForm.controls.search.setValue(null)"></sn-chip>
       }
       @for (genre of filterForm.value.genres; track genre) {
-        <p-chip [label]="genre.name" [removable]="true" styleClass="p-chip-sm tw-rounded-full tw-mr-2"
-          (onRemove)="genreAutoComplete.removeOptionByObject(genre); genreAutoComplete.cd.markForCheck()"></p-chip>
+        <sn-chip [label]="genre.name" [removable]="true" class="rounded-full mr-2"
+          (removed)="filterForm.controls.genres.setValue((filterForm.value.genres || []).filter(g => g._id !== genre._id))"></sn-chip>
       }
       @if (filterForm.value.type) {
-        <p-chip [label]="t('media.mediaTypes.' + (filterForm.value.type === 'movie' ? 'movie' : 'tvShow'))"
-          [removable]="true" styleClass="p-chip-sm tw-rounded-full tw-mr-2"
-          (onRemove)="filterForm.controls.type.setValue(null)"></p-chip>
+        <sn-chip [label]="t('media.mediaTypes.' + (filterForm.value.type === 'movie' ? 'movie' : 'tvShow'))"
+          [removable]="true" class="rounded-full mr-2" (removed)="filterForm.controls.type.setValue(null)"></sn-chip>
       }
       @if (filterForm.value.status) {
-        <p-chip [label]="t('media.statusOptions.' + filterForm.value.status)" [removable]="true"
-          styleClass="p-chip-sm tw-rounded-full tw-mr-2"
-          (onRemove)="filterForm.controls.status.setValue(null)"></p-chip>
+        <sn-chip [label]="t('media.statusOptions.' + filterForm.value.status)" [removable]="true"
+          class="rounded-full mr-2" (removed)="filterForm.controls.status.setValue(null)"></sn-chip>
       }
       @if (filterForm.value.originalLang) {
-        <p-chip [label]="t('languages.' + filterForm.value.originalLang)" [removable]="true"
-          styleClass="p-chip-sm tw-rounded-full tw-mr-2"
-          (onRemove)="filterForm.controls.originalLang.setValue(null)"></p-chip>
+        <sn-chip [label]="t('languages.' + filterForm.value.originalLang)" [removable]="true" class="rounded-full mr-2"
+          (removed)="filterForm.controls.originalLang.setValue(null)"></sn-chip>
       }
       @if (filterForm.value.year) {
-        <p-chip [label]="filterForm.value.year + ''" [removable]="true" styleClass="p-chip-sm tw-rounded-full tw-mr-2"
-          (onRemove)="filterForm.controls.year.setValue(null)"></p-chip>
+        <sn-chip [label]="filterForm.value.year + ''" [removable]="true" class="rounded-full mr-2"
+          (removed)="filterForm.controls.year.setValue(null)"></sn-chip>
       }
       @for (tag of filterForm.value.tags; track tag) {
-        <p-chip [label]="tag.name" [removable]="true" styleClass="p-chip-sm tw-rounded-full tw-mr-2"
-          (onRemove)="tagAutoComplete.removeOptionByObject(tag); tagAutoComplete.cd.markForCheck()"></p-chip>
+        <sn-chip [label]="tag.name" [removable]="true" class="rounded-full mr-2"
+          (removed)="filterForm.controls.tags.setValue((filterForm.value.tags || []).filter(t => t._id !== tag._id))"></sn-chip>
       }
     </div>
-    <!-- <div class="tw-flex tw-mt-4 tw-items-center">
-  <i class="ms ms-sell tw-mr-2 tw-text-white"></i>
-  <div class="tw-mr-2" *ngFor="let tag of tagAutoComplete.value">
-    <p-chip [label]="tag.name" [removable]="true" styleClass="p-chip-sm"
-    (onRemove)="tagAutoComplete.removeOptionByObject(tag); tagAutoComplete.cd.markForCheck()"></p-chip>
+    <!-- <div class="flex mt-4 items-center">
+  <i class="ms ms-sell mr-2 text-white"></i>
+  <div class="mr-2" *ngFor="let tag of tagAutoComplete.value">
+    <sn-chip [label]="tag.name" [removable]="true"
+    (removed)="tagAutoComplete.removeOptionByObject(tag); tagAutoComplete.cd.markForCheck()"></sn-chip>
   </div>
 </div> -->
   </form>
-  <div #dropdownZone class="p-dropdown-xs"></div>
-  <div #multiSelectZone class="p-multiselect-xs"></div>
   <ng-template #sortMenu>
     <div appMenu
-      class="p-scrollbar tw-flex tw-max-h-screen tw-overflow-y-auto cdk-menu-item-sm tw-text-sm [&>a]:!tw-overflow-visible">
-      <p class="tw-px-4 tw-py-2 tw-text-lg tw-font-semibold">{{ t('media.sortOptions.ascending') }}</p>
+      class="sn-scrollbar flex max-h-screen overflow-y-auto cdk-menu-item-sm text-sm [&>a]:!overflow-visible">
+      <p class="px-4 py-2 text-lg font-semibold">{{ t('media.sortOptions.ascending') }}</p>
       <a appMenuItem routerLink="." [queryParams]="{ sort:'asc(name)' }" queryParamsHandling="merge"
         routerLinkActive="cdk-menu-item-active" class="cdk-menu-item-sm">{{ t('media.sortOptions.name') }}</a>
       <a appMenuItem routerLink="." [queryParams]="{ sort:'asc(releaseDate.year,releaseDate.month,releaseDate.day)' }"
@@ -137,7 +122,7 @@
         routerLinkActive="cdk-menu-item-active" class="cdk-menu-item-sm">{{ t('media.sortOptions.dateAdded') }}</a>
       <a appMenuItem routerLink="." [queryParams]="{ sort:'asc(updatedAt)' }" queryParamsHandling="merge"
         routerLinkActive="cdk-menu-item-active" class="cdk-menu-item-sm">{{ t('media.sortOptions.dateUpdated') }}</a>
-      <p class="tw-px-4 tw-py-2 tw-text-lg tw-font-semibold">{{ t('media.sortOptions.descending') }}</p>
+      <p class="px-4 py-2 text-lg font-semibold">{{ t('media.sortOptions.descending') }}</p>
       <a appMenuItem routerLink="." [queryParams]="{ sort:'desc(name)' }" queryParamsHandling="merge"
         routerLinkActive="cdk-menu-item-active" class="cdk-menu-item-sm">{{ t('media.sortOptions.name') }}</a>
       <a appMenuItem routerLink="." [queryParams]="{ sort:'desc(releaseDate.year,releaseDate.month,releaseDate.day)' }"

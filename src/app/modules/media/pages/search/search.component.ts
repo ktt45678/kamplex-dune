@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, AfterViewInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { PaginatorModule } from 'primeng/paginator';
+import { Paginator } from 'ashen-ui/paginator';
 import { takeUntil } from 'rxjs';
 
 import { MediaFilterComponent, MediaFilterService } from '../../../../shared/components/media-filter';
@@ -14,7 +14,7 @@ import { MediaListComponent } from '../../../../shared/components/media-list/med
   selector: 'app-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
-  imports: [MediaFilterComponent, MediaListComponent, PaginatorModule],
+  imports: [MediaFilterComponent, MediaListComponent, Paginator],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [MediaFilterService, MediaService, DestroyService]
 })

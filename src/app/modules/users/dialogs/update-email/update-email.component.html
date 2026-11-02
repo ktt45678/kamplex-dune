@@ -1,49 +1,45 @@
-<p-dialog-title></p-dialog-title>
 <ng-container *transloco="let t">
-  <div pDialogContent>
-    <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center tw-mb-4">{{ t('users.updateEmail.formHeader') }}
+  <div>
+    <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('users.updateEmail.formHeader') }}
     </h3>
     @if (!updatedEmail) {
       <form id="update-email-form" [formGroup]="updateEmailForm" formHandler (ngSubmit)="onUpdateEmailFormSubmit()">
-        <label for="email" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+        <label for="email" class="inline-block text-base font-medium mb-1.5">{{
         t('users.updateEmail.email') }}</label>
-        <input formControlName="email" class="tw-w-full" id="email" type="text" aria-describedby="email-error"
-          pInputText controlAutofocus>
-        <small id="email-error" class="p-error tw-text-xs tw-block tw-my-2"
-          [invalidControl]="updateEmailForm.controls.email">{{ updateEmailForm.controls.email.errors |
-          firstErrorKey:'updateEmail':'email' }}</small>
-        <label for="current-password" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input formControlName="email" class="w-full" id="email" type="text" aria-describedby="email-error"
+            snInputText controlAutofocus>
+          <sn-error>{{ updateEmailForm.controls.email.errors | firstErrorKey:'updateEmail':'email' }}</sn-error>
+        </sn-form-field>
+        <label for="current-password" class="inline-block text-base font-medium mb-1.5">{{
           t('users.updateEmail.currentPassword') }}</label>
-        <input formControlName="currentPassword" class="tw-w-full" id="current-password" type="password"
-          aria-describedby="current-password-error" pInputText>
-        <small id="current-password-error" class="p-error tw-text-xs tw-block tw-my-2"
-          [invalidControl]="updateEmailForm.controls.currentPassword">{{
-            updateEmailForm.controls.currentPassword.errors | firstErrorKey:'updateEmail':'currentPassword' }}</small>
-        <p class="tw-text-gray-400 tw-flex tw-text-sm tw-mt-2">
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input formControlName="currentPassword" class="w-full" id="current-password" type="password"
+            aria-describedby="current-password-error" snInputText>
+          <sn-error>{{ updateEmailForm.controls.currentPassword.errors | firstErrorKey:'updateEmail':'currentPassword' }}</sn-error>
+        </sn-form-field>
+        <p class="text-gray-400 flex text-sm mt-2">
           <span>*</span>
-          <span class="tw-ml-1">{{ t('users.updateEmail.emailNote') }}</span>
+          <span class="ml-1">{{ t('users.updateEmail.emailNote') }}</span>
         </p>
       </form>
     } @else {
-      <div class="tw-text-center tw-text-white">
-        <i class="ms ms-mail ms-opsz-xl tw-text-6xl"></i>
-        <p class="tw-text-xl tw-font-medium">{{ t('users.updateEmail.successMessageSummary') }}</p>
+      <div class="text-center text-white">
+        <i class="ms ms-mail ms-opsz-xl text-6xl"></i>
+        <p class="text-xl font-medium">{{ t('users.updateEmail.successMessageSummary') }}</p>
         <p>{{ t('users.updateEmail.successMessageDetail') }}</p>
       </div>
     }
   </div>
-  <div pDialogActions>
+  <div snDialogFooter>
     @if (!updatedEmail) {
-      <button pButton type="button" [label]="t('users.updateEmail.cancel')" (click)="onUpdateEmailFormCancel()"
-        class="p-button-text p-button-plain p-button-sm">
-      </button>
-      <button pButton type="submit" form="update-email-form" [label]="t('users.updateEmail.submit')"
-        class="p-button p-button-sm tw-ml-1" [disabled]="updateEmailForm.disabled">
-      </button>
+      <button snButton type="button" (click)="onUpdateEmailFormCancel()" variant="text" color="none"
+        size="sm">{{ t('users.updateEmail.cancel') }}</button>
+      <button snButton type="submit" form="update-email-form" [disabled]="updateEmailForm.disabled"
+        size="sm">{{ t('users.updateEmail.submit') }}</button>
     } @else {
-      <button pButton type="button" [label]="t('users.updateEmail.close')" (click)="onClose()"
-        class="p-button-text p-button-plain p-button-sm">
-      </button>
+      <button snButton type="button" (click)="onClose()" variant="text" color="none"
+        size="sm">{{ t('users.updateEmail.close') }}</button>
     }
   </div>
 </ng-container>

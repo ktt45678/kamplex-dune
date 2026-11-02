@@ -1,17 +1,17 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { DialogService } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { takeUntil } from 'rxjs';
 
 import { CursorPagePlaylistItems, Media, PlaylistDetails } from '../../../../core/models';
 import { AuthService, DestroyService, PlaylistsService } from '../../../../core/services';
-import { track_Id } from '../../../../core/utils';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
+import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { IsTypeOfPipe } from '../../../../shared/pipes/type-pipe/is-type-of/is-type-of.pipe';
 import { RgbColorPipe } from '../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
@@ -25,7 +25,7 @@ import { SITE_NAME } from '../../../../../environments/config';
   selector: 'app-playlists',
   templateUrl: './playlists.component.html',
   styleUrls: ['./playlists.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, RouterLink, ButtonModule, MenuTriggerDirective, MenuDirective, MenuItemDirective, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, RouterLink, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, SkeletonComponent, RgbColorPipe, IsTypeOfPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [PlaylistsService, DestroyService]
 })
@@ -36,17 +36,17 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   playlistItems?: CursorPagePlaylistItems;
   playlistItemLimit: number = 30;
   skeletonArray: Array<any>;
-  track_Id = track_Id;
 
-  constructor(private ref: ChangeDetectorRef, private renderer: Renderer2,
-    private title: Title, private meta: Meta, private dialogService: DialogService, private translocoService: TranslocoService,
+  activeMenuItem: any = null;
+
+  constructor(private ref: ChangeDetectorRef, private title: Title, private meta: Meta, private dialogService: DialogService, private translocoService: TranslocoService,
     private authService: AuthService, private playlistsService: PlaylistsService,
     private route: ActivatedRoute, private router: Router, private destroyService: DestroyService) {
     this.skeletonArray = new Array(this.playlistItemLimit);
   }
 
   ngOnInit(): void {
-    //this.renderer.addClass(this.document.body, 'tw-overflow-hidden');
+    //this.renderer.addClass(this.document.body, 'overflow-hidden');
     this.route.params.pipe(takeUntil(this.destroyService)).subscribe(params => {
       const id = params['id'];
       if (!id) return;
@@ -103,11 +103,6 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
     this.playlistItems.results.push(...newList.results);
   }
 
-  onPlaylistMenuClick(button: HTMLButtonElement, opened: boolean): void {
-    this.renderer[opened ? 'removeClass' : 'addClass'](button, 'tw-invisible');
-    this.renderer[opened ? 'addClass' : 'removeClass'](button, 'tw-visible');
-  }
-
   showAddToPlaylistDialog(media: Media) {
     if (!this.authService.currentUser) {
       this.router.navigate(['/sign-in'], { queryParams: { continue: `/playlists/${this.playlist!._id}` } });
@@ -117,9 +112,6 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
       data: { ...media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
@@ -141,8 +133,5 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
     this.meta.removeTag('property="og:site_name"');
     this.meta.removeTag('property="og:title"');
     this.meta.removeTag('property="og:description"');
-    this.dialogService.dialogComponentRefMap.forEach(dialogRef => {
-      dialogRef.instance.close();
-    });
   }
 }

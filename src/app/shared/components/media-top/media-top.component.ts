@@ -6,7 +6,6 @@ import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { MediaType } from '../../../core/enums';
 import { Media } from '../../../core/models';
-import { track_Id } from '../../../core/utils';
 import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
@@ -30,7 +29,6 @@ export class MediaTopComponent implements OnInit {
   @Input() mediaList?: Media[];
   @Input() itemLimit: number = 5;
   @Input() elements: string[] = [];
-  track_Id = track_Id;
 
   skeletonArray: Array<any>;
 

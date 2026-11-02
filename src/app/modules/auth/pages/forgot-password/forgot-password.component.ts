@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChil
 import { NgClass } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { ProgressBarModule } from 'primeng/progressbar';
+import { FormField, FormFieldLabel, FormFieldError } from 'ashen-ui/form-field';
+import { Button } from 'ashen-ui/button';
+import { InputText } from 'ashen-ui/input-text';
+import { ProgressBar } from 'ashen-ui/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RecaptchaComponent, RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
 import { finalize, interval, Observable, takeUntil, takeWhile, tap } from 'rxjs';
@@ -12,7 +13,6 @@ import { finalize, interval, Observable, takeUntil, takeWhile, tap } from 'rxjs'
 import { AuthService, DestroyService } from '../../../../core/services';
 import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
 import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
@@ -28,7 +28,7 @@ interface RecoverPasswordForm {
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.component.html',
   styleUrls: ['./forgot-password.component.scss'],
-  imports: [TranslocoDirective, ProgressBarModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputTextModule, InvalidControlDirective, RecaptchaModule, RecaptchaFormsModule, ButtonModule, RouterLink, FirstErrorKeyPipe, TimePipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, FormFieldError, RecaptchaModule, RecaptchaFormsModule, Button, RouterLink, FirstErrorKeyPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })

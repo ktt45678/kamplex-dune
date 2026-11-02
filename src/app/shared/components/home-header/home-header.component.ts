@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, Renderer2, ViewChild, DOCUMENT } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AutoComplete } from 'primeng/autocomplete';
-import { DialogService } from 'primeng/dynamicdialog';
-import { SharedModule } from 'primeng/api';
-import { SidebarModule } from 'primeng/sidebar';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { Drawer, DrawerTitle } from 'ashen-ui/drawer';
+import { Button } from 'ashen-ui/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -13,8 +11,7 @@ import { filter, first, Subscription, takeUntil } from 'rxjs';
 
 import { CursorPaginated, Genre, Media, UserDetails } from '../../../core/models';
 import { AuthService, DestroyService, GenresService, MediaService } from '../../../core/services';
-import { MediaType, UserPermission } from '../../../core/enums';
-import { track_Id } from '../../../core/utils';
+import { UserPermission } from '../../../core/enums';
 import { SearchOverlayComponent } from '../../dialogs/search-overlay';
 import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { SubstringPipe } from '../../pipes/string-pipe/substring/substring.pipe';
@@ -30,15 +27,13 @@ import { MenuTriggerDirective } from '../../directives/cdk-menu-custom/menu-trig
   selector: 'app-home-header',
   templateUrl: './home-header.component.html',
   styleUrls: ['./home-header.component.scss'],
-  imports: [TranslocoDirective, NgClass, ButtonModule, MenuTriggerDirective, RouterLink, RouterLinkActive, NgTemplateOutlet, MenuDirective, MenuItemDirective, InfiniteScrollDirective, SkeletonComponent, SidebarModule, SharedModule, LazyLoadImageModule, AvatarComponent, IsGrantedPipe, SubstringPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, NgClass, Button, MenuTriggerDirective, RouterLink, RouterLinkActive, NgTemplateOutlet, MenuDirective, MenuItemDirective, InfiniteScrollDirective, SkeletonComponent, Drawer, DrawerTitle, LazyLoadImageModule, AvatarComponent, IsGrantedPipe, SubstringPipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
 export class HomeHeaderComponent implements OnInit {
-  @ViewChild('mediaSearch') mediaSearch?: AutoComplete;
   @Input() isFixedNavbar: boolean = false;
   @Input() navbarSpacing: boolean = true;
-  track_Id = track_Id;
   UserPermission = UserPermission;
   currentUser!: UserDetails | null;
   genreList?: CursorPaginated<Genre>;
@@ -49,8 +44,8 @@ export class HomeHeaderComponent implements OnInit {
   loadingMoreGenres: boolean = false;
   genreLimit: number = 48;
   currentPageYOffset: number;
-  showTop: string = 'tw-top-0';
-  hideTop: string = '-tw-top-14';
+  showTop: string = 'top-0';
+  hideTop: string = '-top-14';
   headerHeight: number = 56;
   sidebarNavigationSub?: Subscription;
   skeletonArray: Array<any> = [];
@@ -171,13 +166,10 @@ export class HomeHeaderComponent implements OnInit {
   showSearchDialog(): void {
     this.dialogService.open(SearchOverlayComponent, {
       width: '580px',
-      modal: true,
-      dismissableMask: true,
-      minimal: true,
-      position: 'top',
-      closeOnNavigation: true,
-      disableAnimation: true,
-      styleClass: 'tw-bg-neutral-800'
+      closable: false,
+      ariaLabel: 'Search media',
+      panelClass: 'bg-neutral-800 self-start -mt-3',
+      bodyClass: 'p-0'
     });
   }
 

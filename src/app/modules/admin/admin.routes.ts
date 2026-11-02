@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
-import { ConfirmationService } from 'primeng/api';
-import { DialogService } from 'primeng/dynamicdialog';
+import { DialogService } from 'ashen-ui/dialog';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 
 import { AuthGuard, ConfirmDeactivateGuard, WsActivatorGuard } from '../../core/guards';
@@ -23,7 +22,6 @@ export const ADMIN_ROUTES: Routes = [
     },
     providers: [
       DialogService,
-      ConfirmationService,
       QueueUploadService,
       AuthGuard,
       ConfirmDeactivateGuard,

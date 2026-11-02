@@ -15,7 +15,7 @@ import type { SubtitleOptions, UpdateUserSettingsDto } from '../../../core/dto/u
 import type { LocalPlayerSettings } from '../../../core/interfaces/video-player';
 import { AuthService, DestroyService, UsersService } from '../../../core/services';
 import { AudioCodec, FontWeight, MediaStorageType, MediaType, VideoCodec } from '../../../core/enums';
-import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, track_Id } from '../../../core/utils';
+import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight } from '../../../core/utils';
 import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, SubtitleStore, ThumbnailFrame, ThumbnailStore } from './interfaces';
 import { VideoPlayerService } from './video-player.service';
 import { VideoPlayerStore } from './video-player.store';
@@ -39,11 +39,10 @@ import { BaseVideoPlayerComponent } from './base-video-player/base-video-player.
     }
   ],
   host: {
-    class: 'tw-block'
+    class: 'block'
   }
 })
 export class VideoPlayerComponent implements OnInit {
-  track_Id = track_Id;
   AudioCodec = AudioCodec;
 
   media = input<MediaDetails>();

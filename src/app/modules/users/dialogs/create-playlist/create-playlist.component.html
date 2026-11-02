@@ -1,42 +1,36 @@
 <ng-container *transloco="let t">
-  <h3 class="tw-text-white tw-text-2xl tw-font-bold tw-text-center tw-mb-4">{{ t('media.createPlaylist.formHeader')
+  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('media.createPlaylist.formHeader')
     }}</h3>
   <form [formGroup]="createPlaylistForm" formHandler (ngSubmit)="onCreatePlaylistFormSubmit()">
-    <label for="name" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{ t('media.createPlaylist.name')
+    <label for="name" class="inline-block text-base font-medium mb-1.5">{{ t('media.createPlaylist.name')
       }}</label>
-    <input formControlName="name" class="tw-w-full" id="name" type="text" aria-describedby="name-error" pInputText
-      [placeholder]="t('media.createPlaylist.namePlaceholder')" autofocus>
-    <small id="name-error" class="p-error tw-text-xs tw-block tw-my-2"
-      [invalidControl]="createPlaylistForm.controls.name">{{ createPlaylistForm.controls.name.errors
-      | firstErrorKey:'createPlaylist':'name' }}</small>
-    <label for="description" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+    <sn-form-field subscriptSizing="fixed" class="w-full">
+      <input formControlName="name" class="w-full" id="name" type="text" aria-describedby="name-error" snInputText
+        [placeholder]="t('media.createPlaylist.namePlaceholder')" autofocus>
+      <sn-error>{{ createPlaylistForm.controls.name.errors | firstErrorKey:'createPlaylist':'name' }}</sn-error>
+    </sn-form-field>
+    <label for="description" class="inline-block text-base font-medium mb-1.5">{{
       t('media.createPlaylist.description') }}</label>
-    <textarea formControlName="description" class="tw-w-full" id="description" aria-describedby="description-error"
-      [placeholder]="t('media.createPlaylist.descriptionPlaceholder')" pInputTextarea [rows]="5"></textarea>
-    <small id="description-error" class="p-error tw-text-xs tw-block tw-my-2"
-      [invalidControl]="createPlaylistForm.controls.description">{{ createPlaylistForm.controls.description.errors
-      | firstErrorKey:'createPlaylist':'description' }}</small>
-    <label for="visibility" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5">{{
+    <sn-form-field subscriptSizing="fixed" class="w-full">
+      <textarea formControlName="description" class="w-full" id="description" aria-describedby="description-error"
+        [placeholder]="t('media.createPlaylist.descriptionPlaceholder')" snTextarea [rows]="5"></textarea>
+      <sn-error>{{ createPlaylistForm.controls.description.errors | firstErrorKey:'createPlaylist':'description' }}</sn-error>
+    </sn-form-field>
+    <label for="visibility" class="inline-block text-base font-medium mb-1.5">{{
       t('media.createPlaylist.visibility') }}</label>
     <div id="visibility">
-      <p-radioButton name="visibility" [value]="1" [label]="t('media.visibility.public')"
-        formControlName="visibility" class="tw-block tw-mb-2">
-      </p-radioButton>
-      <p-radioButton name="visibility" [value]="2" [label]="t('media.visibility.unlisted')"
-        formControlName="visibility" class="tw-block tw-mb-2">
-      </p-radioButton>
-      <p-radioButton name="visibility" [value]="3" [label]="t('media.visibility.private')"
-        formControlName="visibility" class="tw-block">
-      </p-radioButton>
+      <sn-radio-group formControlName="visibility">
+        <sn-radio [value]="1">{{ t('media.visibility.public') }}</sn-radio>
+        <sn-radio [value]="2">{{ t('media.visibility.unlisted') }}</sn-radio>
+        <sn-radio [value]="3">{{ t('media.visibility.private') }}</sn-radio>
+      </sn-radio-group>
     </div>
-    <div class="tw-flex tw-mt-4">
-      <div class="tw-ml-auto">
-        <button pButton type="button" [label]="t('media.createPlaylist.cancel')" (click)="onCreatePlaylistFormCancel()"
-          class="p-button-text p-button-secondary p-button-sm">
-        </button>
-        <button pButton type="submit" [label]="t('media.createPlaylist.submit')" class="p-button p-button-sm tw-ml-1"
-          [disabled]="createPlaylistForm.disabled">
-        </button>
+    <div class="flex mt-4">
+      <div class="ml-auto">
+        <button snButton type="button" (click)="onCreatePlaylistFormCancel()" variant="text" color="secondary"
+          size="sm">{{ t('media.createPlaylist.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="createPlaylistForm.disabled"
+          size="sm">{{ t('media.createPlaylist.submit') }}</button>
       </div>
     </div>
   </form>

@@ -1,20 +1,20 @@
 import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ChipModule } from 'primeng/chip';
-import { ToggleButtonModule } from 'primeng/togglebutton';
-import { TooltipModule } from 'primeng/tooltip';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { SharedModule } from 'primeng/api';
-import { InputTextModule } from 'primeng/inputtext';
+import { AutoComplete, AutoCompleteSummaryTemplate } from 'ashen-ui/autocomplete';
+import { Chip } from 'ashen-ui/chip';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { ToggleButton } from 'ashen-ui/toggle-button';
+import { Button } from 'ashen-ui/button';
+import { Select } from 'ashen-ui/select';
+import { ListOption } from 'ashen-ui/listbox';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { first } from 'rxjs';
 
 import { DropdownOptionDto, MediaFilterOptionsDto } from '../../../core/dto/media';
 import { Genre, Tag } from '../../../core/models';
 import { GenresService, TagsService } from '../../../core/services';
-import { AltAutoComplete } from '../../../core/utils/primeng/autocomplete';
 import { MediaFilterService } from './media-filter.service';
 import { MenuItemDirective } from '../../directives/cdk-menu-custom/menu-item/menu-item.directive';
 import { MenuDirective } from '../../directives/cdk-menu-custom/menu/menu.directive';
@@ -44,7 +44,7 @@ interface FilterForm {
   selector: 'app-media-filter',
   templateUrl: './media-filter.component.html',
   styleUrls: ['./media-filter.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputTextModule, DisabledControlDirective, AltAutoComplete, SharedModule, DropdownModule, ButtonModule, MenuTriggerDirective, TooltipModule, ToggleButtonModule, ChipModule, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputText, DisabledControlDirective, AutoComplete, AutoCompleteSummaryTemplate, Select, ListOption, Button, MenuTriggerDirective, Tooltip, ToggleButton, Chip, MenuDirective, MenuItemDirective, RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -57,6 +57,7 @@ export class MediaFilterComponent implements OnInit {
   @Output() onChange = new EventEmitter<MediaFilterOptionsDto>();
 
   showAdvanced: boolean = false;
+  compareById = (a: any, b: any) => a._id === b._id;
   languages?: DropdownOptionDto[];
   genres?: Genre[];
   genreSuggestions: Genre[] = [];

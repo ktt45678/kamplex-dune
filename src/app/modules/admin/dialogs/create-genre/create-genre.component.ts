@@ -1,14 +1,14 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
+import { Button } from 'ashen-ui/button';
+import { SnDialogRef } from 'ashen-ui/dialog';
+import { InputText } from 'ashen-ui/input-text';
 import { takeUntil } from 'rxjs';
 
 import { DestroyService, GenresService } from '../../../../core/services';
 import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
 import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
@@ -21,14 +21,16 @@ interface CreateGenreForm {
   selector: 'app-create-genre',
   templateUrl: './create-genre.component.html',
   styleUrls: ['./create-genre.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputTextModule, InvalidControlDirective, ButtonModule, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
 export class CreateGenreComponent {
   createGenreForm: FormGroup<CreateGenreForm>;
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef, private genresService: GenresService,
+  private dialogRef = inject(SnDialogRef);
+
+  constructor(private ref: ChangeDetectorRef, private genresService: GenresService,
     private destroyService: DestroyService) {
     this.createGenreForm = new FormGroup<CreateGenreForm>({
       name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(32)] })

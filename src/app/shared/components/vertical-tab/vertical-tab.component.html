@@ -1,24 +1,36 @@
 <div [style]="{
   '--menu-width': menuWidth, '--menu-spacing-x': menuSpacingX, '--menu-spacing-y': menuSpacingY,
   '--content-width': width, '--content-height': height }">
-  <div class="md:tw-hidden">
-    <p-tabMenu [model]="tabMenuItems" [scrollable]="true" class="md:tw-hidden"
-      styleClass="tw-mb-[var(--menu-spacing-x)]">
-    </p-tabMenu>
+  <div class="md:hidden">
+    <nav snTabNav class="mb-(--menu-spacing-x)">
+      @for (tab of tabs; track tab.id; let i = $index) {
+        <button type="button" snTabLink [active]="tab.id === selectedTabId" (click)="selectTabIndex(i)">
+          {{ tab.label }}
+        </button>
+      }
+    </nav>
   </div>
-  <div class="tw-flex">
-    <div class="tw-hidden md:tw-block">
-      <p-menu [model]="menuItems"
-        styleClass="tw-vertical-tab-menu p-scrollbar tw-overflow-y-auto tw-border-0 tw-rounded-md">
-      </p-menu>
+  <div class="flex">
+    <div class="hidden md:block">
+      <nav class="vertical-tab-menu sn-scrollbar overflow-y-auto py-2 bg-sn-panel rounded-md">
+        @for (tab of tabs; track tab.id; let i = $index) {
+          <button type="button" (click)="selectTabIndex(i)"
+            class="block w-full text-left px-4 py-3 text-base text-white/87 transition-colors"
+            [class]="tab.id === selectedTabId ? 'bg-white/12' : 'hover:bg-white/4'">
+            {{ tab.label }}
+          </button>
+          @if (tab.separator) {
+            <hr class="my-2 border-white/12">
+          }
+        }
+      </nav>
     </div>
-    <div class="tw-relative tw-w-full">
-      <!-- [ngClass]="fullContentWidth ? 'tw-w-full' : 'tw-vertical-tab-content-sm md:tw-vertical-tab-content-md'" -->
-      <div class="tw-vertical-tab-content tw-w-full p-scrollbar tw-overflow-y-auto">
-        <div class="md:tw-mx-8">
+    <div class="relative w-full">
+      <div class="vertical-tab-content w-full sn-scrollbar overflow-y-auto">
+        <div class="md:mx-8">
           <div [ngClass]="panelStyleClass">
             <div [ngClass]="contentStyleClass">
-              @for (tab of tabs; track trackId($index, tab)) {
+              @for (tab of tabs; track tab.id) {
                 @if (tab.id === selectedTabId) {
                   <ng-container [ngTemplateOutlet]="tab.template"></ng-container>
                 }
@@ -27,9 +39,9 @@
           </div>
         </div>
       </div>
-      @for (toast of toasts; track trackTabId($index, toast)) {
+      @for (toast of toasts; track toast.tabId) {
         @if (toast.tabId === selectedTabId && toast.visible) {
-          <div class="tw-absolute" [ngClass]="toast.styleClass" @tabPanelToast>
+          <div class="absolute" [ngClass]="toast.styleClass" @tabPanelToast>
             <ng-container [ngTemplateOutlet]="toast.template"></ng-container>
           </div>
         }

@@ -207,6 +207,8 @@ export class StreamManifestHelper {
       const adaptationSet: DashManifestData = {};
       const representationList: DashManifestData[] = [];
       const adaptationSetChildrenList: DashManifestData[] = [];
+      // Order tracks by bandwidth
+      const tracksByBandwidth = [...videoTracks].sort((a, b) => a.bandwidth - b.bandwidth);
 
       for (let j = 0; j < videoTracks.length; j++) {
         const track = videoTracks[j];
@@ -247,6 +249,7 @@ export class StreamManifestHelper {
         representation['language'] = track.language;
         representation['frameRate'] = track.frameRate;
         representation['bandwidth'] = track.bandwidth;
+        representation['qualityRanking'] = videoTracks.length - tracksByBandwidth.indexOf(track);
         representation['startWithSAP'] = 1;
         representation['__text'] = '';
 

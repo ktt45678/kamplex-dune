@@ -1,11 +1,18 @@
 <ng-container *transloco="let t">
-  <div class="tw-max-w-6xl tw-mx-auto">
+  <div class="max-w-6xl mx-auto">
     @if (mobileMenu) {
-      <p-tabMenu [model]="settingItems" styleClass="tw-text-white"></p-tabMenu>
+      <nav snTabNav>
+        <a snTabLink routerLink="./" [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive>{{ t('users.settings.myAccount') }}</a>
+        <a snTabLink routerLink="profile" routerLinkActive>{{ t('users.settings.profile') }}</a>
+        <a snTabLink routerLink="privacy" routerLinkActive>{{ t('users.settings.privacy') }}</a>
+        <a snTabLink routerLink="media" routerLinkActive>{{ t('users.settings.media') }}</a>
+        <a snTabLink routerLink="subtitle" routerLinkActive>{{ t('users.settings.subtitle') }}</a>
+      </nav>
     }
-    <div class="tw-flex tw-my-4">
+    <div class="flex my-4">
       @if (!mobileMenu) {
-        <div appMenu class="tw-basis-60 tw-shadow-none tw-min-h-screen">
+        <div appMenu class="basis-60 shadow-none min-h-screen">
           <a appMenuItem routerLink="./" routerLinkActive="cdk-menu-item-active"
             [routerLinkActiveOptions]="{ exact: true }">{{ t('users.settings.myAccount') }}</a>
           <a appMenuItem routerLink="profile" routerLinkActive="cdk-menu-item-active">{{ t('users.settings.profile')
@@ -17,7 +24,7 @@
           }}</a>
         </div>
       }
-      <div class="tw-flex-1 tw-bg-app-backdrop tw-ml-4 max-md:tw-mr-4 tw-p-4 tw-rounded">
+      <div class="flex-1 bg-app-backdrop ml-4 max-md:mr-4 p-4 rounded">
         <router-outlet></router-outlet>
       </div>
     </div>

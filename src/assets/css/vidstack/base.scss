@@ -142,7 +142,7 @@ media-player .media-controls:has([data-media-slider][data-interactive]) {
 /* Apply outline */
 media-player [data-media-slider][data-focus] [part='track'], [data-media-button][data-focus] {
   outline: none;
-  @apply tw-shadow-focus-box;
+  @apply shadow-focus-box;
 }
 
 /* mouse or touchpad */

@@ -1,28 +1,32 @@
-<div class="tw-flex tw-flex-wrap" [class]="styleClass">
-  <button type="button" class="tw-bg-neutral-875 tw-inline-flex tw-relative tw-w-16 tw-h-12 tw-border tw-border-white
-    tw-border-opacity-30 tw-rounded hover:tw-border-opacity-60" [disabled]="disabled" (click)="setDefaultColor()">
-    <i class="ms ms-block ms-icon-xs tw-absolute tw-right-0.5 tw-top-0.5"></i>
+<div class="flex flex-wrap" [class]="styleClass">
+  <button type="button"
+    class="bg-neutral-875 inline-flex relative w-16 h-12 border border-white/30 rounded hover:border-white/60"
+    [disabled]="disabled" (click)="setDefaultColor()">
+    <i class="ms ms-block ms-icon-xs absolute right-0.5 top-0.5"></i>
     @if (!value) {
-      <i class="ms ms-check tw-absolute tw-absolute-center"></i>
+      <i class="ms ms-check absolute absolute-center"></i>
     }
   </button>
 
-  <p-colorPicker class="tw-ml-2" inputStyleClass="tw-w-16 tw-h-12"
-    [initColor]="(selectedColorIndex == undefined && value) || '#000000'" [disabled]="disabled"
-    (onChange)="setCustomColor($event.value)">
-    <i class="ms ms-colorize ms-icon-xs tw-absolute tw-right-0.5 tw-top-0.5"></i>
+  <div class="relative ml-2 inline-flex">
+    <sn-color-picker [popover]="true" [showInput]="false"
+      [snClass]="{ swatch: 'w-16 h-12 border-white/30 rounded shadow-none hover:border-white/60 hover:shadow-none' }"
+      [value]="(selectedColorIndex == undefined && value) || '#000000'" [disabled]="disabled"
+      (valueChange)="setCustomColor($event)">
+    </sn-color-picker>
+    <i class="ms ms-colorize ms-icon-xs absolute right-0.5 top-0.5 pointer-events-none"></i>
     @if (value && selectedColorIndex == undefined) {
-      <i class="ms ms-check tw-absolute tw-absolute-center"></i>
+      <i class="ms ms-check absolute absolute-center pointer-events-none"></i>
     }
-  </p-colorPicker>
+  </div>
 
-  <div class="max-xs:tw-mt-2 max-xs:tw-w-full xs:tw-ml-2">
+  <div class="max-xs:mt-2 max-xs:w-full xs:ml-2">
     @for (color of presetColors; track color; let i = $index; let isFirst = $first) {
-      <button type="button" [disabled]="disabled" class="tw-inline-flex tw-relative tw-w-6 tw-h-6 tw-rounded"
-        [attr.aria-label]="color.label" [ngClass]="{ 'tw-ml-2': !isFirst }"
-        [ngStyle]="{ 'background-color': color.value }" (click)="setPresetColor(color, i)">
+      <button type="button" [disabled]="disabled" class="inline-flex relative w-6 h-6 rounded"
+        [attr.aria-label]="color.label" [ngClass]="{ 'ml-2': !isFirst }" [ngStyle]="{ 'background-color': color.value }"
+        (click)="setPresetColor(color, i)">
         @if (i === selectedColorIndex) {
-          <i class="ms ms-check ms-icon-sm tw-absolute tw-absolute-center"></i>
+          <i class="ms ms-check ms-icon-sm absolute absolute-center"></i>
         }
       </button>
     }

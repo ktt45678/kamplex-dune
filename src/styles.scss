@@ -1,5 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-@use "./assets/css/tailwindcss/preflight-custom.css";
 @use "./assets/css/material-symbols/styles.css" as material-symbols;
 @use "./assets/css/cdk/styles.scss" as cdk-styles;
 @use "./assets/css/markdown/markdown-dark.css";
@@ -11,16 +10,7 @@
 @use "./assets/css/vidstack/sliders.scss";
 @use "./assets/css/vidstack/captions.scss";
 
-/* PrimeNG */
-@use "../node_modules/primeicons/primeicons.css";
-@use "./assets/css/primeng/md-dark-indigo-custom.css";
-@use "../node_modules/primeng/resources/primeng.min.css";
-/* @use "../node_modules/primeng/resources/themes/md-dark-indigo/theme.css"; */
-
-/* Tailwind */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@reference "./assets/css/tailwindcss/tailwind.css";
 
 html {
   &::-webkit-scrollbar {
@@ -38,7 +28,7 @@ html {
 }
 
 body {
-  font-family: Roboto, Helvetica Neue Light, Helvetica Neue, Helvetica, Arial, Lucida Grande, sans-serif;
+  font-family: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   background-color: #111111;
   color: #888888;
 }
@@ -56,6 +46,21 @@ p {
   word-break: break-word;
 }
 
+.sn-scrollbar {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: #424242;
+    border-radius: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #646464;
+    border-radius: 5px;
+  }
+}
+
 .ng-lazyload-extended-placeholder.ng-lazyloading {
   opacity: 0;
 }
@@ -64,34 +69,3 @@ p {
   display: none;
 }
 
-@layer components {
-  .tw-divider {
-    @apply tw-border-neutral-625 tw-border-t tw-px-5;
-  }
-
-  .tw-divider-2 {
-    @apply tw-border-neutral-625 tw-border-t tw-px-10;
-  }
-
-  .tw-divider-y {
-    @apply tw-border-neutral-625 tw-border-l tw-py-5;
-  }
-
-  .tw-nav-item {
-    @apply tw-text-white tw-text-sm md:tw-text-base tw-font-medium tw-text-center tw-mx-2 tw-p-2 before:tw-absolute
-    before:tw-bottom-0 before:tw-left-0 before:tw-h-0.5 before:tw-w-full before:tw-bg-transparent hover:before:tw-bg-white
-    focus-visible:tw-shadow-focus-box focus-visible:tw-rounded-md before:tw-transition-colors before:tw-duration-200 tw-relative;
-  }
-
-  .tw-upload-file {
-    @apply tw-border-neutral-500;
-  }
-
-  .tw-upload-file-over {
-    @apply tw-border-gray-400 tw-text-gray-400;
-  }
-
-  .tw-form-invalid.ng-invalid.ng-touched {
-    @apply tw-border-red-600;
-  }
-}

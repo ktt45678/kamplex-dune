@@ -4,9 +4,9 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { DialogService } from 'primeng/dynamicdialog';
-import { TagModule } from 'primeng/tag';
-import { ButtonModule } from 'primeng/button';
+import { DialogService } from 'ashen-ui/dialog';
+import { Tag } from 'ashen-ui/tag';
+import { Button } from 'ashen-ui/button';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { Subscription, combineLatest, filter, first, interval, map, of, switchMap, takeUntil, timer } from 'rxjs';
 
@@ -18,7 +18,7 @@ import { StarRatingComponent } from '../../../../shared/components/star-rating';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
 import { ShareMediaLinkComponent, SharingOption } from '../../../../shared/dialogs/share-media-link';
 import { MediaBreakpoints, MediaType } from '../../../../core/enums';
-import { toHexColor, trackId } from '../../../../core/utils';
+import { toHexColor } from '../../../../core/utils';
 import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
 import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
@@ -33,12 +33,11 @@ import { SITE_NAME, SITE_THEME_COLOR } from '../../../../../environments/config'
   selector: 'app-watch',
   templateUrl: './watch.component.html',
   styleUrls: ['./watch.component.scss'],
-  imports: [TranslocoDirective, NgClass, VideoPlayerComponent, ButtonModule, StarRatingComponent, LazyLoadImageModule, TagModule, RouterLink, ExpansionPanelComponent, TemplateForDirective, CollectionMediaListComponent, EpisodeListComponent, MediaListComponent, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, NgClass, VideoPlayerComponent, Button, StarRatingComponent, LazyLoadImageModule, Tag, RouterLink, ExpansionPanelComponent, TemplateForDirective, CollectionMediaListComponent, EpisodeListComponent, MediaListComponent, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [HistoryService, RatingsService, DestroyService]
 })
 export class WatchComponent implements OnInit, OnDestroy {
-  track_Id = trackId;
   @ViewChild('videoPlayer') videoPlayer?: VideoPlayerComponent;
   @ViewChild('starRating') set _starRating(value: StarRatingComponent) {
     this.starRating = value;
@@ -250,9 +249,6 @@ export class WatchComponent implements OnInit, OnDestroy {
       data: { ...this.media() },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
       width: '320px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 
@@ -273,9 +269,6 @@ export class WatchComponent implements OnInit, OnDestroy {
       data: sharingOptions,
       header: this.translocoService.translate('media.sharing.shareMedia'),
       width: '500px',
-      modal: true,
-      dismissableMask: true,
-      styleClass: 'p-dialog-header-sm'
     });
   }
 

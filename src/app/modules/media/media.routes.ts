@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { DialogService } from 'primeng/dynamicdialog';
+import { DialogService } from 'ashen-ui/dialog';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 
 import { SearchComponent } from './pages/search/search.component';

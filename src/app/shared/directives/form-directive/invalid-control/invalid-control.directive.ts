@@ -4,8 +4,8 @@ import { FormControl, FormGroup } from '@angular/forms';
 @Directive({
     selector: '[invalidControl]',
     host: {
-        'class': 'tw-transition-opacity tw-duration-200 before:tw-content-invisible',
-        '[class]': '(invalidControl.dirty || invalidControl.touched) && invalidControl.invalid ? "tw-opacity-100" : "tw-opacity-0"'
+        'class': 'transition-opacity duration-200 before:content-invisible',
+        '[class]': '(invalidControl.dirty || invalidControl.touched) && invalidControl.invalid ? "opacity-100" : "opacity-0"'
     },
     standalone: true
 })

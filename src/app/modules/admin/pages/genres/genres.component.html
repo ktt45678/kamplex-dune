@@ -1,61 +1,40 @@
 <ng-container *transloco="let t">
-  <div class="tw-bg-neutral-850 tw-rounded-md tw-ml-4 tw-p-4 max-md:tw-mr-4">
-    <div class="tw-flex tw-flex-wrap tw-mb-4">
-      <div class="tw-w-full md:tw-w-auto tw-mr-auto tw-mt-2 md:tw-mt-0">
-        <span class="p-input-icon-left tw-w-full">
-          <i class="ms ms-search"></i>
-          <input pInputText class="p-inputtext-sm tw-w-full" type="text"
-            (input)="genreTable.filter($any($event).target.value, 'name', 'contains')"
+  <div class="bg-neutral-850 rounded-md ml-4 p-4 max-md:mr-4">
+    <div class="flex flex-wrap mb-4">
+      <div class="w-full md:w-auto mr-auto mt-2 md:mt-0">
+        <span class="relative flex items-center w-full">
+          <i class="ms ms-search absolute left-4 pointer-events-none"></i>
+          <input snInputText class="w-full pl-12" type="text" size="sm" (input)="onSearch($any($event).target.value)"
             [placeholder]="t('admin.genres.searchPlaceholder')" />
         </span>
       </div>
-      <div class="tw-w-full tw-ml-auto tw-mt-2 md:tw-mt-0 md:tw-w-auto">
-        <button pButton [label]="t('admin.genres.create')" icon="ms ms-add" class="p-button tw-w-full sm:tw-w-auto"
-          (click)="showCreateGenreDialog()">
-        </button>
+      <div class="w-full ml-auto mt-2 md:mt-0 md:w-auto">
+        <button snButton icon="add" class="w-full sm:w-auto"
+          (click)="showCreateGenreDialog()">{{ t('admin.genres.create') }}</button>
       </div>
     </div>
-    <p-table #genreTable styleClass="p-datatable-sm tw-bg-neutral-875 tw-p-4 tw-rounded-md"
-      [value]="genreList?.results || []" [rows]="rowsPerPage" [totalRecords]="genreList?.totalResults || 0"
-      [paginator]="true" [rowsPerPageOptions]="[10, 25, 50]" responsiveLayout="scroll" [(selection)]="selectedGenres"
-      dataKey="_id" [rowTrackBy]="trackId" [rowHover]="true" [lazy]="true" (onLazyLoad)="loadGenres()"
-      (onPage)="onPage()" [loading]="loadingGenreList" [currentPageReportTemplate]="t('admin.genres.pageReport')"
-      [showCurrentPageReport]="true">
-      <ng-template pTemplate="caption">
-        <h4 class="tw-mb-2">{{ t('admin.genres.tableHeader') }}</h4>
-      </ng-template>
-      <ng-template pTemplate="header">
-        <tr>
-          <th class="tw-w-12">
-            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-          </th>
-          <th class="tw-w-auto" pSortableColumn="name">{{ t('admin.genres.name') }} <p-sortIcon field="name">
-            </p-sortIcon>
-          </th>
-          <th class="tw-w-32"></th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-genre>
-        <tr>
-          <td>
-            <p-tableCheckbox [value]="genre"></p-tableCheckbox>
-          </td>
-          <td class="tw-text-sm">{{ genre.name }}</td>
-          <td>
-            <button pButton icon="ms ms-edit"
-              class="p-button-rounded p-button-success p-button-sm p-button-sm-icon tw-mr-2"
-              (click)="showUpdateGenreDialog(genre)">
-            </button>
-            <button pButton icon="ms ms-delete" class="p-button-rounded p-button-danger p-button-sm p-button-sm-icon"
-              (click)="showDeleteGenreDialog(genre)">
-            </button>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
-    <p-confirmDialog [style]="{width: '500px'}" [baseZIndex]="1000" acceptButtonStyleClass="p-button-danger p-button-sm"
-      rejectButtonStyleClass="p-button-text p-button-secondary p-button-sm" rejectIcon="" acceptIcon=""
-      [dismissableMask]="true">
-    </p-confirmDialog>
+    <div class="bg-neutral-875 p-4 rounded-md">
+      <sn-table #tableRef [caption]="t('admin.genres.tableHeader')" [loading]="loadingGenreList"
+        [value]="genreList?.results || []" [pageSize]="rowsPerPage" [totalRecords]="genreList?.totalResults || 0"
+        selectionMode="multiple" [(selection)]="selectedGenres" [rowKey]="rowKey" [server]="true"
+        (load)="loadGenres($event)" [hover]="true">
+        <sn-column field="name" [header]="t('admin.genres.name')" [sortable]="true"></sn-column>
+        <sn-column type="actions">
+          <ng-template snCellDef let-genre>
+            <button snButton icon="edit" class="mr-2" variant="icon-filled" size="sm" color="success" shape="pill"
+              (click)="showUpdateGenreDialog(genre)"></button>
+            <button snButton icon="delete" variant="icon-filled" size="sm" color="error" shape="pill"
+              (click)="showDeleteGenreDialog(genre)"></button>
+          </ng-template>
+        </sn-column>
+      </sn-table>
+      <sn-paginator [page]="tableRef.page()" [rows]="rowsPerPage" [rowsPerPageOptions]="[10, 25, 50]" [pageLinkSize]="5"
+        [totalRecords]="genreList?.totalResults || 0"
+        (pageChange)="rowsPerPage = $event.rows; tableRef.paginate($event)">
+        <ng-template snPaginatorReport let-first="first" let-last="last" let-total="total">
+          {{ t('admin.genres.pageReport', { first, last, totalRecords: total }) }}
+        </ng-template>
+      </sn-paginator>
+    </div>
   </div>
 </ng-container>

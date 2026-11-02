@@ -1,15 +1,14 @@
 import { inject, NgZone } from '@angular/core';
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { catchError, Observable, retry, throwError, timer } from 'rxjs';
-import { MessageService } from 'primeng/api';
+import { catchError, retry, throwError, timer } from 'rxjs';
+import { ToastService } from 'ashen-ui/toast';
 
 import { AuthService } from '../services';
-import { ToastKey } from '../enums';
 import { CAN_INTERCEPT, RETRY_COUNT } from '../tokens';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
   const zone = inject(NgZone);
-  const messageService = inject(MessageService);
+  const toastService = inject(ToastService);
   const authService = inject(AuthService);
   const canIntercept = request.context.get(CAN_INTERCEPT);
   if (!canIntercept.includes('http-error')) {
@@ -27,7 +26,6 @@ export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
       }
     }),
     catchError((error: HttpErrorResponse) => {
-      const key = ToastKey.APP;
       const severity = 'error';
       const life = 10000;
       if (error.status) {
@@ -42,24 +40,24 @@ export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
                 location.reload();
               });
             }
-            zone.run(() => messageService.add({ key, severity, summary, detail, life }));
+            zone.run(() => toastService.show({ severity, summary, detail, life }));
             break;
           //case 404:
           //  this.router.navigate(['/']);
-          //  zone.run(() => messageService.add({ key, severity, summary, detail, life }));
+          //  zone.run(() => toastService.show({ severity, summary, detail, life }));
           //  break;
           default:
-            zone.run(() => messageService.add({ key, severity, summary, detail, life }));
+            zone.run(() => toastService.show({ severity, summary, detail, life }));
             break;
         }
       } else if (!navigator.onLine) {
         const summary = 'Network error';
         const detail = 'You are currently offline';
-        zone.run(() => messageService.add({ key, severity, summary, detail, life }));
+        zone.run(() => toastService.show({ severity, summary, detail, life }));
       } else {
         const summary = 'Unknown network error';
         const detail = error.error.message || 'Request failed';
-        zone.run(() => messageService.add({ key, severity, summary, detail, life }));
+        zone.run(() => toastService.show({ severity, summary, detail, life }));
       }
       return throwError(() => error);
     }));

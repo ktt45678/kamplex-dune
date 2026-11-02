@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { ButtonModule } from 'primeng/button';
-import { SliderAltModule } from 'primeng/slideralt';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
+import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
+import { Slider } from 'ashen-ui/slider';
 import { ImageCroppedEvent, ImageCropperComponent, ImageTransform, LoadedImage, OutputFormat, ImageCropperModule } from '@ktt45678/ngx-image-cropper';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 
@@ -15,7 +15,7 @@ import { ImageEditorConfig } from './image-editor-config.interface';
   selector: 'app-image-editor',
   templateUrl: './image-editor.component.html',
   styleUrls: ['./image-editor.component.scss'],
-  imports: [TranslocoDirective, ImageCropperModule, SliderAltModule, ButtonModule, ProgressSpinnerModule, NgTemplateOutlet],
+  imports: [TranslocoDirective, ImageCropperModule, Slider, Button, ProgressSpinner, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -37,13 +37,16 @@ export class ImageEditorComponent {
   imageBase64?: string;
   loadedImage: boolean = false;
 
-  constructor(private dialogRef: DynamicDialogRef, private config: DynamicDialogConfig<ImageEditorConfig>) {
-    this.aspectRatioWidth = this.config.data!.aspectRatioWidth;
-    this.aspectRatioHeight = this.config.data!.aspectRatioHeight;
-    this.minWidth = this.config.data!.minWidth;
-    this.minHeight = this.config.data!.minHeight;
-    this.imageFile = this.config.data!.imageFile;
-    const maxSize = this.config.data!.maxSize || 5242880; //5 MiB
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<ImageEditorConfig>(SN_DIALOG_DATA);
+
+  constructor() {
+    this.aspectRatioWidth = this.data.aspectRatioWidth;
+    this.aspectRatioHeight = this.data.aspectRatioHeight;
+    this.minWidth = this.data.minWidth;
+    this.minHeight = this.data.minHeight;
+    this.imageFile = this.data.imageFile;
+    const maxSize = this.data.maxSize || 5242880; //5 MiB
     this.format = this.imageFile.size <= maxSize ? getImageFormat(this.imageFile.type) : 'jpeg';
     this.transform = {};
     this.aspectRatio = (this.aspectRatioWidth && this.aspectRatioHeight) ? this.aspectRatioWidth / this.aspectRatioHeight : 0;

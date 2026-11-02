@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { ButtonModule } from 'primeng/button';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputTextModule } from 'primeng/inputtext';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
+import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
+import { Button } from 'ashen-ui/button';
+import { RadioGroup, Radio } from 'ashen-ui/radio-group';
+import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxjs';
 
@@ -25,7 +25,7 @@ interface AddAllItemsForm {
   selector: 'app-add-all-to-playlist',
   templateUrl: './add-all-to-playlist.component.html',
   styleUrls: ['./add-all-to-playlist.component.scss'],
-  imports: [TranslocoDirective, InputTextModule, ReactiveFormsModule, FormHandlerDirective, RadioButtonModule, DisabledControlDirective, ButtonModule, ProgressSpinnerModule, NgTemplateOutlet],
+  imports: [TranslocoDirective, InputText, ReactiveFormsModule, FormHandlerDirective, RadioGroup, Radio, DisabledControlDirective, Button, ProgressSpinner, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
@@ -45,8 +45,10 @@ export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
   playlistsToAdd?: PlaylistToAdd[];
   addingItems: boolean = false;
 
-  constructor(private ref: ChangeDetectorRef, private dialogRef: DynamicDialogRef, private config: DynamicDialogConfig<Playlist>,
-    private playlistsService: PlaylistsService) {
+  private dialogRef = inject(SnDialogRef);
+  private data = inject<Playlist>(SN_DIALOG_DATA);
+
+  constructor(private ref: ChangeDetectorRef, private playlistsService: PlaylistsService) {
     this.addAllItemsForm = new FormGroup<AddAllItemsForm>({
       playlistId: new FormControl(null, { nonNullable: true, validators: Validators.required }),
       skipAlreadyAdded: new FormControl(false, { nonNullable: true, validators: Validators.required })
@@ -73,7 +75,7 @@ export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
     this.addAllItemsForm.disable({ emitEvent: false });
     const formValue = this.addAllItemsForm.getRawValue();
     this.playlistsService.addAllToPlaylist(formValue.playlistId!, {
-      playlistId: this.config.data!._id,
+      playlistId: this.data._id,
       skipAlreadyAdded: formValue.skipAlreadyAdded
     }).subscribe({
       next: () => {

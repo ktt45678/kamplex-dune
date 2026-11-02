@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, e
 import { NgStyle, NgTemplateOutlet, NgClass } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ProgressSpinner } from 'ashen-ui/progress-spinner';
 import { patchState } from '@ngrx/signals';
 import { type DeepSignal } from '@ngrx/signals';
 import { isDASHProvider, isHLSProvider, LibASSTextRenderer, VideoQuality } from 'vidstack';
@@ -16,7 +16,6 @@ import { buffer, debounceTime, filter, first, fromEvent, merge, Subject, takeUnt
 
 import { DestroyService } from '../../../../core/services';
 import { MediaBreakpoints, VideoCodec } from '../../../../core/enums';
-import { track_Id } from '../../../../core/utils';
 import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, ThumbnailStore } from '../interfaces';
 import { VideoPlayerService } from '../video-player.service';
 import { VideoPlayerStore } from '../video-player.store';
@@ -42,14 +41,13 @@ import { PlayerSettingsMenuComponent } from './player-settings-menu/player-setti
   standalone: true,
   templateUrl: './base-video-player.component.html',
   styleUrl: './base-video-player.component.scss',
-  imports: [NgStyle, ProgressSpinnerModule, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, PlayerSettingsMenuComponent, SkeletonComponent, ThumbhashUrlPipe],
+  imports: [NgStyle, ProgressSpinner, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, PlayerSettingsMenuComponent, SkeletonComponent, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   encapsulation: ViewEncapsulation.None,
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
-  track_Id = track_Id;
   VideoCodec = VideoCodec;
   t = input.required<TranslocoTranslateFn>();
   canFitWindow = input<boolean>(false);
@@ -392,6 +390,16 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       }
       patchState(this.videoPlayerStore.settingsState, { showSubtitle: true });
     }
+  }
+
+  pauseControlsIdle(event: PointerEvent) {
+    if (event.pointerType === 'mouse')
+      this.playerChild()?.nativeElement.controls.pause(event);
+  }
+
+  resumeControlsIdle(event: PointerEvent) {
+    if (event.pointerType === 'mouse')
+      this.playerChild()?.nativeElement.controls.resume(event);
   }
 
   toggleVolumeSlider(expand: boolean) {

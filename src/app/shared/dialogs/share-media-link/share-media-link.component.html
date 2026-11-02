@@ -1,12 +1,11 @@
-@for (option of options; track trackLabel(i, option); let i = $index; let first = $first) {
-  <label [for]="'sharing-content-' + i" class="tw-inline-block tw-text-base tw-font-medium tw-mb-1.5"
-    [ngClass]="{ 'tw-mt-4': !first }">{{ option.label }}</label>
-  <div class="tw-flex">
-    <input [id]="'sharing-content-' + i" class="p-inputtext-sm tw-flex-1" type="url" readonly [value]="option.content"
-      [attr.aria-label]="option.label" pInputText>
-    <button type="button" role="button" aria-label="Copy this url" pButton icon="ms ms-content-copy"
-      class="p-button p-button-sm tw-ml-2" [cdkCopyToClipboard]="option.content">
-    </button>
+@for (option of options; track option.label; let i = $index; let first = $first) {
+  <label [for]="'sharing-content-' + i" class="inline-block text-base font-medium mb-1.5"
+    [ngClass]="{ 'mt-4': !first }">{{ option.label }}</label>
+  <div class="flex">
+    <input [id]="'sharing-content-' + i" class="flex-1" type="url" size="sm" readonly [value]="option.content"
+      [attr.aria-label]="option.label" snInputText>
+    <button type="button" role="button" snButton icon="content_copy" class="ml-2" [cdkCopyToClipboard]="option.content"
+      size="sm" aria-label="Copy this url" iconOnly></button>
   </div>
 }
-<div class="tw-mb-4"></div>
+<div class="mb-4"></div>

@@ -5,7 +5,6 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { MediaDetails, TVEpisode } from '../../../core/models';
-import { trackId } from '../../../core/utils';
 import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
 import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
 import { ShortDatePipe } from '../../pipes/date-time-pipe/short-date/short-date.pipe';
@@ -29,11 +28,10 @@ export class EpisodeListComponent implements OnInit {
   @Input() media?: MediaDetails;
   @Input() episodeList?: TVEpisode[];
   @Input() loading: boolean = false;
-  @Input() stillStyleClass: string = 'tw-w-full xs:tw-w-28 sm:tw-w-32 tw-flex-shrink-0';
-  @Input() infoStyleClass: string = 'tw-w-full xs:tw-w-auto tw-pl-2 tw-py-1';
-  @Input() dateAiredStyleClass: string = 'tw-text-sm';
+  @Input() stillStyleClass: string = 'w-full xs:w-28 sm:w-32 shrink-0';
+  @Input() infoStyleClass: string = 'w-full xs:w-auto pl-2 py-1';
+  @Input() dateAiredStyleClass: string = 'text-sm';
   skeletonArray: Array<any>;
-  trackId = trackId;
 
   constructor() {
     this.skeletonArray = new Array(5);

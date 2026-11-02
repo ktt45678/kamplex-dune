@@ -21,7 +21,7 @@ let nextId = 0;
   exportAs: 'appSlideMenu',
   template: `
     @if (menuStack.parentMenuRefs.length) {
-      <div class="tw-flex">
+      <div class="flex">
         <button #previousButton="slideMenuTriggerFor" class="slide-menu-previous" slideMenuItemButton
           [slideMenuTriggerFor]="menuStack.parentMenuRefs[menuStack.parentMenuRefs.length - 1]">
           <i class="ms ms-icon-sm ms-navigate-before"></i>
@@ -29,13 +29,13 @@ let nextId = 0;
         </button>
         <ng-content select="header-options"></ng-content>
       </div>
-      <div class="tw-divider tw-my-2"></div>
+      <div class="divider my-2"></div>
     }
     <ng-content></ng-content>
     `,
   host: {
     'role': 'menu',
-    'class': 'slide-menu p-scrollbar tw-overflow-y-auto',
+    'class': 'slide-menu sn-scrollbar overflow-y-auto',
     '[class.slide-menu-inline]': 'isInline',
     '[tabindex]': '_getTabIndex()',
     '[id]': 'id',
