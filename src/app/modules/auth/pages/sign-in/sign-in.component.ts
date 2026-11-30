@@ -8,18 +8,15 @@ import { Button } from 'ashen-ui/button';
 import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RecaptchaComponent, RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { finalize, takeUntil, timer } from 'rxjs';
 
 import { AuthService, DestroyService } from '../../../../core/services';
 import { UserDetails } from '../../../../core/models';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SubstringPipe } from '../../../../shared/pipes/string-pipe/substring/substring.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { AvatarComponent } from '../../../../shared/components/avatar/avatar.component';
-import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { SubstringPipe } from '../../../../shared/pipes/string-pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { AvatarComponent } from '../../../../shared/components/avatar';
+import { AutofocusDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 import { SIGN_IN_LIMIT_COUNT, SIGN_IN_LIMIT_TTL } from '../../../../../environments/config';
 
 interface SignInForm {
@@ -33,7 +30,10 @@ interface SignInForm {
   selector: 'app-sign-in',
   templateUrl: './sign-in.component.html',
   styleUrls: ['./sign-in.component.scss'],
-  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, RecaptchaModule, RecaptchaFormsModule, Button, RouterLink, LazyLoadImageModule, AvatarComponent, FirstErrorKeyPipe, SubstringPipe, ThumbhashUrlPipe, FormFieldError],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, RecaptchaModule,
+    RecaptchaFormsModule, Button, RouterLink, ImageSrcDirective, AvatarComponent, FirstErrorKeyPipe, SubstringPipe,
+    FormFieldError],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -44,12 +44,16 @@ export class SignInComponent implements OnInit {
   signInForm: FormGroup<SignInForm>;
   failureCount: number = 0;
   currentUser: UserDetails | null = null;
+  redirecting = false;
 
   constructor(private ref: ChangeDetectorRef, private route: ActivatedRoute, private router: Router,
     private authService: AuthService, private destroyService: DestroyService) {
     this.signInForm = new FormGroup<SignInForm>({
       email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-      password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(128)] }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(128)]
+      }),
       captcha: new FormControl(undefined)
     }, { updateOn: 'change' });
     this.continueUrl = this.route.snapshot.queryParams['continue'] || '/';
@@ -67,7 +71,13 @@ export class SignInComponent implements OnInit {
       return;
     this.signInForm.disable({ emitEvent: false });
     this.authService.signIn(this.signInForm.getRawValue()).subscribe({
-      next: () => this.router.navigate([this.continueUrl]),
+      next: () => {
+        this.redirecting = true;
+        this.router.navigate([this.continueUrl]).finally(() => {
+          this.redirecting = false;
+          this.ref.markForCheck();
+        });
+      },
       error: (error) => {
         if (error.status >= 400 && error.status <= 499 && error.status !== 429) {
           this.failureCount += 1;
@@ -84,7 +94,8 @@ export class SignInComponent implements OnInit {
         }
       }
     }).add(() => {
-      this.signInForm.enable({ emitEvent: false });
+      if (!this.redirecting)
+        this.signInForm.enable({ emitEvent: false });
       this.ref.markForCheck();
     });
   }

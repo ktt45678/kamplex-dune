@@ -19,14 +19,14 @@ export class GenresService {
     }));
   }
 
-  findPage(paginateGenresDto: PaginateGenresDto) {
+  findPage(paginateGenresDto: PaginateGenresDto, context?: HttpContext) {
     const { page, limit, search, sort } = paginateGenresDto;
     const params: any = {};
     page && (params['page'] = page);
     limit && (params['limit'] = limit);
     search && (params['search'] = search);
     sort && (params['sort'] = sort);
-    return this.http.get<Paginated<Genre>>('genres', { params });
+    return this.http.get<Paginated<Genre>>('genres', { params, context });
   }
 
   findPageCursor(cursorPageGenresDto: CursorPageGenresDto) {

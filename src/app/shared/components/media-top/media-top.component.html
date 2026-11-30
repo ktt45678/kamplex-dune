@@ -3,21 +3,18 @@
     <ng-container *ngTemplateOutlet="skeletonLoading"></ng-container>
   } @else {
     @if (mediaList && mediaList.length) {
-      <ul class="bg-neutral-875 overflow-hidden rounded-md list-none">
+      <ul class="bg-surface-1 overflow-hidden rounded-md list-none">
         @for (media of mediaList; track media._id; let index = $index) {
           <li>
-            <a [routerLink]="['/details', media._id]"
-              class="bg-neutral-875 hover:bg-neutral-800 focus-visible:bg-neutral-800 transition-colors duration-200 p-1 block">
+            <a [routerLink]="['/details', media._id]" class="bg-surface-1 hover:bg-surface-3 focus-visible:bg-surface-3
+              transition-colors duration-200 p-1 block">
               <div class="flex">
-                <!--p class="text-gray-400 text-base text-center self-center grow-1 shrink-0 ml-1 mr-2 p-1 border-2 rounded-full w-10 h-10">
-                  <span>{{ index + 1 }}</span>
-                </p-->
                 <div class="grow-0 shrink-0 basis-16">
                   <div class="aspect-w-2 aspect-h-3 rounded-md overflow-hidden">
                     @if (media.thumbnailPosterUrl) {
-                      <img class="object-cover" [lazyLoad]="media.thumbnailPosterUrl"
-                        [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
-                        errorImage="assets/images/media-poster-md.png">
+                      <img class="object-cover" [appImageSrc]="media.poster"
+                        sizes="(min-width: 1280px) 200px, (min-width: 768px) 20vw, 33vw" [alt]="media.title"
+                        errorImage="assets/images/media-poster-error-md.png">
                     } @else {
                       <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
                         [alt]="media.title">
@@ -25,11 +22,11 @@
                   </div>
                 </div>
                 <div class="px-2 py-1">
-                  <p class="text-white text-sm font-bold line-clamp-2">
-                    <span class="text-gray-400 mr-1">#{{ index + 1 }} </span>
+                  <p class="text-fg text-sm font-bold line-clamp-2">
+                    <span class="text-fg-muted mr-1">#{{ index + 1 }} </span>
                     <span>{{ media.title }}</span>
                   </p>
-                  <p class="text-gray-400 text-sm font-medium *:align-middle mt-1">
+                  <p class="text-fg-muted text-sm font-medium *:align-middle mt-1">
                     <i class="ms ms-star ms-fill ms-icon-xs mr-0.5 text-yellow-500"></i>
                     <span class="font-semibold mr-2">{{ media.ratingAverage }}</span>
                     <i class="ms ms-visibility ms-fill ms-icon-xs mr-1 mt-px"></i>
@@ -42,14 +39,14 @@
         }
       </ul>
     } @else {
-      <p class="text-gray-400 text-center">{{ t('media.list.noResults') }}</p>
+      <p class="text-fg-muted text-center">{{ t('media.list.noResults') }}</p>
     }
   }
 </ng-container>
 <ng-template #skeletonLoading>
-  <ul class="bg-neutral-875 overflow-hidden rounded-xs list-none">
+  <ul class="bg-surface-1 overflow-hidden rounded-xs list-none">
     @for (item of skeletonArray; track item) {
-      <li class="bg-neutral-875 p-1">
+      <li class="bg-surface-1 p-1">
         <div class="flex">
           <div class="grow-0 shrink-0 basis-16">
             <app-skeleton width="100%" height="100%" shape="none" styleClass="aspect-w-2 aspect-h-3 rounded-xs">

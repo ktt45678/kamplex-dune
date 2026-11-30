@@ -1,52 +1,50 @@
 <ng-container *transloco="let t">
-  <p class="text-white font-bold text-2xl">{{ t('users.settings.media') }}</p>
-  <div class="text-white mt-4">
-    <form id="update-media-form" [formGroup]="updateMediaForm" formHandler (ngSubmit)="onUpdateMediaFormSubmit()">
-      <label for="history-limit" class="inline-block text-base font-medium">{{
-      t('users.mediaSettings.historyLimit') }}</label>
-      <div class="flex items-center mt-2">
-        <p class="w-16">{{ updateMediaForm.controls.historyLimit.value }}%</p>
-        <sn-slider formControlName="historyLimit" [min]="50" [max]="100" [step]="5" id="history-limit"
-          [showValue]="false" aria-describedby="limit-desc" class="flex-1"></sn-slider>
-      </div>
-      <small id="limit-desc" class="text-sm font-medium block mt-2 text-gray-400">{{
-      t('users.mediaSettings.historyLimitDesc') }}</small>
+  <h2 class="text-xl font-bold text-fg">{{ t('users.settings.media') }}</h2>
+  <form id="update-media-form" class="mt-6" [formGroup]="updateMediaForm" formHandler
+    (ngSubmit)="onUpdateMediaFormSubmit()">
+    @if (currentUser()) {
+      <section class="border-b border-surface-3 pb-6" aria-labelledby="history-heading">
+        <h3 id="history-heading" class="font-semibold text-fg">{{ t('users.mediaSettings.history') }}</h3>
+        <label for="history-limit" class="mt-4 block text-sm font-medium text-fg">{{
+          t('users.mediaSettings.historyLimit') }}</label>
+        <div class="mt-2 flex items-center gap-4">
+          <span class="w-12 text-sm font-semibold tabular-nums text-fg">{{
+            updateMediaForm.controls.historyLimit.value }}%</span>
+          <sn-slider formControlName="historyLimit" [min]="50" [max]="100" [step]="5" id="history-limit"
+            [showValue]="false" aria-describedby="limit-desc" class="flex-1"></sn-slider>
+        </div>
+        <p id="limit-desc" class="mt-2 text-2sm text-fg-muted">{{ t('users.mediaSettings.historyLimitDesc') }}</p>
 
-      <sn-toggle formControlName="paused" class="mt-4 flex-row-reverse justify-between w-full"
-        [snClass]="{ label: 'font-medium' }"
-        aria-describedby="pause-history-desc">{{ t('users.mediaSettings.paused') }}</sn-toggle>
-      <small id="pause-history-desc" class="text-sm font-medium block mt-2 text-gray-400">{{
-      t('users.mediaSettings.pauseHistoryDescription') }}</small>
+        <sn-toggle formControlName="paused" class="mt-5 w-full flex-row-reverse justify-between"
+          [snClass]="{ label: 'font-medium text-fg' }" aria-describedby="pause-history-desc">{{
+          t('users.mediaSettings.paused') }}</sn-toggle>
+        <p id="pause-history-desc" class="mt-1 text-2sm text-fg-muted">{{
+          t('users.mediaSettings.pauseHistoryDescription') }}</p>
+      </section>
+    }
 
-      <sn-toggle formControlName="prefAudioLang" class="mt-4 flex-row-reverse justify-between w-full"
-        [snClass]="{ label: 'font-medium' }"
-        aria-describedby="pref-audio-lang-desc">{{ t('users.mediaSettings.enablePrefAudioLang') }}</sn-toggle>
-      <small id="pref-audio-lang-desc" class="text-sm font-medium block mt-2 text-gray-400">{{
-      t('users.mediaSettings.prefLangDescription') }}</small>
+    <section class="border-b border-surface-3 py-6 first:pt-0" aria-labelledby="audio-heading">
+      <h3 id="audio-heading" class="font-semibold text-fg">{{ t('users.mediaSettings.audio') }}</h3>
+      <sn-toggle formControlName="prefAudioLang" class="mt-4 w-full flex-row-reverse justify-between"
+        [snClass]="{ label: 'font-medium text-fg' }" aria-describedby="pref-audio-lang-desc">{{
+        t('users.mediaSettings.enablePrefAudioLang') }}</sn-toggle>
+      <p id="pref-audio-lang-desc" class="mt-1 text-2sm text-fg-muted">{{
+        t('users.mediaSettings.prefLangDescription') }}</p>
       <app-select-order formControlName="prefAudioLangList" [t]="t" styleClass="mt-4" [options]="languageList()"
         optionLabel="label" optionValue="value" fixedValue="default"></app-select-order>
+    </section>
 
-      <sn-toggle formControlName="prefSubtitleLang" class="mt-4 flex-row-reverse justify-between w-full"
-        [snClass]="{ label: 'font-medium' }"
-        aria-describedby="pref-subtitle-lang-desc">{{ t('users.mediaSettings.enablePrefSubtitleLang') }}</sn-toggle>
-      <small id="pref-subtitle-lang-desc" class="text-sm font-medium block mt-2 text-gray-400">{{
-      t('users.mediaSettings.prefLangDescription') }}</small>
+    <section class="pt-6" aria-labelledby="subtitle-heading">
+      <h3 id="subtitle-heading" class="font-semibold text-fg">{{ t('users.mediaSettings.subtitles') }}</h3>
+      <sn-toggle formControlName="prefSubtitleLang" class="mt-4 w-full flex-row-reverse justify-between"
+        [snClass]="{ label: 'font-medium text-fg' }" aria-describedby="pref-subtitle-lang-desc">{{
+        t('users.mediaSettings.enablePrefSubtitleLang') }}</sn-toggle>
+      <p id="pref-subtitle-lang-desc" class="mt-1 text-2sm text-fg-muted">{{
+        t('users.mediaSettings.prefLangDescription') }}</p>
       <app-select-order formControlName="prefSubtitleLangList" [t]="t" styleClass="mt-4" [options]="languageList()"
         optionLabel="label" optionValue="value" fixedValue="default"></app-select-order>
-    </form>
-  </div>
-  @if (hasUnsavedChanges) {
-    <div class="bg-neutral-925/80 fixed max-w-5xl mx-auto left-2 right-2 bottom-12 sm:bottom-4 rounded-md z-10"
-      @updateMediaToast>
-      <div class="flex flex-wrap mx-4 my-2 items-center">
-        <p class="text-white font-medium max-sm:w-full">{{ t('users.mediaSettings.unsavedChanges') }}</p>
-        <div class="ml-auto max-sm:mt-2">
-          <button snButton type="button" (click)="resetMediaUpdate()" [disabled]="updateMediaForm.disabled"
-            variant="text" color="secondary" size="sm">{{ t('users.mediaSettings.reset') }}</button>
-          <button snButton type="submit" form="update-media-form" class="ml-2" [disabled]="updateMediaForm.disabled"
-            color="success" size="sm">{{ t('users.mediaSettings.save') }}</button>
-        </div>
-      </div>
-    </div>
-  }
+    </section>
+  </form>
+  <app-unsaved-changes-bar [visible]="hasUnsavedChanges()" [saving]="saving()" formId="update-media-form"
+    (reset)="resetMediaUpdate()"></app-unsaved-changes-bar>
 </ng-container>

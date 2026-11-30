@@ -19,17 +19,14 @@
     "phone": "Phone",
     "phoneValue": "0123456789",
     "copyright": "Developed by Kam",
-    "donate": "Donate"
+    "donate": "Donate",
+    "linksAriaLabel": "Site links"
   },
   "homeHeader": {
     "home": "Home",
+    "schedule": "Schedule",
     "movies": "Movies",
     "tvShows": "TV Shows",
-    "genres": "Genres",
-    "added": "Added",
-    "updated": "Updated",
-    "newReleases": "New Releases",
-    "mostViewed": "Most Viewed",
     "topRated": "Top Rated",
     "signIn": "Sign in",
     "signUp": "Sign up",
@@ -39,14 +36,46 @@
     "adminPanel": "Admin panel",
     "settings": "Settings",
     "signOut": "Sign out",
-    "notSignedIn": "Not signed in"
+    "mainNavAriaLabel": "Main",
+    "browse": "Browse",
+    "library": "Library",
+    "accountMenuAriaLabel": "Account menu",
+    "history": "Watch history",
+    "playlists": "Playlists"
+  },
+  "errorState": {
+    "title": "Something went wrong",
+    "hint": "We could not load this page. Check your connection and try again.",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundHint": "The page you are looking for does not exist or has been moved.",
+    "home": "Go home",
+    "browse": "Browse titles"
   },
   "search": {
-    "noRecentSearches": "No recent searches",
+    "options": "Search options",
+    "noOptions": "No matches",
+    "seeAllFiltered": "See all results",
+    "removeFilterAriaLabel": "Remove filter {{ filter }}",
+    "prefix": {
+      "type": "Movie or TV show",
+      "genre": "Filter by genre",
+      "tag": "Filter by tag",
+      "studio": "Filter by studio",
+      "producer": "Filter by producer",
+      "year": "Release year",
+      "language": "Original language"
+    },
     "noResultsFound": "No results found",
     "select": "Select",
     "navigate": "Navigate",
-    "close": "Close"
+    "close": "Close",
+    "placeholder": "Search movies and tv shows",
+    "hint": "Type a title to search",
+    "seeAll": "See all results for \"{{ query }}\"",
+    "recent": "Recent searches",
+    "clearRecent": "Clear all",
+    "removeRecentAriaLabel": "Remove \"{{ query }}\" from recent searches"
   },
   "validationErrors": {
     "auth": {
@@ -374,6 +403,43 @@
       "about": {
         "maxlength": "About text must not be longer than 3000 characters"
       }
+    },
+    "roleEditor": {
+      "name": {
+        "required": "Name is required",
+        "maxlength": "Name must not be longer than 100 characters"
+      }
+    },
+    "userEditor": {
+      "username": {
+        "required": "Username is required",
+        "minlength": "Username must be at least 3 characters",
+        "maxlength": "Username must not be longer than 32 characters"
+      },
+      "nickname": {
+        "maxlength": "Display name must not be longer than 32 characters"
+      },
+      "email": {
+        "required": "Email is required",
+        "email": "Enter a valid email"
+      }
+    },
+    "storageEditor": {
+      "name": {
+        "required": "Name is required",
+        "maxlength": "Name must not be longer than 100 characters"
+      },
+      "publicUrl": {
+        "required": "Address is required",
+        "pattern": "Enter an address that starts with http:// or https://"
+      },
+      "folder": {
+        "maxlength": "Must not be longer than 1024 characters"
+      },
+      "key": {
+        "required": "This key is required",
+        "maxlength": "Must not be longer than 4096 characters"
+      }
     }
   },
   "errorMessagesHeader": "An error occurred",
@@ -393,17 +459,112 @@
     "home": "Home",
     "signIn": "Sign In",
     "signUp": "Sign Up",
-    "search": "Search",
     "confirmEmail": "Confirm Email",
     "forgotPassword": "Forgot Password",
     "resetPassword": "Reset Password",
     "accountSettings": "Account Settings",
     "profileSettings": "Profile Settings",
     "privacySettings": "Privacy Settings",
+    "connectionsSettings": "Connections",
     "mediaSettings": "Media Settings",
-    "subtitleSettings": "Subtitle Settings"
+    "subtitleSettings": "Subtitle Settings",
+    "browse": "Browse",
+    "scheduleAnime": "Anime Schedule",
+    "scheduleTv": "TV & Movie Schedule",
+    "settings": "Settings"
   },
   "window": {
     "leaveSite": "Leave site? Changes you made may not be saved."
+  },
+  "cards": {
+    "episodes": "{ count, plural, one {1 episode} other {# episodes} }",
+    "tvShow": "TV show",
+    "episodeShort": "E{{ ep }}",
+    "resume": "Resume",
+    "minutesLeft": "{ minutes, plural, one {1 min left} other {# min left} }",
+    "upNext": "Up next",
+    "removedFromContinue": "Removed",
+    "undo": "Undo",
+    "hideNow": "Hide now",
+    "removeFromContinue": "Remove from continue watching",
+    "new": "New",
+    "views": "{ count, plural, =0 {No views} one {1 view} other {# views} }"
+  },
+  "ratingInput": {
+    "ariaLabel": "Your rating",
+    "starAriaValueText": "{ count, plural, one {1 star} other {# stars} }, {score} out of 10"
+  },
+  "shareLink": {
+    "copyAriaLabel": "Copy link"
+  },
+  "seo": {
+    "description": "Watch movies and tv shows online on KamPlex.",
+    "home": "Watch movies and tv shows online on KamPlex. Find trending titles, new episodes and what to watch next.",
+    "list": "Browse {{name}} on KamPlex and watch online.",
+    "playlist": "{{name}}, a playlist on KamPlex.",
+    "profile": "{{name}} on KamPlex. See their playlists and ratings.",
+    "browse": "Browse and search every movie and TV show on KamPlex by genre, year, language and more.",
+    "scheduleAnime": "New anime episodes day by day, the seasonal anime chart and upcoming anime premieres.",
+    "scheduleTv": "New episodes and movie releases day by day, and upcoming premieres."
+  },
+  "grid": {
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "seeAll": "See all"
+  },
+  "ui": {
+    "close": "Close",
+    "next": "Next",
+    "previous": "Previous",
+    "loading": "Loading",
+    "emptyMessage": "No results found.",
+    "selectPlaceholder": "Select...",
+    "selectClear": "Clear selection",
+    "selectMore": "+{{ count }} more",
+    "selectSummary": "{{ count }} selected",
+    "listboxAriaLabel": "Options",
+    "chipRemoveAriaLabel": "Remove {{ label }}",
+    "messageCloseAriaLabel": "Close message",
+    "toastCloseAriaLabel": "Close notification",
+    "confirmHeader": "Confirm",
+    "confirmAccept": "Yes",
+    "confirmReject": "Cancel",
+    "addTagAriaLabel": "Add tag",
+    "tableSelectAllAriaLabel": "Select all rows",
+    "tableSelectRowAriaLabel": "Select row",
+    "tableExpandRowAriaLabel": "Toggle row details",
+    "paginatorAriaLabel": "Pagination",
+    "paginatorFirstAriaLabel": "First page",
+    "paginatorPreviousAriaLabel": "Previous page",
+    "paginatorNextAriaLabel": "Next page",
+    "paginatorLastAriaLabel": "Last page",
+    "paginatorJump": "Jump to page",
+    "paginatorRowsPerPage": "Rows per page",
+    "paginatorPageAriaLabel": "Page {{ page }}",
+    "paginatorReport": "{{ first }}-{{ last }} of {{ total }}",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "carouselAriaLabel": "Carousel",
+    "carouselPreviousAriaLabel": "Previous slide",
+    "carouselNextAriaLabel": "Next slide",
+    "carouselSlideAriaLabel": "Slide {{ index }} of {{ total }}",
+    "carouselGotoAriaLabel": "Go to slide {{ index }}",
+    "avatarMore": "{{ count }} more",
+    "datePickerPlaceholder": "Select date",
+    "datePickerAriaLabel": "Choose date",
+    "datePickerChooseMonth": "Choose month",
+    "datePickerChooseYear": "Choose year",
+    "colorPickerOpenAriaLabel": "Open color picker",
+    "colorAreaAriaLabel": "Saturation and brightness",
+    "colorAreaAriaValueText": "Saturation {{ saturation }}%, Brightness {{ brightness }}%",
+    "colorHue": "Hue",
+    "colorAlpha": "Alpha",
+    "colorBrightness": "Brightness",
+    "colorSaturation": "Saturation",
+    "colorEyeDropper": "Pick color from screen",
+    "colorHex": "Hex color",
+    "colorRed": "Red",
+    "colorGreen": "Green",
+    "colorBlue": "Blue"
   }
 }

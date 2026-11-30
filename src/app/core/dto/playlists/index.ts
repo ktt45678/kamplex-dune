@@ -6,3 +6,4 @@ export * from './cursor-page-playlists.dto';
 export * from './delete-playlist-item.dto';
 export * from './find-add-to-playlist.dto';
 export * from './update-playlist.dto';
+export * from './update-playlist-item.dto';

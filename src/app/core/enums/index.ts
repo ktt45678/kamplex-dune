@@ -22,3 +22,6 @@ export * from './user-permission.enum';
 export * from './user-visibility.enum';
 export * from './video-codec.enum';
 export * from './ws-packet-type.enum';
+export * from './audit-log-type.enum';
+export * from './cloud-storage.enum';
+export * from './user-connection-status.enum';

@@ -1,75 +1,87 @@
 <ng-container *transloco="let t">
-  <div
-    class="group bg-transparent hover:bg-neutral-725 focus-within:bg-neutral-725 transition-colors duration-200 rounded-xs px-1.5 py-2"
-    [appContextMenuTriggerFor]="historyMenu">
-    <a #mediaLink [routerLink]="['/watch', history.media._id]"
-      [queryParams]="{ ep: history.episode?.epNumber, t: history.time }" class="block">
-      <div class="relative">
-        <div class="aspect-w-2 aspect-h-3 *:rounded-md">
-          @if (history.media.thumbnailPosterUrl) {
-            <img class="object-cover" [lazyLoad]="history.media.thumbnailPosterUrl"
-              [defaultImage]="history.media.posterPlaceholder | thumbhashUrl" [alt]="history.media.title"
-              errorImage="assets/images/media-poster-error-md.png">
-          } @else {
-            <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
-              [alt]="history.media.title">
-          }
-        </div>
-        <div class="absolute left-0 bottom-0 right-0 rounded-b-md">
-          @if (history.paused) {
-            <div class="w-full text-right">
-              <i class="ms ms-pause ms-icon-sm mr-1"></i>
-            </div>
-          }
-          <sn-progress-bar [showValue]="false"
-            [value]="history.time / (history.episode && history.episode.runtime || history.media.runtime) * 100"
-            [snClass]="{ track: 'h-1 rounded-b-md' }"></sn-progress-bar>
-        </div>
-      </div>
+  @let h = history();
+  <div class="group/row grid grid-cols-history items-center gap-x-3 rounded-sm p-1.5 transition-colors
+    hover:bg-surface-1 focus-within:bg-surface-1 md:gap-x-4" [style.--tint]="tint()"
+    [appContextMenuTriggerFor]="editable() ? historyMenu : null">
+    <a class="group relative block aspect-video overflow-hidden rounded-xs bg-surface-2" tabindex="-1"
+      aria-hidden="true" [routerLink]="['/watch', h.media._id]" [queryParams]="watchParams()">
+      @if (image(); as img) {
+        <img class="size-full object-cover" [appImageSrc]="img"
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw" alt=""
+          errorImage="assets/images/episode-image-error-md.png">
+      } @else {
+        <img class="size-full object-cover" src="assets/images/episode-image-md.png" loading="lazy" alt="">
+      }
+      <span class="absolute inset-0 grid place-items-center bg-black/35 text-white opacity-0 transition duration-160
+        ease-kp group-hover:opacity-100">
+        <i class="ms ms-play-arrow ms-fill ms-icon-xl"></i>
+      </span>
+      @if (h.paused) {
+        <span class="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-black/70 text-white">
+          <i class="ms ms-pause ms-icon-xs"></i>
+        </span>
+      }
+      @if (progress() != null) {
+        <span class="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+          <i class="block h-full bg-accent" [style.width.%]="progress()"></i>
+        </span>
+      }
     </a>
-    <div class="flex mt-2">
-      <div class="grow cursor-pointer" (click)="mediaLink.click()">
-        <p class="text-xs sm:text-sm font-medium line-clamp-2">{{ history.media.title }}</p>
-        <p class="text-orange-400 text-xs sm:text-sm font-medium mt-2">
-          @if (history.episode) {
-            <span class="bg-white/10 rounded-md px-1">{{
-              t('media.episode.episodePrefix') }} {{ history.episode.epNumber }}</span>
-          } @else {
-            <span class="bg-white/10 rounded-md px-1">{{ t('media.mediaTypes.movie') }}</span>
+
+    <div class="min-w-0">
+      <a class="line-clamp-2 font-semibold leading-snug text-fg transition-colors hover:text-tint-text md:truncate"
+        [routerLink]="['/watch', h.media._id]" [queryParams]="watchParams()">{{ h.media.title }}</a>
+      @if (h.episode) {
+        <p class="mt-0.5 truncate text-2sm text-fg-muted">
+          {{ t('cards.episodeShort', { ep: h.episode.epNumber }) }}@if (h.episode.name) {
+            <span> · {{ h.episode.name }}</span>
           }
         </p>
-      </div>
-      <button snButton [appMenuTriggerFor]="historyMenu" icon="more_vert" type="button"
-        class="ml-auto shrink-0 focus-visible:shadow-focus-box! group-hover:visible" [class.invisible]="!menuOpen"
-        #historyMenuTrigger="appMenuTriggerFor" (cdkMenuOpened)="menuOpen = true" (cdkMenuClosed)="menuOpen = false"
-        shape="pill" variant="text" color="secondary" size="sm" aria-label="Toggle history menu" iconOnly>
+      }
+      <p class="mt-1 dot-sep text-xs text-fg-subtle">
+        @if (finished()) {
+          <span class="text-sn-success">{{ t('users.history.finished') }}</span>
+        } @else if (progress() != null) {
+          <span>{{ t('cards.minutesLeft', { minutes: minutesLeft() }) }}</span>
+        }
+        @if (h.paused) {
+          <span>{{ t('users.history.paused') }}</span>
+        }
+        @if (!isYearGroup()) {
+          <span>{{ h.date | dateAlt:'p' }}</span>
+        }
+      </p>
+    </div>
+
+    @if (editable()) {
+      <button snButton type="button" variant="icon" color="secondary" size="sm" shape="pill" icon="more_vert" iconOnly
+        class="opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100
+        aria-expanded:opacity-100 pointer-coarse:opacity-100" [appMenuTriggerFor]="historyMenu"
+        [attr.aria-label]="t('users.history.optionsAriaLabel', { name: h.media.title })"
+        [snTooltip]="t('users.history.optionsShort')"></button>
+    } @else {
+      <span></span>
+    }
+  </div>
+
+  <ng-template #historyMenu>
+    <div appMenu>
+      <button appMenuItem (click)="onAddToPlaylist(h.media)">
+        <i class="ms ms-playlist-add"></i>
+        <span>{{ t('media.playlists.addToPlaylist') }}</span>
+      </button>
+      <button appMenuItem (click)="onTogglePause(h)">
+        <i class="ms" [class]="h.paused ? 'ms-resume' : 'ms-pause'"></i>
+        <span>{{ h.paused ? t('users.history.unpauseHistory') : t('users.history.pauseHistory') }}</span>
+      </button>
+      <button appMenuItem (click)="onRemoveGroup(h)">
+        <i class="ms ms-event-busy"></i>
+        <span>{{ isYearGroup() ? t('users.history.deleteYear') : t('users.history.deleteDay') }}</span>
+      </button>
+      <button appMenuItem (click)="onRemove(h)">
+        <i class="ms ms-delete"></i>
+        <span>{{ t('users.history.delete') }}</span>
       </button>
     </div>
-    <ng-template #historyMenu>
-      <div appMenu>
-        <button appMenuItem (click)="onAddToPlaylist.emit(history.media)">
-          <i class="ms ms-playlist-add"></i>
-          <span>{{ t('media.playlists.addToPlaylist') }}</span>
-        </button>
-        @if (currentUser && currentUser._id === userId) {
-          <button appMenuItem (click)="onPauseAndUnpause.emit({ history: history, originalEvent: $event })">
-            <i class="ms" [ngClass]="history.paused ? 'ms-resume' : 'ms-pause'"></i>
-            @if (!history.paused) {
-              <span>{{ t('users.history.pauseHistory') }}</span>
-            } @else {
-              <span>{{ t('users.history.unpauseHistory') }}</span>
-            }
-          </button>
-          <button appMenuItem (click)="onDeleteDay.emit(history)">
-            <i class="ms ms-delete"></i>
-            <span>{{ isYearGroup(history.groupByDate) ? t('users.history.deleteYear') : t('users.history.deleteDay') }}</span>
-          </button>
-          <button appMenuItem (click)="onDelete.emit(history)">
-            <i class="ms ms-delete"></i>
-            <span>{{ t('users.history.delete') }}</span>
-          </button>
-        }
-      </div>
-    </ng-template>
-  </div>
+  </ng-template>
 </ng-container>

@@ -12,10 +12,8 @@ import { ShortDateForm } from '../../../../core/interfaces/forms';
 import { UserDetails } from '../../../../core/models';
 import { DestroyService, ItemDataService, UsersService } from '../../../../core/services';
 import { shortDate } from '../../../../core/validators';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 
 interface UpdateBirthdateForm {
   birthdate: FormGroup<ShortDateForm>;
@@ -26,7 +24,8 @@ interface UpdateBirthdateForm {
   selector: 'app-update-birthdate',
   templateUrl: './update-birthdate.component.html',
   styleUrls: ['./update-birthdate.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Select, ListOption, DisabledControlDirective, InvalidControlDirective, Button, FirstErrorKeyPipe, DialogFooter],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Select, ListOption, DisabledControlDirective,
+    InvalidControlDirective, Button, FirstErrorKeyPipe, DialogFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })

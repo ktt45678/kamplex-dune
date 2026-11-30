@@ -1,0 +1,39 @@
+<ng-container *transloco="let t; prefix: 'admin.orderedPicker'">
+  <ol class="rounded-md bg-surface-2 p-1" cdkDropList [cdkDropListDisabled]="disabled()"
+    (cdkDropListDropped)="drop($event)" [attr.aria-label]="ariaLabel()">
+    @for (option of picked(); track option.value; let i = $index, first = $first, last = $last) {
+      <li class="flex items-center gap-2 rounded-md bg-surface-2 py-1 pr-1 pl-2 hover:bg-surface-3" cdkDrag>
+        <span class="grid size-8 shrink-0 cursor-grab place-items-center text-fg-subtle" cdkDragHandle
+          aria-hidden="true">
+          <i class="ms ms-drag-indicator ms-icon-sm"></i>
+        </span>
+        <span class="w-5 shrink-0 text-right text-sm text-fg-subtle tabular-nums">{{ i + 1 }}</span>
+        <span class="min-w-0 grow">
+          <span class="block truncate text-sm font-medium">{{ option.label }}</span>
+          @if (option.detail) {
+            <span class="block truncate text-xs text-fg-subtle">{{ option.detail }}</span>
+          }
+        </span>
+        <button snButton type="button" icon="arrow_upward" variant="text" color="secondary" size="sm" shape="pill"
+          iconOnly [disabled]="first || disabled()" [snTooltip]="t('up')"
+          [attr.aria-label]="t('upItemAriaLabel', { name: option.label })" (click)="move(i, -1)"></button>
+        <button snButton type="button" icon="arrow_downward" variant="text" color="secondary" size="sm" shape="pill"
+          iconOnly [disabled]="last || disabled()" [snTooltip]="t('down')"
+          [attr.aria-label]="t('downItemAriaLabel', { name: option.label })" (click)="move(i, 1)"></button>
+        <button snButton type="button" icon="close" variant="text" color="secondary" size="sm" shape="pill" iconOnly
+          [disabled]="disabled()" [snTooltip]="t('remove')"
+          [attr.aria-label]="t('removeItemAriaLabel', { name: option.label })" (click)="remove(i)"></button>
+      </li>
+    } @empty {
+      <li class="px-3 py-4 text-center text-sm text-fg-subtle">{{ emptyText() }}</li>
+    }
+  </ol>
+  @if (available().length) {
+    <sn-select #adder class="mt-2 w-full sm:w-72" [placeholder]="addLabel()" [ariaLabel]="addLabel()"
+      [disabled]="disabled()" (valueChange)="add($event); adder.value.set(null)">
+      @for (option of available(); track option.value) {
+        <sn-list-option [value]="option.value">{{ option.text }}</sn-list-option>
+      }
+    </sn-select>
+  }
+</ng-container>

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { NgStyle } from '@angular/common';
 
-import { CharColorPipe } from '../../pipes/string-pipe/char-color/char-color.pipe';
+import { CharColorPipe } from '../../pipes/string-pipe';
 
 @Component({
   standalone: true,

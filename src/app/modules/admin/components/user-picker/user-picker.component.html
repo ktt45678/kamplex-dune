@@ -1,0 +1,14 @@
+<sn-autocomplete #search *transloco="let t; prefix: 'admin.userPicker'" class="w-full" [suggestions]="suggestions()"
+  [optionLabel]="'username'" [placeholder]="placeholder() || t('placeholder')"
+  [ariaLabel]="placeholder() || t('placeholder')" [emptyMessage]="t('empty')" [showEmptyMessage]="true"
+  [disabled]="disabled()" (complete)="query.set($event.query)" (selected)="pick($event)">
+  <ng-template snAutoCompleteOption let-user>
+    <div class="flex min-w-0 items-center gap-2">
+      <app-user-avatar class="size-8" [user]="user"></app-user-avatar>
+      <span class="min-w-0 truncate">{{ user.nickname || user.username }}</span>
+      @if (user.nickname) {
+        <span class="truncate text-sm text-fg-muted">&#64;{{ user.username }}</span>
+      }
+    </div>
+  </ng-template>
+</sn-autocomplete>

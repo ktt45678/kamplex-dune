@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   selector: 'player-play-icon',
   standalone: true,
   templateUrl: './play-icon.component.html',
-  styles: [],
+  styleUrl: './play-icon.component.scss',
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

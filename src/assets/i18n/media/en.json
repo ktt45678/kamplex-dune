@@ -10,10 +10,10 @@
   },
   "list": {
     "runtimeValue": "{{ runtime }} min",
-    "noGenres": "No genres found",
     "episodeCountValue": "{{ episodeCount }} Ep",
     "noResults": "No results were found",
-    "relatedShows": "Related shows"
+    "relatedShows": "Related shows",
+    "moreActionsAriaLabel": "More actions for {{ title }}"
   },
   "listPaths": {
     "genre": "Genre",
@@ -31,7 +31,7 @@
     "year": "Year"
   },
   "details": {
-    "information": "Information",
+    "informationAriaLabel": "Information",
     "runtimeValue": "{{ media.list.runtimeValue }}",
     "noGenres": "{{ media.list.noGenres }}",
     "overview": "Overview",
@@ -57,26 +57,44 @@
     "originalTitle": "Original title",
     "collections": "Collections",
     "partOfCountCollections": "Part of { count, plural, one {1 collection} other {# collections} }",
-    "collectionIncludes": "Includes"
+    "collectionIncludes": "Includes",
+    "continue": "Continue",
+    "watchedAriaLabel": "Watched",
+    "continueEpisode": "Continue E{{ ep }}",
+    "playEpisode": "Play E{{ ep }}",
+    "sectionsAriaLabel": "Sections",
+    "trailers": "Trailers",
+    "moreLikeThis": "More like this",
+    "partOf": "Part of",
+    "thisTitle": "This title",
+    "noOverview": "No overview yet.",
+    "episodeRangesAriaLabel": "Episode ranges",
+    "episodeOrderAriaLabel": "Episode order",
+    "oldest": "Oldest",
+    "newest": "Newest",
+    "format": "Format",
+    "episodeLength": "Episode length",
+    "runtime": "Runtime",
+    "language": "Language",
+    "score": "Score",
+    "ratingCount": "{ count, plural, =0 {No ratings yet} one {1 rating} other {# ratings} }",
+    "scoreBreakdownAriaLabel": "Score breakdown",
+    "starRow": "{star} of 5 stars: { count, plural, one {1 rating} other {# ratings} }",
+    "yourRating": "Your rating",
+    "notFound": "This title is not available",
+    "backHome": "Back to home"
   },
   "video": {
     "name": "Name",
     "untitled": "Untitled"
   },
   "filter": {
-    "search": "Search (2 or more characters)",
-    "enteredSearch": "Search: ",
     "genre": "Genres",
-    "selectedGenres": "{ genreCount, plural, one {1 genre selected} other {# genres selected} }",
-    "tag": "Tags",
-    "selectedTags": "{ tagCount, plural, one {1 tag selected} other {# tags selected} }",
-    "sort": "Sort",
+    "sortAriaLabel": "Sort",
     "type": "Type",
-    "status": "Status",
     "language": "Language",
     "year": "Year",
-    "toggleAdvanced": "Advanced",
-    "beginFilter": "Filter"
+    "status": "Status"
   },
   "mediaTypes": {
     "all": "All",
@@ -95,28 +113,6 @@
     "status": "Status",
     "showAllEpisodes": "Show all episodes"
   },
-  "sortOptions": {
-    "nameAscending": "Name (A-Z)",
-    "nameDescending": "Name (Z-A)",
-    "releaseDateAscending": "Release date (Ascending)",
-    "releaseDateDescending": "Release date (Descending)",
-    "dateAddedAscending": "Date added (Ascending)",
-    "dateAddedDescending": "Date added (Descending)",
-    "dateUpdatedAscending": "Date updated (Ascending)",
-    "dateUpdatedDescending": "Date updated (Descending)",
-    "viewsAscending": "Views (Ascending)",
-    "viewsDescending": "Views (Descending)",
-    "scoreAscending": "Score (Ascending)",
-    "scoreDescending": "Score (Descending)",
-    "ascending": "Ascending",
-    "descending": "Descending",
-    "name": "Name",
-    "releaseDate": "Release date",
-    "dateAdded": "Date added",
-    "dateUpdated": "Date updated",
-    "views": "Views",
-    "score": "Score"
-  },
   "statusOptions": {
     "upcoming": "Upcoming",
     "released": "Released",
@@ -126,7 +122,12 @@
   "watch": {
     "prevEpisode": "Prev",
     "nextEpisode": "Next",
-    "autoNextEpisode": "Auto next"
+    "autoNextEpisode": "Auto next",
+    "nowPlaying": "Now playing",
+    "episodeOf": "{{ index }} of {{ total }}",
+    "aboutTitle": "About this title",
+    "playlist": "Playlist",
+    "panelAriaLabel": "Side panel"
   },
   "rating": {
     "anonUsers": "Sign in to rate",
@@ -158,7 +159,24 @@
     "addToRecentPlaylist": "Add to recent playlist",
     "addAllToPlaylists": "Add all to playlists",
     "add": "Add",
-    "removeFromPlaylist": "Remove"
+    "removeFromPlaylist": "Remove",
+    "itemCount": "{ count, plural, =0 {Empty} one {1 item} other {# items} }",
+    "playAriaLabel": "Play",
+    "by": "By {{ name }}",
+    "empty": "This playlist is empty",
+    "emptyHint": "Add titles from their page and they will show up here.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "dragToReorder": "Drag to reorder",
+    "moreActionsAriaLabel": "More actions for {{ title }}",
+    "unavailableHint": "This media is no longer available",
+    "loadError": "Could not load this playlist",
+    "playAll": "Play all",
+    "previousTitle": "Previous title",
+    "nextTitle": "Next title",
+    "retry": "Try again",
+    "deleteConfirmationHeader": "Delete playlist",
+    "deleteConfirmation": "Are you sure you want to delete <strong>{{ name }}</strong>? This action cannot be undone."
   },
   "createPlaylist": {
     "formHeader": "Create Playlist",
@@ -224,5 +242,75 @@
     "depressed": "Depressed",
     "uniform": "Uniform",
     "dropshadow": "Dropshadow"
+  },
+  "browse": {
+    "loadMore": "Load more",
+    "title": "Browse",
+    "resultsFor": "Results for \"{{ query }}\"",
+    "clearSearchAriaLabel": "Clear search",
+    "filters": "Filters",
+    "clearAll": "Clear all filters",
+    "count": "{ count, plural, one {1 title} other {# titles} }",
+    "viewAriaLabel": "View",
+    "viewGridAriaLabel": "Posters",
+    "viewListAriaLabel": "List",
+    "error": "Could not load titles",
+    "retry": "Try again",
+    "emptyTitle": "Nothing matches these filters",
+    "emptyHint": "Try removing a genre or clearing the year.",
+    "pagesAriaLabel": "Pages",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "jumpPage": "Go to page",
+    "allFilters": "All filters",
+    "loading": "Loading…",
+    "genres": {
+      "label": "Genres",
+      "search": "Search genres",
+      "empty": "No genres found",
+      "summary": "{ count, plural, one {1 genre} other {# genres} }",
+      "removeAriaLabel": "Remove genre {{ name }}"
+    },
+    "tags": {
+      "label": "Tags",
+      "search": "Search tags",
+      "empty": "No tags found",
+      "selected": "{ count, plural, one {1 tag selected} other {# tags selected} }",
+      "removeAriaLabel": "Remove tag {{ name }}"
+    },
+    "studios": {
+      "label": "Studios",
+      "search": "Search studios",
+      "empty": "No studios found",
+      "selected": "{ count, plural, one {1 studio selected} other {# studios selected} }",
+      "removeAriaLabel": "Remove studio {{ name }}"
+    },
+    "producers": {
+      "label": "Producers",
+      "search": "Search producers",
+      "empty": "No producers found",
+      "selected": "{ count, plural, one {1 producer selected} other {# producers selected} }",
+      "removeAriaLabel": "Remove producer {{ name }}"
+    },
+    "closeFilters": "Close filters",
+    "sortBy": "Sort by",
+    "clear": "Clear",
+    "editFilters": "Edit filters",
+    "apply": "Apply",
+    "orderAriaLabel": "Order",
+    "descending": "Descending",
+    "ascending": "Ascending",
+    "sortOrderAriaLabel": "Sort order: {{ order }}",
+    "sorts": {
+      "popular": "Most popular",
+      "rating": "Top rated",
+      "release": "Release date",
+      "added": "Recently added",
+      "updated": "Recently updated",
+      "episodes": "New episodes",
+      "title": "Title"
+    }
   }
 }

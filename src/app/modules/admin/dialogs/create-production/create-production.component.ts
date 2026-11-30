@@ -6,14 +6,13 @@ import { takeUntil } from 'rxjs';
 
 import { DropdownOptionDto } from '../../../../core/dto/media';
 import { DestroyService, ItemDataService, ProductionsService } from '../../../../core/services';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
 import { Button } from 'ashen-ui/button';
 import { Select } from 'ashen-ui/select';
 import { ListOption } from 'ashen-ui/listbox';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { InputText } from 'ashen-ui/input-text';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 
 interface CreateProductionForm {
   name: FormControl<string>;
@@ -25,7 +24,8 @@ interface CreateProductionForm {
   selector: 'app-create-production',
   templateUrl: './create-production.component.html',
   styleUrls: ['./create-production.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Select, ListOption, Button, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText,
+    FormField, FormFieldError, Select, ListOption, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })

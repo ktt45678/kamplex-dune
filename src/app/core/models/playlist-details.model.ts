@@ -11,7 +11,4 @@ type AuthorProps = '_id'
   | 'nickname'
   | 'avatarUrl'
   | 'thumbnailAvatarUrl'
-  | 'smallAvatarUrl'
-  | 'fullAvatarUrl'
-  | 'avatarColor'
-  | 'avatarPlaceholder';
+  | 'avatar';

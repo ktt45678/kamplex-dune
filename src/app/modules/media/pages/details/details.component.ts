@@ -1,154 +1,308 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { Location, NgStyle, NgTemplateOutlet, NgClass, DecimalPipe } from '@angular/common';
-import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { DialogService } from 'ashen-ui/dialog';
-import { Dialog } from 'ashen-ui/dialog';
-import { Tag } from 'ashen-ui/tag';
-import { Tooltip } from 'ashen-ui/tooltip';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject, input, linkedSignal, signal, viewChildren } from '@angular/core';
+import { DecimalPipe, Location, NgTemplateOutlet } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { DialogService, Dialog } from 'ashen-ui/dialog';
 import { Button } from 'ashen-ui/button';
-import { Tabs, Tab } from 'ashen-ui/tabs';
-import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { takeUntil } from 'rxjs';
+import { SelectButton, SelectOption } from 'ashen-ui/select-button';
+import { Tooltip } from 'ashen-ui/tooltip';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { map } from 'rxjs';
 
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
-import { MediaDetails } from '../../../../core/models';
-import { AuthService, MediaService } from '../../../../core/services';
-import { DestroyService } from '../../../../core/services';
-import { MediaBreakpoints, MediaStatus, MediaType } from '../../../../core/enums';
-import { TextResizeOption, TextResizeDirective } from '../../../../shared/directives/text-directive/text-resize/text-resize.directive';
-import { toHexColor } from '../../../../core/utils';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
-import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
-import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
-import { ToStringPipe } from '../../../../shared/pipes/number-pipe/to-string/to-string.pipe';
-import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
-import { CollectionListComponent } from '../../components/collection-list/collection-list.component';
-import { EpisodeListComponent } from '../../../../shared/components/episode-list/episode-list.component';
-import { SITE_NAME, SITE_THEME_COLOR, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL } from '../../../../../environments/config';
+import { ShareMediaLinkComponent } from '../../../../shared/dialogs/share-media-link';
+import { MediaDetails, Rating, TVEpisode, WatchProgress } from '../../../../core/models';
+import { AuthService, HistoryService, MediaService, RatingsService } from '../../../../core/services';
+import { MediaStatus, MediaType } from '../../../../core/enums';
+import { MediaSeoService } from '../../services/media-seo.service';
+import { findResumeState, toHexColor } from '../../../../core/utils';
+import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe';
+import { TimePipe, ShortDatePipe } from '../../../../shared/pipes/date-time-pipe';
+import { EpisodeRowComponent } from '../../../../shared/components/episode-row';
+import { PosterCardComponent } from '../../../../shared/components/poster-card';
+import { RatingInputComponent } from '../../../../shared/components/rating-input';
+import { SectionHeadComponent } from '../../../../shared/components/section-head';
+import { YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL } from '../../../../../environments/config';
+import { ErrorStateComponent } from '../../../../shared/components/error-state';
+import { isNotFoundError } from '../../../../core/utils/http-error';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
+import { withoutErrorToast } from '../../../../core/tokens';
+
+type SectionId = 'overview' | 'episodes' | 'videos' | 'collections' | 'related';
 
 @Component({
   standalone: true,
   selector: 'app-details',
   templateUrl: './details.component.html',
-  styleUrls: ['./details.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, NgTemplateOutlet, TextResizeDirective, Tabs, Tab, RouterLink, EpisodeListComponent, CollectionListComponent, NgClass, Button, Tooltip, Tag, Dialog, SkeletonComponent, DecimalPipe, ToStringPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
+  styleUrl: './details.component.scss',
+  imports: [ErrorStateComponent, TranslocoDirective, ImageSrcDirective, NgTemplateOutlet, RouterLink, Button, Tooltip,
+    Dialog, SelectButton, SelectOption, DecimalPipe, ShortDatePipe, TimePipe, SafeUrlPipe, EpisodeRowComponent,
+    PosterCardComponent, RatingInputComponent, SectionHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  providers: [HistoryService, RatingsService]
 })
-export class DetailsComponent implements OnInit, OnDestroy {
-  MediaType = MediaType;
-  MediaStatus = MediaStatus;
-  media?: MediaDetails;
-  isMobile: boolean = false;
-  displayVideo: boolean = false;
-  activeVideoIndex: number = 0;
-  titleResizes: TextResizeOption[] = [];
-  originalTitleResizes: TextResizeOption[] = [];
-  youtubeUrl = YOUTUBE_EMBED_URL;
-  youtubeThumbnailUrl = YOUTUBE_THUMBNAIL_URL;
+export class DetailsComponent implements OnDestroy {
+  private readonly episodeRangeSize = 30;
 
-  constructor(private ref: ChangeDetectorRef, private title: Title, private meta: Meta, private breakpointObserver: BreakpointObserver,
-    private location: Location, private dialogService: DialogService, private translocoService: TranslocoService,
-    private authService: AuthService, private mediaService: MediaService, private route: ActivatedRoute, private router: Router,
-    private destroyService: DestroyService) { }
+  private readonly mediaSeo = inject(MediaSeoService);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
+  private readonly dialogService = inject(DialogService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly authService = inject(AuthService);
+  private readonly mediaService = inject(MediaService);
+  private readonly historyService = inject(HistoryService);
+  private readonly ratingsService = inject(RatingsService);
 
-  ngOnInit(): void {
-    this.route.params.pipe(takeUntil(this.destroyService)).subscribe(params => {
-      const id = params['id'];
-      if (!id) return;
-      this.loadMedia(id);
+  readonly MediaType = MediaType;
+  readonly MediaStatus = MediaStatus;
+  readonly youtubeUrl = YOUTUBE_EMBED_URL;
+  readonly youtubeThumbnailUrl = YOUTUBE_THUMBNAIL_URL;
+  readonly skeletonRows = [1, 2, 3, 4];
+
+  readonly id = input.required<string>();
+  readonly mediaId = computed(() => this.id().split('-')[0]);
+  readonly currentUser = toSignal(this.authService.currentUser$, { initialValue: this.authService.currentUser });
+
+  readonly mediaResource = rxResource({
+    params: () => this.mediaId(),
+    stream: ({ params }) => this.mediaService.findOne(params, { appendToResponse: 'inCollections,ratingDistribution' },
+      withoutErrorToast())
+  });
+  readonly media = computed(() => this.mediaResource.hasValue() ? this.mediaResource.value() : undefined);
+  readonly tint = computed(() => {
+    const media = this.media();
+    return media ? toHexColor(media.backdrop?.color ?? media.poster?.color) : undefined;
+  });
+  readonly notFound = computed(() => isNotFoundError(this.mediaResource.error()));
+  readonly languageName = computed(() => {
+    const lang = this.media()?.originalLang;
+    if (!lang) return null;
+    try {
+      return new Intl.DisplayNames([this.translocoService.getActiveLang()], { type: 'language' }).of(lang) ?? lang;
+    } catch {
+      return lang;
+    }
+  });
+
+  readonly overviewExpanded = signal(false);
+  readonly overviewLong = computed(() => (this.media()?.overview?.length ?? 0) > 320);
+
+  readonly progressResource = rxResource({
+    params: () => this.currentUser() ? this.mediaId() : undefined,
+    stream: ({ params }) => this.historyService.findMediaProgress(params)
+  });
+  private readonly progressRecords = computed<WatchProgress[]>(() => {
+    if (!this.progressResource.hasValue()) return [];
+    const progress = this.progressResource.value();
+    return progress.episodes ?? (progress.progress ? [progress.progress] : []);
+  });
+  readonly watchTimes = computed(() => {
+    const times = new Map<string, number>();
+    for (const record of this.progressRecords())
+      record.episode && times.set(record.episode, record.time);
+    return times;
+  });
+  readonly resume = computed(() => findResumeState(this.media(), this.progressRecords()));
+  readonly resumeParams = computed(() => {
+    const epNumber = this.resume().epNumber;
+    return epNumber ? { ep: epNumber } : {};
+  });
+
+  readonly episodeOrder = signal<'asc' | 'desc'>('asc');
+  readonly episodes = computed<TVEpisode[]>(() => {
+    const list = this.media()?.tv?.episodes ?? [];
+    return this.episodeOrder() === 'asc' ? list : [...list].reverse();
+  });
+  readonly episodeRanges = computed(() => {
+    const list = this.episodes();
+    const ranges: { from: number; to: number; start: number }[] = [];
+    for (let i = 0; i < list.length; i += this.episodeRangeSize) {
+      const last = list[Math.min(i + this.episodeRangeSize, list.length) - 1];
+      ranges.push({ from: list[i].epNumber, to: last.epNumber, start: i });
+    }
+    return ranges;
+  });
+  readonly rangeIndex = linkedSignal(() => {
+    const epNumber = this.resume().epNumber;
+    if (!epNumber) return 0;
+    const index = this.episodes().findIndex(e => e.epNumber === epNumber);
+    return index > -1 ? Math.floor(index / this.episodeRangeSize) : 0;
+  });
+  readonly visibleEpisodes = computed(() => {
+    const start = this.rangeIndex() * this.episodeRangeSize;
+    return this.episodes().slice(start, start + this.episodeRangeSize);
+  });
+  readonly episodeRows = computed(() => {
+    const watchTimes = this.watchTimes();
+    return this.visibleEpisodes().map(episode => ({ episode, watchTime: watchTimes.get(episode._id) }));
+  });
+
+  readonly ratingStats = linkedSignal(() => {
+    const media = this.media();
+    return { count: media?.ratingCount ?? 0, score: media?.ratingScore ?? 0 };
+  });
+  readonly ratingAverage = computed(() => {
+    const { count, score } = this.ratingStats();
+    return count ? score / count : 0;
+  });
+  readonly ratingCounts = linkedSignal(() => this.media()?.ratingDistribution?.counts ?? null);
+  // Five rows from 5 stars down, one star is two score points and 0 counts as one star
+  readonly starRows = computed(() => {
+    const counts = this.ratingCounts();
+    if (!counts) return [];
+    const stars = [0, 0, 0, 0, 0];
+    counts.forEach((count, score) => stars[Math.max(1, Math.ceil(score / 2)) - 1] += count);
+    const total = stars.reduce((sum, count) => sum + count, 0);
+    return [5, 4, 3, 2, 1].map(star => {
+      const count = stars[star - 1];
+      return { star, count, percent: total ? Math.round(count / total * 100) : 0 };
     });
-    this.breakpointObserver.observe(MediaBreakpoints.SMALL).pipe(takeUntil(this.destroyService)).subscribe(state => {
-      this.isMobile = !state.matches;
-      this.updateTitleResizeOptions();
-      this.ref.markForCheck();
+  });
+  readonly userRatingResource = rxResource({
+    params: () => this.currentUser() ? this.mediaId() : undefined,
+    stream: ({ params }) => this.ratingsService.findMedia({ media: params })
+  });
+  readonly userRating = linkedSignal<Rating | null>(() =>
+    this.userRatingResource.hasValue() ? this.userRatingResource.value() ?? null : null);
+  readonly savingRating = signal(false);
+
+  readonly relatedResource = rxResource({
+    params: () => this.mediaId(),
+    stream: ({ params }) => this.mediaService.findPageCursor({ limit: 12, preset: 'related', presetParams: params })
+      .pipe(map(page => page.results))
+  });
+  readonly related = computed(() => this.relatedResource.hasValue() ? this.relatedResource.value() : []);
+
+  readonly displayVideo = signal(false);
+  readonly activeVideoIndex = signal(0);
+
+  readonly sections = computed(() => {
+    const media = this.media();
+    if (!media) return [];
+    const list: { id: SectionId; label: string; count?: number }[] = [{ id: 'overview',
+      label: 'media.details.overview' }];
+    media.type === MediaType.TV && media.tv.episodes.length &&
+      list.push({ id: 'episodes', label: 'media.details.episodes', count: media.tv.episodes.length });
+    media.videos.length && list.push({ id: 'videos', label: 'media.details.trailers', count: media.videos.length });
+    media.inCollections?.length && list.push({ id: 'collections', label: 'media.details.collections' });
+    this.related().length && list.push({ id: 'related', label: 'media.details.moreLikeThis' });
+    return list;
+  });
+  readonly activeSection = signal<SectionId>('overview');
+  private readonly sectionElements = viewChildren<ElementRef<HTMLElement>>('section');
+
+  constructor() {
+    effect(() => {
+      this.mediaId();
+      this.overviewExpanded.set(false);
+      this.episodeOrder.set('asc');
+      this.activeSection.set('overview');
+    });
+    effect(() => {
+      const media = this.media();
+      media && this.updateMeta(media);
+    });
+    effect(onCleanup => {
+      const elements = this.sectionElements();
+      if (!elements.length) return;
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries.find(e => e.isIntersecting);
+        visible && this.activeSection.set(visible.target.id as SectionId);
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      elements.forEach(e => observer.observe(e.nativeElement));
+      onCleanup(() => observer.disconnect());
     });
   }
 
-  loadMedia(id: string) {
-    const mediaId = id.split('-')[0];
-    this.mediaService.findOne(mediaId, { appendToResponse: 'inCollections' }).subscribe(media => {
-      this.media = media;
-      this.title.setTitle(`${media.title} - ${SITE_NAME}`);
-      this.meta.updateTag({ name: 'description', content: media.overview });
-      this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
-      this.meta.updateTag({ property: 'og:title', content: media.title });
-      this.meta.updateTag({ property: 'og:description', content: media.overview });
-      media.posterColor && this.meta.updateTag({ name: 'theme-color', content: toHexColor(media.posterColor) });
-      if (media.posterUrl) {
-        this.meta.updateTag({ property: 'og:image', content: media.posterUrl });
-        this.meta.updateTag({ property: 'og:image:url', content: media.posterUrl });
-        this.meta.updateTag({ property: 'og:image:secure_url', content: media.posterUrl });
-        this.meta.updateTag({ property: 'og:image:width', content: '500' });
-        this.meta.updateTag({ property: 'og:image:height', content: '750' });
-        this.meta.updateTag({ property: 'og:image:type', content: 'image/jpeg' });
-        this.meta.updateTag({ property: 'og:image:alt', content: media.title });
+  scrollToSection(id: SectionId): void {
+    this.activeSection.set(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  onEpisodeOrderChange(order: unknown): void {
+    this.episodeOrder.set(order === 'desc' ? 'desc' : 'asc');
+    this.rangeIndex.set(0);
+  }
+
+  viewVideo(index: number): void {
+    this.activeVideoIndex.set(index);
+    this.displayVideo.set(true);
+  }
+
+  rate(score: number): void {
+    const media = this.media();
+    if (!media || this.savingRating()) return;
+    const previous = this.userRating();
+    this.savingRating.set(true);
+    this.ratingsService.create({ media: media._id, score }).subscribe({
+      next: rating => {
+        this.ratingStats.update(stats => ({
+          count: stats.count + (previous ? 0 : 1),
+          score: stats.score + rating.score - (previous?.score ?? 0)
+        }));
+        this.updateRatingCounts(previous?.score, rating.score);
+        this.userRating.set(rating);
       }
-      const replacedUrlParams = new URLSearchParams({ ...this.route.snapshot.queryParams }).toString();
-      this.location.replaceState('/details/' + media._id + '-' + media.slug.substring(0, 100), replacedUrlParams);
-      this.ref.markForCheck();
+    }).add(() => this.savingRating.set(false));
+  }
+
+  removeRating(): void {
+    const rating = this.userRating();
+    if (!rating || this.savingRating()) return;
+    this.savingRating.set(true);
+    this.ratingsService.remove(rating._id).subscribe({
+      next: () => {
+        this.ratingStats.update(stats => ({ count: Math.max(0, stats.count - 1), score: stats.score - rating.score }));
+        this.updateRatingCounts(rating.score);
+        this.userRating.set(null);
+      }
+    }).add(() => this.savingRating.set(false));
+  }
+
+  private updateRatingCounts(removedScore?: number, addedScore?: number): void {
+    this.ratingCounts.update(counts => {
+      if (!counts) return counts;
+      const next = [...counts];
+      removedScore != undefined && next[removedScore] > 0 && next[removedScore]--;
+      addedScore != undefined && next[addedScore]++;
+      return next;
     });
   }
 
-  viewVideo(index: number) {
-    this.activeVideoIndex = index;
-    this.displayVideo = true;
-  }
-
-  showAddToPlaylistDialog() {
-    if (!this.media) return;
-    if (!this.authService.currentUser) {
-      this.router.navigate(['/sign-in'], { queryParams: { continue: `/details/${this.media._id}` } });
+  showAddToPlaylistDialog(): void {
+    const media = this.media();
+    if (!media) return;
+    if (!this.currentUser()) {
+      this.router.navigate(['/sign-in'], { queryParams: { continue: `/details/${media._id}` } });
       return;
     }
     this.dialogService.open(AddToPlaylistComponent, {
-      data: { ...this.media },
+      data: { ...media },
       header: this.translocoService.translate('media.playlists.addToPlaylists'),
-      width: '320px',
+      width: '320px'
     });
   }
 
-  updateTitleResizeOptions() {
-    if (!this.isMobile) {
-      this.titleResizes = [
-        { length: 50, size: '28px', lineHeight: '32px' },
-        { length: 75, size: '24px', lineHeight: '28px' },
-        { length: 100, size: '18px', lineHeight: '22px' }
-      ];
-      this.originalTitleResizes = [
-        { length: 75, size: '20px', lineHeight: '24px' },
-        { length: 100, size: '16px', lineHeight: '20px' }
-      ];
-    } else {
-      this.titleResizes = [
-        { length: 50, size: '18px', lineHeight: '22px' },
-        { length: 75, size: '14px', lineHeight: '18px' },
-        { length: 100, size: '12px', lineHeight: '16px' }
-      ];
-      this.originalTitleResizes = [
-        { length: 50, size: '16px', lineHeight: '20px' },
-        { length: 75, size: '12px', lineHeight: '16px' }
-      ];
-    }
+  showShareDialog(): void {
+    const media = this.media();
+    if (!media) return;
+    const url = new URL(`/details/${media._id}-${media.slug.substring(0, 100)}`, window.location.origin).toString();
+    this.dialogService.open(ShareMediaLinkComponent, {
+      data: [{ label: this.translocoService.translate('media.sharing.url'), content: url, type: 'url' }],
+      header: this.translocoService.translate('media.sharing.shareMedia'),
+      width: '500px'
+    });
+  }
+
+  private updateMeta(media: MediaDetails): void {
+    const canonicalPath = this.mediaSeo.setDetails(media);
+    const queryParams = new URLSearchParams(window.location.search).toString();
+    // Keep the router's history state to restore the scroll position on Back
+    this.location.replaceState(canonicalPath, queryParams, this.location.getState());
   }
 
   ngOnDestroy(): void {
-    this.title.setTitle(SITE_NAME);
-    this.meta.removeTag('name="description"');
-    this.meta.removeTag('property="og:site_name"');
-    this.meta.removeTag('property="og:title"');
-    this.meta.removeTag('property="og:description"');
-    this.meta.removeTag('property="og:image"');
-    this.meta.removeTag('property="og:image:url"');
-    this.meta.removeTag('property="og:image:secure_url"');
-    this.meta.removeTag('property="og:image:width"');
-    this.meta.removeTag('property="og:image:height"');
-    this.meta.removeTag('property="og:image:type"');
-    this.meta.removeTag('property="og:image:alt"');
-    this.meta.updateTag({ name: 'theme-color', content: SITE_THEME_COLOR });
+    this.mediaSeo.resetThemeColor();
   }
 }

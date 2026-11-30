@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   selector: 'player-mute-icon',
   standalone: true,
   templateUrl: './mute-icon.component.html',
-  styles: [],
+  styleUrl: './mute-icon.component.scss',
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

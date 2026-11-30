@@ -1,0 +1,106 @@
+<ng-container *transloco="let t; prefix: 'admin.storageEditor'">
+  @let s3 = kind() === s3Kind;
+  <h2 class="mb-6 text-center text-2xl font-bold text-fg">{{ t(storage ? 'editTitle' : 'createTitle') }}</h2>
+  <form [formGroup]="form" formHandler (ngSubmit)="submit()">
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      <div>
+        <p class="mb-1.5 font-medium" id="storage-kind-label">{{ t('kind') }}</p>
+        <sn-select-button class="mb-6 flex" [value]="kind()" (valueChange)="setKind($event)" [disabled]="!!storage"
+          aria-labelledby="storage-kind-label">
+          @for (item of kinds; track item.value) {
+            <button snSelectOption class="flex-1" [value]="item.value">{{ t('kinds.' + item.key) }}</button>
+          }
+        </sn-select-button>
+      </div>
+      <div>
+        <label for="storage-name" class="mb-1.5 inline-block font-medium">{{ t('name') }}</label>
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input snInputText formControlName="name" id="storage-name" class="w-full" type="text" maxlength="100"
+            autocomplete="off" aria-describedby="storage-name-error">
+          <sn-error id="storage-name-error">{{
+            form.controls.name.errors | firstErrorKey:'storageEditor':'name' }}</sn-error>
+        </sn-form-field>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class="mb-3 text-xs font-semibold tracking-wide text-fg-muted uppercase">{{ t('location') }}</legend>
+      <label for="storage-url" class="mb-1 inline-block font-medium">{{ t('publicUrl') }}</label>
+      <p class="mb-1.5 text-sm text-fg-subtle" id="storage-url-hint">{{
+        t(s3 ? 'publicUrlHintS3' : 'publicUrlHintFiler') }}</p>
+      <sn-form-field subscriptSizing="fixed" class="w-full">
+        <input snInputText formControlName="publicUrl" id="storage-url" class="w-full font-mono text-sm" type="url"
+          spellcheck="false" autocomplete="off" [placeholder]="t(s3 ? 'publicUrlExampleS3' : 'publicUrlExampleFiler')"
+          aria-describedby="storage-url-hint storage-url-error">
+        <sn-error id="storage-url-error">{{
+          form.controls.publicUrl.errors | firstErrorKey:'storageEditor':'publicUrl' }}</sn-error>
+      </sn-form-field>
+
+      <label for="storage-url-2" class="mb-1.5 inline-block font-medium">{{ t('secondPublicUrl') }}</label>
+      <sn-form-field subscriptSizing="fixed" class="w-full">
+        <input snInputText formControlName="secondPublicUrl" id="storage-url-2" class="w-full font-mono text-sm"
+          type="url" spellcheck="false" autocomplete="off" [placeholder]="t('optional')"
+          aria-describedby="storage-url-2-error">
+        <sn-error id="storage-url-2-error">{{
+          form.controls.secondPublicUrl.errors | firstErrorKey:'storageEditor':'publicUrl' }}</sn-error>
+      </sn-form-field>
+
+      <div class="grid gap-x-4 sm:grid-cols-2">
+        <div>
+          <label for="storage-folder" class="mb-1.5 inline-block font-medium">{{ t('folderId') }}</label>
+          <sn-form-field subscriptSizing="fixed" class="w-full">
+            <input snInputText formControlName="folderId" id="storage-folder" class="w-full font-mono text-sm"
+              type="text" spellcheck="false" autocomplete="off" [placeholder]="t('folderIdPlaceholder')"
+              aria-describedby="storage-folder-error">
+            <sn-error id="storage-folder-error">{{
+              form.controls.folderId.errors | firstErrorKey:'storageEditor':'folder' }}</sn-error>
+          </sn-form-field>
+        </div>
+        <div>
+          <label for="storage-folder-name" class="mb-1.5 inline-block font-medium">{{ t('folderName') }}</label>
+          <sn-form-field subscriptSizing="fixed" class="w-full">
+            <input snInputText formControlName="folderName" id="storage-folder-name" class="w-full" type="text"
+              autocomplete="off" [placeholder]="t('optional')" aria-describedby="storage-folder-name-error">
+            <sn-error id="storage-folder-name-error">{{
+              form.controls.folderName.errors | firstErrorKey:'storageEditor':'folder' }}</sn-error>
+          </sn-form-field>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="rounded-md bg-surface-3 p-4 pb-0">
+      <legend class="sr-only">{{ t('keys') }}</legend>
+      <p class="flex items-center gap-2 font-medium" [class.mb-4]="!storage" aria-hidden="true">
+        <i class="ms ms-key ms-icon-sm text-fg-muted"></i>
+        <span>{{ t('keys') }}</span>
+      </p>
+      @if (storage) {
+        <p class="mt-1 mb-4 text-sm text-fg-subtle">{{ t('keysHintEdit') }}</p>
+      }
+      @if (s3) {
+        <label for="storage-client-id" class="mb-1.5 inline-block font-medium">{{ t('accessKeyId') }}</label>
+        <sn-form-field subscriptSizing="fixed" class="w-full">
+          <input snInputText formControlName="clientId" id="storage-client-id" class="w-full font-mono text-sm"
+            type="text" spellcheck="false" autocomplete="off" [placeholder]="storage ? t('keepSaved') : ''"
+            aria-describedby="storage-client-id-error">
+          <sn-error id="storage-client-id-error">{{
+            form.controls.clientId.errors | firstErrorKey:'storageEditor':'key' }}</sn-error>
+        </sn-form-field>
+      }
+      <label for="storage-secret" class="mb-1.5 inline-block font-medium">{{
+        t(s3 ? 'secretKey' : 'signingKey') }}</label>
+      <sn-form-field subscriptSizing="fixed" class="w-full">
+        <sn-input-password formControlName="clientSecret" id="storage-secret" class="w-full"
+          [placeholder]="storage ? t('keepSaved') : ''" aria-describedby="storage-secret-error"></sn-input-password>
+        <sn-error id="storage-secret-error">{{
+          form.controls.clientSecret.errors | firstErrorKey:'storageEditor':'key' }}</sn-error>
+      </sn-form-field>
+    </fieldset>
+
+    <div class="mt-8 flex justify-end gap-1">
+      <button snButton type="button" variant="text" color="secondary" (click)="cancel()">{{ t('cancel') }}</button>
+      <button snButton type="submit" color="success" [loading]="saving()" [disabled]="form.invalid">{{
+        t(storage ? 'save' : 'create') }}</button>
+    </div>
+  </form>
+</ng-container>

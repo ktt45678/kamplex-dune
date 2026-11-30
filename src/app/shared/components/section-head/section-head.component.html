@@ -1,0 +1,20 @@
+<div class="min-w-0">
+  @if (eyebrow()) {
+    <div class="eyebrow mb-1.5">{{ eyebrow() }}</div>
+  }
+  <h2 class="font-display font-bold tracking-tight leading-tight"
+    [class]="compact() ? 'text-xl' : 'text-xl md:text-2xl'" [id]="headingId()">{{ heading() }}</h2>
+  @if (subtitle()) {
+    <p class="mt-1 text-2sm text-fg-subtle">{{ subtitle() }}</p>
+  }
+</div>
+<div class="ml-auto flex items-center gap-2 shrink-0">
+  <ng-content select="[end]"></ng-content>
+  @if (link()) {
+    <a class="inline-flex items-center gap-0.5 font-medium text-fg-muted transition-colors hover:text-link"
+      [routerLink]="link()" [queryParams]="linkParams()">
+      <span>{{ linkLabel() }}</span>
+      <i class="ms ms-chevron-right ms-icon-sm"></i>
+    </a>
+  }
+</div>

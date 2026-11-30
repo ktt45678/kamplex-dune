@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('admin.createProduction.formHeader')
+  <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('admin.createProduction.formHeader')
     }}</h3>
   <form [formGroup]="createProductionForm" formHandler (ngSubmit)="onCreateProductionFormSubmit()">
     <label for="name" class="inline-block text-base font-medium mb-1.5">{{ t('admin.createProduction.name')
@@ -19,10 +19,10 @@
     </sn-select>
     <div class="flex mt-4">
       <div class="ml-auto">
-        <button snButton type="button" (click)="onCreateProductionFormCancel()" variant="text" color="secondary"
-          size="sm">{{ t('admin.createProduction.cancel') }}</button>
-        <button snButton type="submit" class="ml-1" [disabled]="createProductionForm.disabled"
-          size="sm">{{ t('admin.createProduction.submit') }}</button>
+        <button snButton type="button" (click)="onCreateProductionFormCancel()" variant="text" color="secondary">{{
+          t('admin.createProduction.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="createProductionForm.disabled">{{
+          t('admin.createProduction.submit') }}</button>
       </div>
     </div>
   </form>

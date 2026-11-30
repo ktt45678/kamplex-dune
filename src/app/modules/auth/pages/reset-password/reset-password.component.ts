@@ -10,9 +10,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 import { RegexPattern } from '../../../../core/enums';
 import { AuthService } from '../../../../core/services';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 
 interface ResetPasswordForm {
   password: FormControl<string>;
@@ -23,7 +22,9 @@ interface ResetPasswordForm {
   selector: 'app-reset-password',
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss'],
-  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldLabel, FormFieldSuffix, FormFieldError, Button, RouterLink, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, InputText, FormField, FormFieldLabel, FormFieldSuffix, FormFieldError, Button, RouterLink,
+    FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ResetPasswordComponent {
@@ -35,7 +36,11 @@ export class ResetPasswordComponent {
 
   constructor(private ref: ChangeDetectorRef, private route: ActivatedRoute, private authService: AuthService) {
     this.resetPasswordForm = new FormGroup<ResetPasswordForm>({
-      password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(RegexPattern.ACCOUNT_PASSWORD)] })
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128),
+          Validators.pattern(RegexPattern.ACCOUNT_PASSWORD)]
+      })
     }, { updateOn: 'change' });
     this.id = this.route.snapshot.queryParamMap.get('id');
     this.recoveryCode = this.route.snapshot.queryParamMap.get('code');

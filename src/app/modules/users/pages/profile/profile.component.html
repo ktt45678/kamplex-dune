@@ -1,103 +1,104 @@
 <ng-container *transloco="let t">
+  @let user = this.user();
   @if (user) {
-    <div class="flex max-lg:flex-wrap my-4 mx-2">
-      <div class="w-full lg:w-1/4">
-        <!--div class="bg-neutral-875 h-96 rounded-md">
-        <div class="text-right p-4">
-          <button *ngIf="currentUser && currentUser._id === user._id" snButton icon="edit"
-            class="ml-auto" color="none" size="sm" shape="pill" variant="text" iconOnly>
-          </button>
-        </div>
-        <div class="text-white py-4 mx-4">
-          <p>{{ t('users.profile.memberSince') }}: {{ user.createdAt | relativeDate }}</p>
-          <p>{{ t('users.profile.lastActiveAt') }}: {{ user.lastActiveAt| relativeDate }}</p>
-        </div>
-      </div-->
-        <div class="markdown-body rounded-md min-h-96 p-4 shadow-sm"
-          [innerHTML]="user.about ? (user.about | marked) : null">
-        </div>
-      </div>
-      <div class="text-white w-full lg:w-3/4 lg:ml-4 max-lg:mt-2">
-        <div
-          class="flex max-sm:flex-wrap max-sm:space-y-2 sm:space-x-2 *:bg-neutral-875 *:hover:bg-neutral-725 *:p-8 *:rounded-md *:transition-colors *:duration-200">
-          @if (historyList) {
-            <div class="w-full sm:w-1/3">
-              <p class="text-4xl font-semibold">{{ historyList.totalResults }}</p>
-              <p>{{ t('users.profile.showsViewedCount') }}</p>
+    <div class="grid gap-10 lg:grid-cols-profile lg:gap-12">
+      <div class="min-w-0 space-y-12 lg:order-1">
+        @if (continueList().length) {
+          <section aria-labelledby="profile-continue">
+            <app-section-head headingId="profile-continue" [heading]="t('users.profile.continueWatching')"
+              [compact]="true" [link]="['/users', user._id, 'history']"
+              [linkLabel]="t('users.profile.seeHistory')"></app-section-head>
+            <app-expandable-grid gridClass="grid grid-cards-resume gap-4" [items]="continueList()" [maxLoads]="0"
+              [phoneRows]="2">
+              <ng-template #item let-history>
+                <app-resume-card [history]="history" (remove)="removeFromContinue($event)"></app-resume-card>
+              </ng-template>
+              <ng-template #skeleton>
+                <div class="aspect-video animate-pulse rounded-sm bg-surface-1" aria-hidden="true"></div>
+              </ng-template>
+            </app-expandable-grid>
+          </section>
+        }
+
+        @if (ratingList().length) {
+          <section aria-labelledby="profile-rated">
+            <app-section-head headingId="profile-rated" [heading]="t('users.profile.recentlyRated')" [compact]="true"
+              [link]="['/users', user._id, 'rated']" [linkLabel]="t('users.profile.seeAll')"></app-section-head>
+            <div class="grid grid-cards-poster gap-x-4 gap-y-7">
+              @for (rating of ratingList(); track rating._id) {
+                <app-rating-card [rating]="rating" (addToPlaylist)="addToPlaylist($event)"></app-rating-card>
+              }
             </div>
-          }
-          @if (playlistList) {
-            <div class="w-full sm:w-1/3">
-              <p class="text-4xl font-semibold">{{ playlistList.totalResults }}</p>
-              <p>{{ t('users.profile.playlistsCreatedCount') }}</p>
-            </div>
-          }
-          @if (ratingList) {
-            <div class="w-full sm:w-1/3">
-              <p class="text-4xl font-semibold">{{ ratingList.totalResults }}</p>
-              <p>{{ t('users.profile.ratingsCount') }}</p>
-            </div>
-          }
-        </div>
-        <p class="text-xl font-medium mt-2">{{ t('users.profile.activity') }}</p>
-        @if (historyList) {
-          <div>
-            @for (history of historyList.results; track history._id) {
-              <div class="bg-neutral-875 flex rounded-md mt-3">
-                <div class="w-12">
-                  <div class="aspect-w-2 aspect-h-3 *:rounded-l-md">
-                    @if (history.media.smallPosterUrl) {
-                      <img class="object-cover" [lazyLoad]="history.media.smallPosterUrl"
-                        [defaultImage]="history.media.posterPlaceholder | thumbhashUrl"
-                        errorImage="assets/images/media-poster-sm.png" [alt]="history.media.title">
-                    } @else {
-                      <img class="object-cover rounded-md" src="assets/images/media-poster-sm.png" loading="lazy"
-                        [alt]="history.media.title">
-                    }
-                  </div>
-                </div>
-                <div class="ml-4 self-center">
-                  <p class="text-sm">
-                    @if (history.time < (history.episode ? history.episode.runtime : history.media.runtime)) {
-                      <span>{{ t('users.activity.watching') }} </span>
-                    } @else {
-                      <span>{{ t('users.activity.watched') }} </span>
-                    }
-                    @if (!history.episode) {
-                      <a class="text-blue-400 hover:underline" [routerLink]="['/watch', history.media._id]"
-                        [queryParams]="{ t: history.time }">{{
-                          history.media.title
-                        }}</a>
-                    } @else {
-                      <a class="text-blue-400 hover:underline" [routerLink]="['/watch', history.media._id]"
-                        [queryParams]="{ ep: history.episode.epNumber, t: history.time }">{{
-                          t('users.activity.episodeLink', { episode: history.episode.epNumber, title: history.media.title
-                        }) }}</a>
-                    }
-                  </p>
-                </div>
-              </div>
+          </section>
+        } @else if (ratings.isLoading()) {
+          <div class="grid grid-cards-poster gap-x-4" aria-hidden="true">
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+              <div class="aspect-2/3 animate-pulse rounded-sm bg-surface-1"></div>
             }
           </div>
         }
-      </div>
-    </div>
-  } @else {
-    <div class="flex max-lg:flex-wrap my-4 mx-2">
-      <div class="w-full lg:w-1/4">
-        <app-skeleton styleClass="w-full rounded-md" height="24rem"></app-skeleton>
-      </div>
-      <div class="w-full lg:w-3/4 lg:ml-4 max-lg:mt-2">
-        <div class="flex max-sm:flex-wrap max-sm:space-y-2 sm:space-x-2">
-          @for (s of [1, 2, 3]; track $index) {
-            <app-skeleton styleClass="w-full sm:w-1/3 rounded-md" height="7.5rem"></app-skeleton>
-          }
-        </div>
-        <app-skeleton styleClass="mt-4 rounded" width="12rem" height="1.25rem"></app-skeleton>
-        @for (s of [1, 2, 3, 4]; track $index) {
-          <app-skeleton styleClass="mt-3 rounded-md" width="100%" height="4.5rem"></app-skeleton>
+
+        @if (playlistList().length) {
+          <section aria-labelledby="profile-playlists">
+            <app-section-head headingId="profile-playlists" [heading]="t('users.menu.playlists')" [compact]="true"
+              [link]="['/users', user._id, 'playlists']" [linkLabel]="t('users.profile.seeAll')"></app-section-head>
+            <div class="grid grid-cards-playlist gap-x-4 gap-y-7">
+              @for (playlist of playlistList(); track playlist._id) {
+                <app-playlist-card [playlist]="playlist"></app-playlist-card>
+              }
+            </div>
+          </section>
+        }
+
+        @if (loadFailed()) {
+          <app-error-state (retry)="ratings.reload(); playlists.reload()"></app-error-state>
+        } @else if (isEmpty()) {
+          <div class="py-12 text-center">
+            <i class="ms ms-movie ms-icon-2xl text-fg-subtle"></i>
+            <p class="mt-3 font-semibold text-fg">{{ t('users.profile.empty') }}</p>
+            <p class="mt-1 text-2sm text-fg-muted">
+              {{ isOwnProfile() ? t('users.profile.emptyOwnHint') : t('users.profile.emptyHint') }}</p>
+          </div>
         }
       </div>
+
+      <aside class="space-y-6 lg:order-2">
+        @if (user.stats; as stats) {
+          <dl class="relative overflow-hidden rounded-lg bg-tint-soft px-5 py-4">
+            <i class="ms ms-play-circle ms-fill pointer-events-none absolute -right-4 -bottom-6 text-9xl leading-none
+              text-tint-text opacity-10" aria-hidden="true"></i>
+            <dt class="text-xs font-semibold text-tint-text">{{ t('users.profile.hoursWatched') }}</dt>
+            <dd class="mt-1 font-display text-5xl leading-none font-bold text-fg">{{ watchedHours() | number }}</dd>
+            <div class="mt-3 flex items-baseline gap-1.5 border-t border-white/10 pt-3">
+              <dd class="font-display text-lg font-bold text-fg">{{ stats.titlesWatched | number }}</dd>
+              <dt class="text-xs text-fg-muted">{{ t('users.profile.titlesWatched') }}</dt>
+            </div>
+          </dl>
+        }
+        <dl class="grid grid-cols-3 gap-2 lg:grid-cols-1">
+          <div class="rounded-sm bg-surface-1 px-4 py-3">
+            <dt class="text-xs font-medium text-fg-subtle">{{ t('users.profile.ratingsCount') }}</dt>
+            <dd class="mt-0.5 font-display text-2xl font-bold text-fg">
+              {{ ratings.hasValue() ? (ratings.value().totalResults | number) : '–' }}</dd>
+          </div>
+          <div class="rounded-sm bg-surface-1 px-4 py-3">
+            <dt class="text-xs font-medium text-fg-subtle">{{ t('users.profile.playlistsCount') }}</dt>
+            <dd class="mt-0.5 font-display text-2xl font-bold text-fg">
+              {{ playlists.hasValue() ? (playlists.value().totalResults | number) : '–' }}</dd>
+          </div>
+          <div class="rounded-sm bg-surface-1 px-4 py-3">
+            <dt class="text-xs font-medium text-fg-subtle">{{ t('users.profile.memberSince') }}</dt>
+            <dd class="mt-0.5 font-display text-2xl font-bold text-fg">{{ user.createdAt | dateAlt:'yyyy' }}</dd>
+          </div>
+        </dl>
+        @if (user.about) {
+          <section class="rounded-sm bg-surface-1 px-4 pt-3.5 pb-4" aria-labelledby="profile-about">
+            <h2 id="profile-about" class="mb-2 font-display text-lg font-bold text-fg">{{
+              t('users.profile.about') }}</h2>
+            <div class="markdown-body bg-transparent! text-2sm! text-fg-muted!" [innerHTML]="user.about | marked"></div>
+          </section>
+        }
+      </aside>
     </div>
   }
 </ng-container>

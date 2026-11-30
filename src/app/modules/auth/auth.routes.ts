@@ -17,7 +17,8 @@ export const AUTH_ROUTES: Routes = [
     path: 'sign-in',
     component: SignInComponent,
     data: {
-      title: 'signIn'
+      title: 'signIn',
+      noindex: true
     },
     providers: [authProvider]
   },
@@ -25,7 +26,8 @@ export const AUTH_ROUTES: Routes = [
     path: 'sign-up',
     component: SignUpComponent,
     data: {
-      title: 'signUp'
+      title: 'signUp',
+      noindex: true
     },
     providers: [authProvider]
   },
@@ -33,7 +35,8 @@ export const AUTH_ROUTES: Routes = [
     path: 'confirm-email',
     component: ConfirmEmailComponent,
     data: {
-      title: 'confirmEmail'
+      title: 'confirmEmail',
+      noindex: true
     },
     providers: [authProvider]
   },
@@ -41,7 +44,8 @@ export const AUTH_ROUTES: Routes = [
     path: 'forgot-password',
     component: ForgotPasswordComponent,
     data: {
-      title: 'forgotPassword'
+      title: 'forgotPassword',
+      noindex: true
     },
     providers: [authProvider]
   },
@@ -49,7 +53,8 @@ export const AUTH_ROUTES: Routes = [
     path: 'reset-password',
     component: ResetPasswordComponent,
     data: {
-      title: 'resetPassword'
+      title: 'resetPassword',
+      noindex: true
     },
     providers: [authProvider]
   }

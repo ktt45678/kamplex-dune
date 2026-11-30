@@ -15,13 +15,14 @@
   }
   <media-captions class="media-captions" [ngStyle]="playerSettings.subtitleStyles()"></media-captions>
   @if (!playerStore.canPlay() || playerStore.waiting()) {
-    <div class="absolute absolute-center z-1 pointer-events-none" aria-label="Loading media">
+    <div class="absolute top-1/2 left-1/2 -translate-1/2 z-1 pointer-events-none" role="status"
+      [attr.aria-label]="t()('player.aria.loading')">
       <sn-progress-spinner class="max-sm:size-20!" [snClass]="{ svg: 'max-sm:size-20' }"></sn-progress-spinner>
     </div>
   }
   @if (playerSupports.isMobile()) {
-    <div class="media-controls player-center-controls flex items-center absolute absolute-center z-2 transition-opacity ease-linear duration-200"
-      aria-label="Mobile center controls">
+    <div class="media-controls player-center-controls flex items-center absolute top-1/2 left-1/2 -translate-1/2 z-2
+      transition-opacity ease-linear duration-200">
       @if (canNavigateMedia()) {
         <ng-container [ngTemplateOutlet]="prevEpButtonTpl"
           [ngTemplateOutletContext]="{ styleClass: 'w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 bg-black/40 rounded-full p-1' }">
@@ -37,7 +38,7 @@
       }
     </div>
   } @else {
-    <div class="media-play-toast absolute absolute-center pointer-events-none z-4"
+    <div class="media-play-toast absolute top-1/2 left-1/2 -translate-1/2 pointer-events-none z-4"
       [attr.data-paused]="playerStore.paused() ? '' : null" aria-hidden="true">
       <svg #mediaPlayToast aria-hidden="true" width="64px" height="64px" viewBox="0 0 36 36"
         class="bg-black/40 rounded-full p-2 opacity-0">
@@ -46,7 +47,7 @@
     </div>
   }
   <div aria-hidden="true"
-    class="media-seek-toast text-white flex w-3/4 absolute absolute-center pointer-events-none z-4">
+    class="media-seek-toast text-white flex w-3/4 absolute top-1/2 left-1/2 -translate-1/2 pointer-events-none z-4">
     @if (playerSettings.showRewind()) {
       <div class="flex items-center justify-center w-28 h-28 bg-black/40 rounded-full">
         <div class="block">
@@ -73,16 +74,16 @@
     }
   </div>
   @if (playerStore.autoPlayError()) {
-    <button [focusTarget]="player" aria-label="Autoplay failed" (click)="togglePlay()"
+    <button [focusTarget]="player" [attr.aria-label]="t()('player.aria.play')" (click)="togglePlay()"
       class="bg-black/60 absolute inset-0 flex items-center justify-center w-full h-full z-3">
       <div class="w-24 md:w-32">
         <player-play-circle-icon></player-play-circle-icon>
       </div>
     </button>
   }
-  <div class="media-controls text-white absolute inset-0 flex flex-col justify-between z-4 pointer-events-none transition-opacity duration-150 ease-linear"
-    role="group" aria-label="Media controls">
-    <div class="flex pointer-events-none" aria-label="Media top controls"
+  <div class="media-controls text-white absolute inset-0 flex flex-col justify-between z-4 pointer-events-none
+    transition-opacity duration-150 ease-linear" role="group" [attr.aria-label]="t()('player.aria.controls')">
+    <div class="flex pointer-events-none"
       [ngClass]="{ 'h-32 bg-linear-to-b from-black/60 to-transparent': playerSupports.isMobile() }">
       <div class="ml-auto">
         @if (playerSupports.isMobile()) {
@@ -114,17 +115,15 @@
       </media-time-slider>
       <div #bottomControls role="group" class="player-bottom-controls flex justify-between w-full"
         [ngClass]="{ 'pointer-events-auto': !playerSupports.isMobile() }" (mouseleave)="toggleVolumeSlider(false)">
-        <div class="flex items-center" aria-label="Left controls">
+        <div class="flex items-center">
           @if (!playerSupports.isMobile()) {
             @if (canNavigateMedia()) {
-              <ng-container [ngTemplateOutlet]="prevEpButtonTpl"
-                [ngTemplateOutletContext]="{ styleClass: 'w-14 p-2' }">
+              <ng-container [ngTemplateOutlet]="prevEpButtonTpl" [ngTemplateOutletContext]="{ styleClass: 'w-14 p-2' }">
               </ng-container>
             }
             <ng-container *ngTemplateOutlet="playButtonTpl; context: { styleClass: 'w-14 p-2' }"></ng-container>
             @if (canNavigateMedia()) {
-              <ng-container [ngTemplateOutlet]="nextEpButtonTpl"
-                [ngTemplateOutletContext]="{ styleClass: 'w-14 p-2' }">
+              <ng-container [ngTemplateOutlet]="nextEpButtonTpl" [ngTemplateOutletContext]="{ styleClass: 'w-14 p-2' }">
               </ng-container>
             }
           }
@@ -132,12 +131,13 @@
             <div class="player-volume-area flex items-center"
               [ngClass]="{ 'player-volume-area-active': playerSettings.expandVolumeSlider() }"
               (mouseenter)="toggleVolumeSlider(true)">
-              <button [focusTarget]="player"
-                class="media-mute-button w-12 sm:w-14 p-2 pointer-events-auto focus-visible:shadow-focus-box"
-                aria-label="Mute audio" aria-keyshortcuts="m" (click)="toggleMute()">
+              <button [focusTarget]="player" class="media-mute-button w-12 sm:w-14 p-2 pointer-events-auto"
+                [attr.aria-label]="t()(playerStore.muted() ? 'player.aria.unmute' : 'player.aria.mute')"
+                aria-keyshortcuts="m" (click)="toggleMute()">
                 <player-mute-icon [muted]="playerStore.muted()" [volume]="playerStore.volume()"></player-mute-icon>
               </button>
-              <media-volume-slider key-step="5" class="media-player-slider media-player-volume-slider w-0 pointer-events-auto transition-width-height duration-200">
+              <media-volume-slider key-step="5" class="media-player-slider media-player-volume-slider w-0
+                pointer-events-auto transition-width-height duration-200">
                 <div class="slider-track">
                   <div class="slider-track-fill slider-track"></div>
                 </div>
@@ -154,7 +154,7 @@
             <media-time type="duration" class="inline font-normal"></media-time>
           </div>
         </div>
-        <div class="flex items-center" aria-label="Right controls">
+        <div class="flex items-center">
           @if (!playerSupports.isMobile()) {
             <ng-container *ngTemplateOutlet="subtitleButtonTpl"></ng-container>
             <ng-container *ngTemplateOutlet="settingsButtonTpl; context: {
@@ -164,21 +164,24 @@
           }
           @if (playerSupports.isMobile() && playerStore.fullscreen()) {
             <button type="button" [focusTarget]="player"
-              class="media-fill-screen-button w-12 sm:w-14 p-2 pointer-events-auto focus-visible:shadow-focus-box"
-              aria-label="Full window" (click)="toggleFillScreen()">
+              class="media-fill-screen-button w-12 sm:w-14 p-2 pointer-events-auto"
+              [attr.aria-label]="t()('player.aria.fillScreen')" [attr.aria-pressed]="playerSettings.fillScreen()"
+              (click)="toggleFillScreen()">
               <player-fill-icon [active]="playerSettings.fillScreen()"></player-fill-icon>
             </button>
           }
           @if (canFitWindow()) {
             <button type="button" [focusTarget]="player"
-              class="media-full-window-button w-12 sm:w-14 p-2 pointer-events-auto focus-visible:shadow-focus-box"
-              aria-label="Full window" (click)="toggleFullwindow()">
+              class="media-full-window-button w-12 sm:w-14 p-2 pointer-events-auto"
+              [attr.aria-label]="t()('player.aria.fullWindow')" [attr.aria-pressed]="playerSettings.fullWindow()"
+              (click)="toggleFullwindow()">
               <player-fit-window-icon [active]="playerSettings.fullWindow()"></player-fit-window-icon>
             </button>
           }
           <button type="button" [focusTarget]="player"
-            class="media-fullscreen-button w-12 sm:w-14 p-2 pointer-events-auto focus-visible:shadow-focus-box"
-            aria-label="Fullscreen" aria-keyshortcuts="f" [attr.data-fullscreen]="playerStore.fullscreen() ? '' : null"
+            class="media-fullscreen-button w-12 sm:w-14 p-2 pointer-events-auto"
+            [attr.aria-label]="t()(playerStore.fullscreen() ? 'player.aria.exitFullscreen' : 'player.aria.fullscreen')"
+            aria-keyshortcuts="f" [attr.data-fullscreen]="playerStore.fullscreen() ? '' : null"
             (click)="toggleFullscreen()">
             <player-fullscreen-icon [active]="playerStore.fullscreen()"></player-fullscreen-icon>
           </button>
@@ -187,24 +190,25 @@
     </div>
   </div>
   <ng-template #nextEpButtonTpl let-tplStyleClass="styleClass">
-    <button type="button" [focusTarget]="player" class="media-next-button focus-visible:shadow-focus-box"
-      aria-label="Next" [class]="tplStyleClass" [ngClass]="canReqNext() ? 'pointer-events-auto' : 'p-disabled'"
+    <button type="button" [focusTarget]="player"
+      class="media-next-button pointer-events-auto disabled:pointer-events-none disabled:opacity-40"
+      [attr.aria-label]="t()('player.aria.next')" [class]="tplStyleClass" [disabled]="!canReqNext()"
       (click)="requestNextMedia()">
       <player-skip-next-icon></player-skip-next-icon>
     </button>
   </ng-template>
   <ng-template #prevEpButtonTpl let-tplStyleClass="styleClass">
-    <button type="button" [focusTarget]="player" class="media-prev-button focus-visible:shadow-focus-box"
-      aria-label="Previous" [class]="tplStyleClass" [ngClass]="canReqPrev() ? 'pointer-events-auto' : 'p-disabled'"
+    <button type="button" [focusTarget]="player"
+      class="media-prev-button pointer-events-auto disabled:pointer-events-none disabled:opacity-40"
+      [attr.aria-label]="t()('player.aria.previous')" [class]="tplStyleClass" [disabled]="!canReqPrev()"
       (click)="requestPrevMedia()">
       <player-skip-previous-icon></player-skip-previous-icon>
     </button>
   </ng-template>
   <ng-template #playButtonTpl let-tplStyleClass="styleClass">
-    <button type="button" [focusTarget]="player"
-      class="media-play-button pointer-events-auto focus-visible:shadow-focus-box" aria-label="Play/Pause"
-      [class]="tplStyleClass" aria-keyshortcuts="k Space" [attr.data-paused]="playerStore.paused() ? '' : null"
-      (click)="togglePlay()">
+    <button type="button" [focusTarget]="player" class="media-play-button pointer-events-auto"
+      [attr.aria-label]="t()(playerStore.paused() ? 'player.aria.play' : 'player.aria.pause')" [class]="tplStyleClass"
+      aria-keyshortcuts="k Space" [attr.data-paused]="playerStore.paused() ? '' : null" (click)="togglePlay()">
       @if (!playerSupports.isSafari()) {
         <svg slot="play" aria-hidden="true" viewBox="0 0 36 36" fill="white">
           <path d="M 12,26 18.5,22 18.5,14 12,10 z M 18.5,22 25,18 25,18 18.5,14 z"
@@ -217,9 +221,9 @@
   </ng-template>
   <ng-template #subtitleButtonTpl>
     @if (playerSettings.subtitleTracks().length) {
-      <button type="button" [focusTarget]="player"
-        class="media-subtitle-button w-12 sm:w-14 p-2 pointer-events-auto focus-visible:shadow-focus-box"
-        aria-label="Enable/disable subtitle" aria-keyshortcuts="c" (click)="toggleSubtitle()">
+      <button type="button" [focusTarget]="player" class="media-subtitle-button w-12 sm:w-14 p-2 pointer-events-auto"
+        [attr.aria-label]="t()('player.aria.subtitles')" [attr.aria-pressed]="playerSettings.showSubtitle()"
+        aria-keyshortcuts="c" (click)="toggleSubtitle()">
         <player-subtitle-icon [enabled]="playerSettings.showSubtitle()"></player-subtitle-icon>
       </button>
     }
@@ -228,10 +232,11 @@
     let-tplOffsetX="offsetX" let-tplOffsetY="offsetY" let-tplLockedPosition="lockedPosition"
     let-tplFlexibleDimensions="flexibleDimensions" let-tplBackdropClass="backdropClass">
     <button type="button" [focusTarget]="!playerSettings.isMenuOpen() ? player : null"
-      class="media-settings-button w-12 sm:w-14 p-2 pointer-events-auto focus-visible:shadow-focus-box"
-      [ngClass]="{ 'media-settings-button-active': playerSettings.isMenuOpen() }" aria-label="Settings"
-      [slideMenuTriggerFor]="settingsMenu" [menuRelativeTo]="tplMenuRelativeTo" [offsetX]="tplOffsetX"
-      [offsetY]="tplOffsetY" [lockedPosition]="tplLockedPosition" [flexibleDimensions]="tplFlexibleDimensions"
+      class="media-settings-button w-12 sm:w-14 p-2 pointer-events-auto"
+      [ngClass]="{ 'media-settings-button-active': playerSettings.isMenuOpen() }"
+      [attr.aria-label]="t()('player.aria.settings')" [slideMenuTriggerFor]="settingsMenu"
+      [menuRelativeTo]="tplMenuRelativeTo" [offsetX]="tplOffsetX" [offsetY]="tplOffsetY"
+      [lockedPosition]="tplLockedPosition" [flexibleDimensions]="tplFlexibleDimensions"
       [backdropClass]="tplBackdropClass" [menuPosition]="tplMenuPosition" [fixedBottom]="playerSupports.isMobile()"
       #settingsMenuTrigger="slideMenuTriggerFor" (menuOpened)="toggleMenu(true)" (menuClosed)="toggleMenu(false)">
       <player-settings-icon></player-settings-icon>

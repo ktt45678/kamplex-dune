@@ -1,19 +1,18 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal } from '@angular/core';
-import { animate, style, transition, trigger } from '@angular/animations';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Button } from 'ashen-ui/button';
 import { Toggle } from 'ashen-ui/toggle';
 import { Slider } from 'ashen-ui/slider';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { first, map, takeUntil } from 'rxjs';
+import { finalize, first, map } from 'rxjs';
 
-import { UserDetails } from '../../../../../core/models';
 import { LanguageOptionDto } from '../../../../../core/dto/common';
-import { AuthService, UsersService, DestroyService } from '../../../../../core/services';
-import { detectFormChange } from '../../../../../core/utils';
-import { SelectOrderComponent } from '../../../../../shared/components/select-order/select-order.component';
-import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { AuthService, UsersService } from '../../../../../core/services';
+import { detectFormChange, readLocalPlayerSettings, writeLocalPlayerSettings } from '../../../../../core/utils';
+import { SelectOrderComponent } from '../../../../../shared/components/select-order';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../../shared/directives/form-directive';
+import { UnsavedChangesBarComponent } from '../../../components/unsaved-changes-bar';
+import { SettingsFeedbackService } from '../../../services/settings-feedback.service';
 
 interface UpdateMediaForm {
   historyLimit: FormControl<number>;
@@ -29,122 +28,111 @@ interface UpdateMediaForm {
   selector: 'app-media-settings',
   templateUrl: './media-settings.component.html',
   styleUrls: ['./media-settings.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Slider, DisabledControlDirective, Toggle, SelectOrderComponent, Button],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  animations: [
-    trigger('updateMediaToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
-    ])
-  ]
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Slider, DisabledControlDirective, Toggle,
+    SelectOrderComponent, UnsavedChangesBarComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MediaSettingsComponent implements OnInit {
-  currentUser: UserDetails | null = null;
-  updateMediaForm: FormGroup<UpdateMediaForm>;
-  updateMediaInitValue: object = {};
-  hasUnsavedChanges: boolean = false;
-  languageList = signal<LanguageOptionDto[]>([]);
+export class MediaSettingsComponent {
+  private readonly defaultLanguageList = ['default'];
 
-  constructor(private ref: ChangeDetectorRef, private translocoService: TranslocoService, private authService: AuthService,
-    private usersService: UsersService, private destroyService: DestroyService) {
-    this.updateMediaForm = new FormGroup<UpdateMediaForm>({
-      historyLimit: new FormControl(),
-      paused: new FormControl(),
-      prefAudioLang: new FormControl(),
-      prefAudioLangList: new FormControl([], { nonNullable: true }),
-      prefSubtitleLang: new FormControl(),
-      prefSubtitleLangList: new FormControl([], { nonNullable: true })
-    });
+  private readonly settingsFeedback = inject(SettingsFeedbackService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly authService = inject(AuthService);
+  private readonly usersService = inject(UsersService);
+
+  readonly currentUser = toSignal(this.authService.currentUser$, { initialValue: this.authService.currentUser });
+  readonly updateMediaForm = new FormGroup<UpdateMediaForm>({
+    historyLimit: new FormControl(90, { nonNullable: true }),
+    paused: new FormControl(false, { nonNullable: true }),
+    prefAudioLang: new FormControl(false, { nonNullable: true }),
+    prefAudioLangList: new FormControl(this.defaultLanguageList, { nonNullable: true }),
+    prefSubtitleLang: new FormControl(false, { nonNullable: true }),
+    prefSubtitleLangList: new FormControl(this.defaultLanguageList, { nonNullable: true })
+  });
+  readonly languageList = signal<LanguageOptionDto[]>([]);
+  readonly hasUnsavedChanges = signal(false);
+  readonly saving = signal(false);
+  private initValue: typeof this.updateMediaForm.value = {};
+
+  constructor() {
+    this.patchForm();
+    this.translocoService.selectTranslation('languages').pipe(first(), map(t => {
+      const options: LanguageOptionDto[] = Object.keys(t).map(key => ({ label: t[key], value: key }));
+      return [...options,
+        { label: this.translocoService.translate('users.mediaSettings.defaultLanguage'), value: 'default' }];
+    })).subscribe(options => this.languageList.set(options));
   }
 
-  ngOnInit(): void {
-    this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe((user) => {
-      this.currentUser = user;
-      this.ref.markForCheck();
-    });
-    this.authService.currentUser$.pipe(first()).subscribe((user) => {
-      if (!user) return;
-      this.patchUpdateMediaForm(user);
-    });
-    this.getLanguageList().subscribe(languages => {
-      this.languageList.set([...languages, { label: 'Default', value: 'default' }]);
-    });
+  private patchForm(): void {
+    const user = this.currentUser();
+    if (user?.settings) {
+      const { history, player } = user.settings;
+      this.updateMediaForm.patchValue({
+        historyLimit: history.limit || 90,
+        paused: history.paused || false,
+        prefAudioLang: player.prefAudioLang || false,
+        prefAudioLangList: player.prefAudioLangList || this.defaultLanguageList,
+        prefSubtitleLang: player.prefSubtitleLang || false,
+        prefSubtitleLangList: player.prefSubtitleLangList || this.defaultLanguageList
+      });
+    } else {
+      const player = readLocalPlayerSettings()?.player;
+      this.updateMediaForm.patchValue({
+        prefAudioLang: player?.prefAudioLang || false,
+        prefAudioLangList: player?.prefAudioLangList || this.defaultLanguageList,
+        prefSubtitleLang: player?.prefSubtitleLang || false,
+        prefSubtitleLangList: player?.prefSubtitleLangList || this.defaultLanguageList
+      });
+    }
+    this.trackChanges();
   }
 
-  patchUpdateMediaForm(user: UserDetails): void {
-    const historySettings = user.settings!.history;
-    const playerSettings = user.settings!.player;
-    this.updateMediaForm.patchValue({
-      historyLimit: historySettings.limit || 90,
-      paused: historySettings.paused || false,
-      prefAudioLang: playerSettings.prefAudioLang || false,
-      prefAudioLangList: playerSettings.prefAudioLangList || ['default'],
-      prefSubtitleLang: playerSettings.prefSubtitleLang || false,
-      prefSubtitleLangList: playerSettings.prefSubtitleLangList || ['default']
-    });
-    this.updateMediaInitValue = { ...this.updateMediaForm.value };
-    this.detectUpdateMediaFormChange();
-  }
-
-  detectUpdateMediaFormChange(): void {
-    if (!this.currentUser) return;
-    detectFormChange(this.updateMediaForm, this.updateMediaInitValue, () => {
-      this.hasUnsavedChanges = false;
-    }, () => {
-      this.hasUnsavedChanges = true;
-    }).pipe(takeUntil(this.destroyService)).subscribe();
+  private trackChanges(): void {
+    this.initValue = { ...this.updateMediaForm.value };
+    detectFormChange(this.updateMediaForm, this.initValue,
+      () => this.hasUnsavedChanges.set(false),
+      () => this.hasUnsavedChanges.set(true)
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   resetMediaUpdate(): void {
-    this.updateMediaForm.reset(this.updateMediaInitValue);
-    this.detectUpdateMediaFormChange();
-    this.hasUnsavedChanges = false;
+    this.updateMediaForm.reset(this.initValue);
+    this.trackChanges();
   }
 
-  onUpdateMediaFormSubmit() {
-    if (this.updateMediaForm.invalid) return;
-    this.updateMediaForm.disable({ emitEvent: false });
+  onUpdateMediaFormSubmit(): void {
+    if (this.updateMediaForm.invalid || this.saving()) return;
     const formValue = this.updateMediaForm.getRawValue();
-    return this.usersService.updateSettings(this.currentUser!._id, {
-      history: {
-        limit: formValue.historyLimit,
-        paused: formValue.paused
-      },
-      player: {
-        prefAudioLang: formValue.prefAudioLang,
-        prefAudioLangList: formValue.prefAudioLangList,
-        prefSubtitleLang: formValue.prefSubtitleLang,
-        prefSubtitleLangList: formValue.prefSubtitleLangList
-      }
-    }).subscribe(settings => {
-      const updatedUser: UserDetails = { ...this.currentUser!, settings };
-      this.authService.currentUser = updatedUser;
-      this.hasUnsavedChanges = false;
-    }).add(() => {
-      this.updateMediaForm.enable({ emitEvent: false });
-      this.updateMediaInitValue = { ...this.updateMediaForm.value };
-      this.detectUpdateMediaFormChange();
-      this.ref.markForCheck();
+    const player = {
+      prefAudioLang: formValue.prefAudioLang,
+      prefAudioLangList: formValue.prefAudioLangList,
+      prefSubtitleLang: formValue.prefSubtitleLang,
+      prefSubtitleLangList: formValue.prefSubtitleLangList
+    };
+    const user = this.currentUser();
+    if (!user) {
+      const localSettings = readLocalPlayerSettings();
+      writeLocalPlayerSettings({ ...localSettings, player: { ...localSettings?.player, ...player } });
+      this.trackChanges();
+      this.settingsFeedback.saved();
+      return;
+    }
+    this.saving.set(true);
+    this.updateMediaForm.disable({ emitEvent: false });
+    this.usersService.updateSettings(user._id, {
+      history: { limit: formValue.historyLimit, paused: formValue.paused },
+      player
+    }).pipe(
+      finalize(() => {
+        this.saving.set(false);
+        this.updateMediaForm.enable({ emitEvent: false });
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(settings => {
+      this.authService.currentUser = { ...user, settings };
+      this.trackChanges();
+      this.settingsFeedback.saved();
     });
-  }
-
-  getLanguageList() {
-    return this.translocoService.selectTranslation('languages').pipe(first(), map(t => {
-      const languageOptions: LanguageOptionDto[] = [];
-      for (let key in t) {
-        languageOptions.push({
-          label: t[key],
-          value: key
-        });
-      }
-      return languageOptions;
-    }));
   }
 }

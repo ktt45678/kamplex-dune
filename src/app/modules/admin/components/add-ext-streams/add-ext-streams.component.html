@@ -17,7 +17,7 @@
     @if (extMediaResults) {
       @if (extMediaResults.length) {
         @for (provider of extMediaResults; track provider.label; let i = $index) {
-          <p class="text-white text-lg font-bold my-2">{{ provider.label }}</p>
+          <p class="text-fg text-lg font-bold my-2">{{ provider.label }}</p>
           @if (loadingMediaInfoObj[provider.value]) {
             <ng-container *ngTemplateOutlet="loadingSpinner"></ng-container>
           } @else {
@@ -25,11 +25,11 @@
               @case (1) {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                   @for (media of provider.items; track media.id; let j = $index) {
-                    <a class="bg-neutral-850 hover:bg-neutral-725 focus-visible:bg-neutral-725 transition-colors duration-200 p-1 rounded-xs cursor-pointer block"
-                      (click)="loadMediaInfo(i, j)">
+                    <a class="bg-surface-2 hover:bg-surface-3 focus-visible:bg-surface-3 transition-colors duration-200
+                      p-1 rounded-xs cursor-pointer block" (click)="loadMediaInfo(i, j)">
                       <div class="flex">
-                        <img class="w-24 rounded-md object-cover" [lazyLoad]="media.image" [alt]="media.title"
-                          errorImage="assets/images/media-poster-md.png">
+                        <img class="w-24 rounded-md object-cover" [appImageSrc]="media.image" [alt]="media.title"
+                          errorImage="assets/images/media-poster-error-md.png">
                         <p class="ml-2 font-semibold">{{ media.title }}</p>
                       </div>
                     </a>
@@ -39,12 +39,12 @@
               @case (2) {
                 @if (selectedMedia[provider.value]; as media) {
                   <div class="flex">
-                    <img class="w-36 rounded-xs object-cover" [lazyLoad]="media.image" [alt]="media.title"
-                      errorImage="assets/images/media-poster-md.png">
+                    <img class="w-36 rounded-xs object-cover" [appImageSrc]="media.image" [alt]="media.title"
+                      errorImage="assets/images/media-poster-error-md.png">
                     <div class="ml-2 flex flex-col">
                       <div>
-                        <p class="text-white text-xl font-semibold mb-2">{{ media.title }}</p>
-                        <p class="text-white">{{ t('admin.addExtStreams.selectStream') }}</p>
+                        <p class="text-fg text-xl font-semibold mb-2">{{ media.title }}</p>
+                        <p class="text-fg">{{ t('admin.addExtStreams.selectStream') }}</p>
                         <div class="flex flex-wrap">
                           @for (episode of media.episodes; track episode) {
                             <button snButton type="button" class="m-1"
@@ -57,8 +57,8 @@
                       </div>
                       <div class="mt-auto">
                         <button snButton type="button" class="border-0 p-0" (click)="changeStep(provider.value, 1)"
-                          [disabled]="isUpdatingStreamObj[provider.value]" variant="text" color="secondary"
-                          size="sm">{{ t('admin.addExtStreams.back') }}</button>
+                          [disabled]="isUpdatingStreamObj[provider.value]" variant="text" color="secondary" size="sm">{{
+                          t('admin.addExtStreams.back') }}</button>
                       </div>
                     </div>
                   </div>
@@ -67,7 +67,7 @@
               @case (3) {
                 <div class="text-center">
                   <i class="ms ms-check-circle block text-5xl mb-2"></i>
-                  <p class="text-white mb-2">{{ t('admin.addExtStreams.streamSelected', { streamId:
+                  <p class="text-fg mb-2">{{ t('admin.addExtStreams.streamSelected', { streamId:
                         selectedStreamIdObj[provider.value] }) }}</p>
                   <button snButton type="button" (click)="changeStep(provider.value, 1)" variant="text"
                     color="secondary" size="sm">{{ t('admin.addExtStreams.back') }}</button>
@@ -77,7 +77,7 @@
           }
         }
       } @else {
-        <p class="text-white text-center font-semibold my-2">{{ t('admin.addExtStreams.noExtMediaFound')
+        <p class="text-fg text-center font-semibold my-2">{{ t('admin.addExtStreams.noExtMediaFound')
               }}</p>
       }
     }

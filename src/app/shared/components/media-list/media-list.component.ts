@@ -1,61 +1,53 @@
-import { Component, OnInit, ChangeDetectionStrategy, Input, OnDestroy } from '@angular/core';
-import { NgTemplateOutlet, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { DialogService } from 'ashen-ui/dialog';
 import { Button } from 'ashen-ui/button';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { Media } from '../../../core/models';
 import { AuthService } from '../../../core/services';
 import { MediaType } from '../../../core/enums';
 import { AddToPlaylistComponent } from '../../dialogs/add-to-playlist';
-import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { TimePipe } from '../../pipes/date-time-pipe/time/time.pipe';
-import { ShortDatePipe } from '../../pipes/date-time-pipe/short-date/short-date.pipe';
-import { MenuItemDirective } from '../../directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../directives/cdk-menu-custom/menu/menu.directive';
-import { MenuTriggerDirective } from '../../directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
-import { AppOverlayOrigin, AppConnectedOverlay } from '../../directives/overlay-panel/overlay-panel/overlay-panel.directive';
-import { SkeletonComponent } from '../skeleton/skeleton.component';
+import { TimePipe } from '../../pipes/date-time-pipe';
+import { MenuItemDirective, MenuDirective, MenuTriggerDirective } from '../../directives/cdk-menu-custom';
+import { PosterCardComponent } from '../poster-card';
+import { ImageSrcDirective } from '../../directives/image-src';
 
 @Component({
   standalone: true,
   selector: 'app-media-list',
   templateUrl: './media-list.component.html',
-  styleUrls: ['./media-list.component.scss'],
-  imports: [TranslocoDirective, SkeletonComponent, NgTemplateOutlet, RouterLink, AppOverlayOrigin, LazyLoadImageModule, Button, MenuTriggerDirective, AppConnectedOverlay, MenuDirective, MenuItemDirective, DecimalPipe, ShortDatePipe, TimePipe, ThumbhashUrlPipe],
+  styleUrl: './media-list.component.scss',
+  imports: [TranslocoDirective, NgTemplateOutlet, RouterLink, ImageSrcDirective, Button, MenuTriggerDirective,
+    MenuDirective, MenuItemDirective, TimePipe, PosterCardComponent, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DialogService,
     {
       provide: TRANSLOCO_SCOPE,
-      useValue: 'media'
+      useValue: ['media', 'languages']
     }
   ]
 })
-export class MediaListComponent implements OnInit, OnDestroy {
-  MediaType = MediaType;
-  @Input() loading: boolean = false;
-  @Input() loadingMore: boolean = false;
-  @Input() mediaList?: Media[];
-  @Input() itemLimit: number = 30;
-  @Input() viewMode: number = 1;
-  skeletonArray: Array<any>;
-  activeMenuItem: any = null;
+export class MediaListComponent {
+  private readonly dialogService = inject(DialogService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(private dialogService: DialogService, private translocoService: TranslocoService,
-
-    private authService: AuthService, private router: Router) {
-    this.skeletonArray = new Array(this.itemLimit);
-  }
-
-  ngOnInit(): void {
-  }
+  readonly MediaType = MediaType;
+  readonly loading = input(false);
+  readonly loadingMore = input(false);
+  readonly mediaList = input<Media[]>();
+  readonly viewMode = input(1);
+  readonly skeletonItems = Array.from({ length: 12 }, (_, i) => i);
+  readonly rowSkeletonItems = this.skeletonItems.slice(0, 4);
+  readonly activeMenuItem = signal<Media | null>(null);
 
   showAddToPlaylistDialog(media: Media) {
     if (!this.authService.currentUser) {
-      this.router.navigate(['/sign-in']);
+      this.router.navigate(['/sign-in'], { queryParams: { continue: this.router.url } });
       return;
     }
     this.dialogService.open(AddToPlaylistComponent, {
@@ -64,7 +56,4 @@ export class MediaListComponent implements OnInit, OnDestroy {
       width: '320px',
     });
   }
-
-  ngOnDestroy(): void { }
-
 }

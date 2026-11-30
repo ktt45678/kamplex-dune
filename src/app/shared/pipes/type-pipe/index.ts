@@ -1,1 +1,1 @@
-export * from './type-pipe';
+export * from './is-type-of/is-type-of.pipe';

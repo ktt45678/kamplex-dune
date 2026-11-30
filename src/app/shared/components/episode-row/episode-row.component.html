@@ -1,0 +1,55 @@
+<ng-container *transloco="let t">
+  @let ep = episode();
+  <a class="group grid items-start rounded-md p-2 transition-colors duration-160"
+    [class]="(compact() ? 'grid-cols-episode-compact gap-3' : 'grid-cols-episode gap-4') + (current() ? ' bg-surface-2' : ' hover:bg-surface-1')"
+    [routerLink]="['/watch', mediaId()]"
+    [queryParams]="listId() ? { ep: ep.epNumber, list: listId() } : { ep: ep.epNumber }"
+    [attr.aria-current]="current() ? 'true' : null">
+    <div class="relative aspect-video overflow-hidden rounded-sm bg-surface-2">
+      @if (ep.thumbnailStillUrl) {
+        <img class="size-full object-cover" [class.opacity-60]="finished()" [appImageSrc]="ep.still"
+          sizes="(min-width: 768px) 224px, 40vw" [alt]="ep.name || ''"
+          errorImage="assets/images/episode-image-error-md.png">
+      } @else {
+        <img class="size-full object-cover" src="assets/images/episode-image-md.png" loading="lazy" alt="">
+      }
+      <span class="absolute inset-0 grid place-items-center bg-black/35 text-white opacity-0 transition duration-160
+        ease-kp group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+        <i class="ms ms-play-arrow ms-fill ms-icon-2xl"></i>
+      </span>
+      @if (ep.runtime) {
+        <span class="absolute right-1.5 bottom-2 rounded-xs bg-black/70 px-1.5 py-0.5 text-2xs font-bold text-white">{{
+          ep.runtime * 1000 | time:{ format: ['hours', 'minutes'], display: 'short' } }}</span>
+      }
+      @if (progress()) {
+        <span class="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+          <i class="block h-full rounded-r-xs bg-accent" [style.width.%]="progress()"></i>
+        </span>
+      }
+    </div>
+    <div class="min-w-0 py-0.5">
+      <p class="flex items-center gap-1.5 text-xs font-semibold text-fg-subtle">
+        <span>{{ t('media.episode.episodePrefix') }} {{ ep.epNumber }}</span>
+        @if (current()) {
+          <span class="text-tint-text">{{ currentLabel() ?? t('media.details.continue') }}</span>
+        } @else if (finished()) {
+          <i class="ms ms-check-circle ms-fill ms-icon-xs text-sn-success"
+            [attr.aria-label]="t('media.details.watchedAriaLabel')"></i>
+        }
+      </p>
+      <p class="mt-0.5 line-clamp-1 font-semibold text-fg transition-colors group-hover:text-tint-text">
+        {{ ep.name || t('media.episode.episodePrefix') + ' ' + ep.epNumber }}</p>
+      @if (ep.overview && !compact()) {
+        <p class="mt-1 line-clamp-2 text-2sm text-fg-muted max-sm:hidden">{{ ep.overview }}</p>
+      }
+      <p class="mt-1 dot-sep text-xs text-fg-subtle">
+        @if (ep.airDate.year) {
+          <span>{{ ep.airDate | shortDate }}</span>
+        }
+        @if (ep.views) {
+          <span>{{ t('cards.views', { count: ep.views }) }}</span>
+        }
+      </p>
+    </div>
+  </a>
+</ng-container>

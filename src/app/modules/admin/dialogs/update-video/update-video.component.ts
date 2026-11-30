@@ -12,11 +12,10 @@ import { takeUntil } from 'rxjs';
 import { DropdownOptionDto, UpdateMediaVideoDto } from '../../../../core/dto/media';
 import { DestroyService, ItemDataService, MediaService } from '../../../../core/services';
 import { MediaDetails, MediaVideo } from '../../../../core/models';
-import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { YOUTUBE_EMBED_URL } from '../../../../../environments/config';
 
 interface UpdateVideoForm {
@@ -31,7 +30,8 @@ interface UpdateVideoForm {
   selector: 'app-update-video',
   templateUrl: './update-video.component.html',
   styleUrls: ['./update-video.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Toggle, Select, ListOption, Button, FirstErrorKeyPipe, SafeUrlPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText,
+    FormField, FormFieldError, Toggle, Select, ListOption, Button, FirstErrorKeyPipe, SafeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -44,7 +44,8 @@ export class UpdateVideoComponent implements OnInit {
   private dialogRef = inject(SnDialogRef);
   private data = inject<{ media: MediaDetails; video: MediaVideo }>(SN_DIALOG_DATA);
 
-  constructor(private ref: ChangeDetectorRef, private mediaService: MediaService, private itemDataService: ItemDataService, private destroyService: DestroyService) {
+  constructor(private ref: ChangeDetectorRef, private mediaService: MediaService,
+    private itemDataService: ItemDataService, private destroyService: DestroyService) {
     const videoUrl = `https://www.youtube.com/watch?v=${this.data.video.key}`;
     this.updateVideoForm = new FormGroup<UpdateVideoForm>({
       name: new FormControl(this.data.video.name || '', [Validators.maxLength(50)]),

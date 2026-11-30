@@ -1,1 +1,183 @@
-{}
+{
+  "mediaList": {
+    "newReleases": "Mới phát hành",
+    "lastUpdated": "Mới cập nhật",
+    "newAdded": "Mới thêm",
+    "finishedAiring": "Đã hoàn tất",
+    "browseByGenre": "Duyệt theo thể loại",
+    "mostViewed": "Xem nhiều nhất",
+    "topRated": "Đánh giá cao"
+  },
+  "spotlight": {
+    "ariaLabel": "Nổi bật",
+    "kicker": "Phim mới",
+    "pickerAriaLabel": "Phim nổi bật"
+  },
+  "sections": {
+    "continueWatching": "Xem tiếp",
+    "history": "Lịch sử",
+    "newEpisodesEyebrow": "Mới trong tuần",
+    "newEpisodes": "Tập mới",
+    "newReleases": "Mới phát hành",
+    "justAdded": "Mới thêm",
+    "trending": "Thịnh hành",
+    "seeAll": "Xem tất cả",
+    "genres": "Thể loại",
+    "allGenres": "Tất cả thể loại"
+  },
+  "trending": {
+    "ariaLabel": "Khoảng thời gian",
+    "day": "Hôm nay",
+    "week": "Tuần",
+    "month": "Tháng",
+    "rated": "Đánh giá cao",
+    "empty": "Chưa có gì ở đây"
+  },
+  "soon": {
+    "inDays": "{ days, plural, =0 {Hôm nay} =1 {Ngày mai} other {# ngày nữa} }",
+    "inWeeks": "{ weeks, plural, other {# tuần nữa} }",
+    "inMonths": "{ months, plural, other {# tháng nữa} }"
+  },
+  "type": {
+    "movie": "Phim lẻ",
+    "tv": "Phim bộ"
+  },
+  "schedule": {
+    "eyebrow": "Lịch chiếu",
+    "title": "Lịch chiếu",
+    "lanes": {
+      "ariaLabel": "Mục lịch chiếu",
+      "anime": {
+        "name": "Anime",
+        "title": "Lịch chiếu anime"
+      },
+      "tv": {
+        "name": "Phim bộ & phim lẻ",
+        "title": "Lịch chiếu phim bộ và phim lẻ"
+      }
+    },
+    "subtitles": {
+      "anime": {
+        "week": "Danh sách phát hành theo ngày.",
+        "seasons": "Anime theo mùa.",
+        "upcoming": "Anime đã công bố, theo ngày ra mắt."
+      },
+      "tv": {
+        "week": "Danh sách phát hành theo ngày.",
+        "upcoming": "Danh sách phim đã công bố, theo ngày ra mắt."
+      }
+    },
+    "views": {
+      "ariaLabel": "Chế độ xem lịch",
+      "week": "Tuần",
+      "seasons": "Theo mùa",
+      "upcoming": "Sắp ra mắt"
+    },
+    "prevWeekAriaLabel": "Tuần trước",
+    "nextWeek": "Tuần sau",
+    "thisWeek": "Tuần này",
+    "range": "{{ from }} đến {{ to }}",
+    "filtersAriaLabel": "Bộ lọc",
+    "type": {
+      "all": "Tất cả",
+      "tv": "Phim bộ",
+      "movie": "Phim lẻ"
+    },
+    "formats": {
+      "tv": "Phim bộ",
+      "tvShort": "Phim bộ ngắn",
+      "movie": "Phim lẻ",
+      "ona": "ONA",
+      "ova": "OVA",
+      "special": "Đặc biệt",
+      "hints": {
+        "tvShort": "Phim bộ có tập dài khoảng 15 phút trở xuống",
+        "ona": "Original net animation, sản xuất để phát trực tuyến",
+        "ova": "Original video animation, phát hành trên đĩa",
+        "special": "Tập đặc biệt nằm ngoài mạch truyện chính"
+      }
+    },
+    "daysAriaLabel": "Các ngày trong tuần",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai",
+    "yesterday": "Hôm qua",
+    "dayAriaLabel": "{{ date }}, { count, plural, =0 {không có lịch} other {# phim} }",
+    "empty": "Không có lịch chiếu",
+    "emptyFiltered": "Không có phim nào khớp bộ lọc",
+    "episode": "Tập {{ number }}",
+    "moviePremiere": "Phim ra mắt",
+    "premiere": "Ra mắt",
+    "finale": "Tập cuối",
+    "watching": "Đang xem",
+    "watch": "Xem",
+    "notOut": "Chưa chiếu",
+    "sideAriaLabel": "Phim ra mắt và ghi chú",
+    "premieres": {
+      "heading": "Phim ra mắt",
+      "subtitle": "Theo thời gian phát hành",
+      "all": "Xem tất cả"
+    },
+    "weekEnd": {
+      "heading": "Tuần sau, {{ from }} đến {{ to }}"
+    },
+    "stats": {
+      "heading": "Thống kê tuần này",
+      "episodes": "Tập",
+      "shows": "Phim bộ",
+      "premieres": "Ra mắt"
+    },
+    "minutes": "{ count, plural, other {# phút} }",
+    "seasons": {
+      "winter": "Mùa đông {{ year }}",
+      "spring": "Mùa xuân {{ year }}",
+      "summer": "Mùa hạ {{ year }}",
+      "fall": "Mùa thu {{ year }}"
+    },
+    "seasonPickerAriaLabel": "Mùa",
+    "nowAiringAriaLabel": "Đang chiếu",
+    "seasonMonths": "{{ from }} đến {{ to }}",
+    "titles": "{ count, plural, =0 {Không có phim} other {# phim} }",
+    "groups": {
+      "new": "Mới trong mùa",
+      "continuing": "Chiếu tiếp",
+      "movies": "Phim lẻ"
+    },
+    "weekly": "Hằng tuần vào {{ days }}",
+    "episodes": "{ count, plural, other {# tập} }",
+    "progress": "Đã chiếu tập {{ latest }}/{{ total }}",
+    "ended": "Đã kết thúc",
+    "seasonEmpty": "Chưa có phim nào được công bố cho mùa này",
+    "seasonNote": "Mùa đông bắt đầu từ tháng 1, mùa xuân từ tháng 4, mùa hạ từ tháng 7 và mùa thu từ tháng 10.",
+    "tba": "Chưa công bố ngày",
+    "upcoming": {
+      "heading": "Sắp ra mắt",
+      "groupNote": {
+        "season": "Chỉ mới công bố mùa",
+        "year": "Chỉ mới công bố năm"
+      },
+      "missing": {
+        "month": "Chưa công bố ngày",
+        "season": "Chưa công bố tháng",
+        "year": "Chưa công bố tháng"
+      },
+      "more": "Tải thêm"
+    },
+    "openOnAriaLabel": "Mở trên {{ site }}",
+    "onKamPlex": "Đã được thêm",
+    "ready": "Sẵn sàng xem",
+    "mine": "Phim đang xem",
+    "showAriaLabel": "Hiển thị",
+    "episodeRange": "Tập {{ from }}-{{ to }}",
+    "theatrical": "Chiếu rạp",
+    "digital": "Phát hành trực tuyến",
+    "watchTitleAriaLabel": "Xem {{ title }}",
+    "showMore": "{ count, plural, other {Xem thêm #} }",
+    "loadError": "Không tải được lịch chiếu.",
+    "retry": "Thử lại",
+    "progressOpen": "Đã chiếu tập {{ latest }}",
+    "hiatus": "Tạm ngưng",
+    "cancelled": "Đã hủy",
+    "seasonPremiere": "Ra mắt mùa {{ number }}",
+    "seriesPremiere": "Phim bộ mới"
+  }
+}

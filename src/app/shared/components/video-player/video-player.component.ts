@@ -13,9 +13,9 @@ import { debounceTime, filter, first, forkJoin, fromEvent, Observable, of, switc
 import type { MediaDetails, MediaStream, UserSettings } from '../../../core/models';
 import type { SubtitleOptions, UpdateUserSettingsDto } from '../../../core/dto/users';
 import type { LocalPlayerSettings } from '../../../core/interfaces/video-player';
-import { AuthService, DestroyService, UsersService } from '../../../core/services';
+import { AuthService, DestroyService, ImageUrlService, UsersService } from '../../../core/services';
 import { AudioCodec, FontWeight, MediaStorageType, MediaType, VideoCodec } from '../../../core/enums';
-import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight } from '../../../core/utils';
+import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, toHexColor } from '../../../core/utils';
 import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, SubtitleStore, ThumbnailFrame, ThumbnailStore } from './interfaces';
 import { VideoPlayerService } from './video-player.service';
 import { VideoPlayerStore } from './video-player.store';
@@ -109,11 +109,12 @@ export class VideoPlayerComponent implements OnInit {
   localSettingsLoaded: boolean = false;
 
   private platform = inject(Platform);
+  private imageUrlService = inject(ImageUrlService);
   private videoPlayerStore = inject(VideoPlayerStore);
 
   constructor(private ref: ChangeDetectorRef, private translocoService: TranslocoService,
-    private authService: AuthService, private usersService: UsersService, private videoPlayerService: VideoPlayerService,
-    private destroyService: DestroyService) {
+    private authService: AuthService, private usersService: UsersService,
+    private videoPlayerService: VideoPlayerService, private destroyService: DestroyService) {
     this.playerSettings = this.videoPlayerStore.settingsState;
     this.playerSupports = this.videoPlayerStore.supportsState;
     this.playerStore = this.videoPlayerStore.storeState;
@@ -301,7 +302,9 @@ export class VideoPlayerComponent implements OnInit {
       if (localSettings.player.prefSubtitleLang != undefined)
         patchState(this.videoPlayerStore.settingsState, { prefSubtitleLang: localSettings.player.prefSubtitleLang });
       if (localSettings.player.prefSubtitleLangList != undefined)
-        patchState(this.videoPlayerStore.settingsState, { prefSubtitleLangList: localSettings.player.prefSubtitleLangList });
+        patchState(this.videoPlayerStore.settingsState, {
+          prefSubtitleLangList: localSettings.player.prefSubtitleLangList
+        });
     }
     if (localSettings.subtitle) {
       this.applySubtitleOptions(localSettings.subtitle);
@@ -324,7 +327,8 @@ export class VideoPlayerComponent implements OnInit {
       this.userSettings()?.player.subtitleLang ||
       this.translocoService.getActiveLang();
     const prefSubtitleLang = this.playerSettings.prefSubtitleLang();
-    const prefSubtitleTrack = prefSubtitleLang ? this.selectPreferredKPSubtitle(this.playerSettings.prefSubtitleLangList(), subtitleTracks) : null;
+    const prefSubtitleTrack = prefSubtitleLang ? this.selectPreferredKPSubtitle(this.playerSettings.prefSubtitleLangList(),
+      subtitleTracks) : null;
     let defaultTrackSelected = false;
     for (let i = 0; i < subtitleTracks.length; i++) {
       const track = subtitleTracks[i];
@@ -387,7 +391,8 @@ export class VideoPlayerComponent implements OnInit {
       });
     } else {
       // Fallback to native HLS
-      const playlist = this.streamData.streams.sort((a, b) => a.codec - b.codec).find(s => s.type === MediaStorageType.MANIFEST);
+      const playlist = this.streamData.streams.sort((a,
+        b) => a.codec - b.codec).find(s => s.type === MediaStorageType.MANIFEST);
       if (!playlist) return;
       const playlistSrc = this.playerSettings.sourceBaseUrl().replace(':path', `${playlist._id}/${playlist.name}`);
       this.videoPlayerService.generateM3U8(playlistSrc, this.playerSettings.sourceBaseUrl(), { opus: false })
@@ -412,7 +417,9 @@ export class VideoPlayerComponent implements OnInit {
         this.ref.markForCheck();
       })
     );
-    patchState(this.videoPlayerStore.settingsState, (state) => ({ storeDisposeFn: [...state.storeDisposeFn, ...storeDisposeFn] }));
+    patchState(this.videoPlayerStore.settingsState, (state) => ({
+      storeDisposeFn: [...state.storeDisposeFn, ...storeDisposeFn]
+    }));
     if (!this.playerSettings.previewThumbnail()) {
       sliderThumbnailEl.src = '';
       return;
@@ -436,7 +443,9 @@ export class VideoPlayerComponent implements OnInit {
     const activeThumbnail = this.thumbnailStore.activeThumbnail();
     if (activeThumbnail && this.playerSettings.thumbnailFrames().length) {
       const activeFrame = this.playerSettings.thumbnailFrames().find((f: ThumbnailFrame) => f.startTime === activeThumbnail.startTime);
-      patchState(this.videoPlayerStore.settingsState, { activeThumbPlaceholder: activeFrame ? activeFrame.placeholder : null });
+      patchState(this.videoPlayerStore.settingsState, {
+        activeThumbPlaceholder: activeFrame ? activeFrame.placeholder : null
+      });
       //this.setThumbnailPlaceholderSize();
     }
     this.ref.markForCheck();
@@ -572,7 +581,8 @@ export class VideoPlayerComponent implements OnInit {
 
   selectPreferredLanguage(preferredLanguages: string[], trackList: TextTrack[]): TextTrack | null;
   selectPreferredLanguage(preferredLanguages: string[], trackList: AudioTrack[]): AudioTrack | null;
-  selectPreferredLanguage(preferredLanguages: string[], trackList: AudioTrack[] | TextTrack[]): AudioTrack | TextTrack | null {
+  selectPreferredLanguage(preferredLanguages: string[],
+    trackList: AudioTrack[] | TextTrack[]): AudioTrack | TextTrack | null {
     for (let i = 0; i < preferredLanguages.length; i++) {
       const prefLanguage = preferredLanguages[i];
       if (prefLanguage === 'default')
@@ -598,15 +608,16 @@ export class VideoPlayerComponent implements OnInit {
 
   updateUserSettings(updateUserSettingsDto: UpdateUserSettingsDto): Observable<UserSettings | null> {
     if (!this.authService.currentUser) return of(null);
-    return this.usersService.updateSettings(this.authService.currentUser!._id, updateUserSettingsDto).pipe(tap(settings => {
-      if (!settings) return;
-      this.authService.currentUser = {
-        ...this.authService.currentUser!,
-        settings: { ...settings }
-      };
-      this.userSettings.set(settings);
-      this.ref.markForCheck();
-    }));
+    return this.usersService.updateSettings(this.authService.currentUser!._id, updateUserSettingsDto)
+      .pipe(tap(settings => {
+        if (!settings) return;
+        this.authService.currentUser = {
+          ...this.authService.currentUser!,
+          settings: { ...settings }
+        };
+        this.userSettings.set(settings);
+        this.ref.markForCheck();
+      }));
   }
 
   updateLocalSettings(localSettings: LocalPlayerSettings): void {
@@ -653,16 +664,12 @@ export class VideoPlayerComponent implements OnInit {
     return {
       'font-family': getFontFamily(settings.fontFamily),
       '--cue-font-size-scale': (settings.fontSize || 100) / 100,
-      '--cue-color': prepareColor(this.toHexColor(settings.textColor), textAlpha),
+      '--cue-color': prepareColor(toHexColor(settings.textColor), textAlpha),
       '--cue-font-weight': scaleFontWeight(settings.fontWeight),
       '--cue-text-shadow': getTextEdgeStyle(settings.textEdge),
-      '--cue-bg-color': prepareColor(this.toHexColor(settings.bgColor), backgroundAlpha, 'transparent'),
-      '--cue-window-color': prepareColor(this.toHexColor(settings.winColor), windowAlpha, 'transparent')
+      '--cue-bg-color': prepareColor(toHexColor(settings.bgColor), backgroundAlpha, 'transparent'),
+      '--cue-window-color': prepareColor(toHexColor(settings.winColor), windowAlpha, 'transparent')
     };
-  }
-
-  toHexColor(value?: number | null): string | null {
-    return value != undefined ? '#' + value.toString(16).padStart(6, '0') : null;
   }
 
   registerMediaSession(): void {
@@ -671,7 +678,8 @@ export class VideoPlayerComponent implements OnInit {
     if (!('mediaSession' in navigator) || this.platform.FIREFOX || !media) return;
     // Set metadata
     const artwork: MediaImage[] = [];
-    media.smallPosterUrl && artwork.push({ src: media.smallPosterUrl, sizes: '167x250' });
+    const poster = this.imageUrlService.url(media.poster, 250);
+    poster && artwork.push({ src: poster, sizes: '167x250' });
     media.thumbnailPosterUrl && artwork.push({ src: media.thumbnailPosterUrl, sizes: '300x450' });
     media.posterUrl && artwork.push({ src: media.posterUrl, sizes: '500x750' });
     const typeKey = media.type === MediaType.MOVIE ? 'mediaTypes.movie' : 'mediaTypes.tvShow';

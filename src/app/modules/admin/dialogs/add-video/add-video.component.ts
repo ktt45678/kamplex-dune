@@ -8,11 +8,10 @@ import { takeUntil } from 'rxjs';
 
 import { DestroyService, MediaService } from '../../../../core/services';
 import { MediaDetails } from '../../../../core/models';
-import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { YOUTUBE_EMBED_URL } from '../../../../../environments/config';
 
 interface AddVideoForm {
@@ -25,7 +24,8 @@ interface AddVideoForm {
   selector: 'app-add-video',
   templateUrl: './add-video.component.html',
   styleUrls: ['./add-video.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Button, FirstErrorKeyPipe, SafeUrlPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText,
+    FormField, FormFieldError, Button, FirstErrorKeyPipe, SafeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -38,7 +38,8 @@ export class AddVideoComponent implements OnInit {
   private dialogRef = inject(SnDialogRef);
   private data = inject<MediaDetails>(SN_DIALOG_DATA);
 
-  constructor(private ref: ChangeDetectorRef, private mediaService: MediaService, private destroyService: DestroyService) {
+  constructor(private ref: ChangeDetectorRef, private mediaService: MediaService,
+    private destroyService: DestroyService) {
     this.addVideoForm = new FormGroup<AddVideoForm>({
       name: new FormControl('', Validators.maxLength(50)),
       url: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] })

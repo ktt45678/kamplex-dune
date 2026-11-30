@@ -2,19 +2,18 @@ import { Component, OnInit, ChangeDetectionStrategy, Input } from '@angular/core
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { MediaType } from '../../../core/enums';
 import { Media } from '../../../core/models';
-import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SkeletonComponent } from '../skeleton/skeleton.component';
+import { SkeletonComponent } from '../skeleton';
+import { ImageSrcDirective } from '../../directives/image-src';
 
 @Component({
   standalone: true,
   selector: 'app-media-top',
   templateUrl: './media-top.component.html',
   styleUrls: ['./media-top.component.scss'],
-  imports: [TranslocoDirective, RouterLink, LazyLoadImageModule, SkeletonComponent, DecimalPipe, ThumbhashUrlPipe, NgTemplateOutlet],
+  imports: [TranslocoDirective, RouterLink, ImageSrcDirective, SkeletonComponent, DecimalPipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

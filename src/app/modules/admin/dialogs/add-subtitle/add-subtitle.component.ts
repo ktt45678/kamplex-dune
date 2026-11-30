@@ -13,11 +13,9 @@ import { DestroyService, ItemDataService, MediaService } from '../../../../core/
 import { fileExtension, maxFileSize } from '../../../../core/validators';
 import { AddSubtitleForm } from '../../../../core/interfaces/forms';
 import { MediaType } from '../../../../core/enums';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { FileUploadComponent } from '../../../../shared/components/file-upload/file-upload.component';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { FileUploadComponent } from '../../../../shared/components/file-upload';
+import { InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE } from '../../../../../environments/config';
 
 @Component({
@@ -25,7 +23,8 @@ import { UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE } from '../../../../../enviro
   selector: 'app-add-subtitle',
   templateUrl: './add-subtitle.component.html',
   styleUrls: ['./add-subtitle.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Select, ListOption, DisabledControlDirective, InvalidControlDirective, FileUploadComponent, Button, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Select, ListOption, DisabledControlDirective,
+    InvalidControlDirective, FileUploadComponent, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -38,13 +37,14 @@ export class AddSubtitleComponent implements OnInit {
   private data = inject<{ media: MediaDetails; episode?: TVEpisodeDetails; file?: File }>(SN_DIALOG_DATA);
 
   constructor(private ref: ChangeDetectorRef,
-    private translocoService: TranslocoService, private itemDataService: ItemDataService, private mediaService: MediaService,
-    private destroyService: DestroyService) {
+    private translocoService: TranslocoService, private itemDataService: ItemDataService,
+    private mediaService: MediaService, private destroyService: DestroyService) {
     const lang = this.translocoService.getActiveLang();
     const file = this.data.file || null;
     this.addSubtitleForm = new FormGroup<AddSubtitleForm>({
       language: new FormControl(lang, Validators.required),
-      file: new FormControl(file, [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
+      file: new FormControl(file,
+        [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
     }, { updateOn: 'change' });
   }
 

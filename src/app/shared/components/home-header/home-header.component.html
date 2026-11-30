@@ -1,288 +1,85 @@
 <ng-container *transloco="let t">
-  <header>
-    <nav id="navbar" class="z-10 bg-neutral-900/60 hover:bg-neutral-900 transition-all duration-200"
-      [ngClass]="{ 'fixed top-0 left-0 right-0': isFixedNavbar }">
-      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="relative flex justify-between h-14">
-          <div class="flex items-center flex-initial basis-full">
-            <!-- Desktop menu button -->
-            <button snButton [appMenuTriggerFor]="desktopMenu" icon="menu" type="button"
-              aria-label="Toggle desktop menu" class="hidden sm:inline-flex" shape="pill" variant="text"
-              color="secondary" size="sm" iconOnly></button>
-            <!-- Home page button -->
-            <a routerLink="/" routerLinkActive="ms-fill" [routerLinkActiveOptions]="{ exact: true }" class="block">
-              <button snButton type="button" role="navigation" icon="home" aria-label="Home page"
-                class="text-app-primary" shape="pill" variant="text" color="secondary" size="sm" iconOnly></button>
-            </a>
-            <a routerLink="/" class="block">
-              <img height="12px" width="auto" class="h-3 md:h-4 w-auto" src="assets/images/logo-text.png" alt="KamPlex">
-            </a>
-            <div class="hidden lg:block ml-4">
-              <button class="group flex items-center" (click)="showSearchDialog()">
-                <div
-                  class="text-white/40 flex items-center w-full lg:w-80 px-2 py-1.5 border rounded-md border-white/30 hover:border-white/60 transition-colors">
-                  <span class="ms ms-search text-xl text-white"></span>
-                  <span
-                    class="text-white/30 ml-2 text-sm group-hover:text-white/60 transition-colors">{{ t('homeHeader.searchPlaceholder') }}</span>
-                  <div class="inline-flex items-center border rounded ml-auto px-1 py-0.5">
-                    <span class="ms ms-keyboard-command-key text-sm leading-none"></span>
-                    <span class="text-xs leading-none ml-0.5">K</span>
-                  </div>
-                </div>
+  <header class="fixed inset-x-0 top-0 z-40 h-header transition-colors duration-240 ease-kp"
+    [class]="scrolled() || navbarSpacing() ? 'bg-canvas/80 backdrop-blur-xl backdrop-saturate-150' : 'bg-linear-to-b from-canvas/70 to-transparent'">
+    <div class="kp-container flex h-full items-center gap-6">
+      <a routerLink="/" class="flex shrink-0 items-center gap-2.5" aria-label="KamPlex">
+        <img class="size-7" src="assets/images/logo-sm.png" width="28" height="28" alt="">
+        <img class="h-3.5 w-auto max-sm:hidden" src="assets/images/logo-text.png" width="116" height="14" alt="">
+      </a>
+
+      <nav class="flex items-center gap-1 max-md:hidden" [attr.aria-label]="t('homeHeader.mainNavAriaLabel')">
+        <a routerLink="/" routerLinkActive="bg-surface-2 text-fg" [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page" class="nav-pill">{{ t('homeHeader.home') }}</a>
+        <a routerLink="/browse" routerLinkActive="bg-surface-2 text-fg" ariaCurrentWhenActive="page" class="nav-pill">{{
+          t('homeHeader.browse') }}</a>
+        <a routerLink="/schedule" routerLinkActive="bg-surface-2 text-fg" ariaCurrentWhenActive="page"
+          class="nav-pill">{{ t('homeHeader.schedule') }}</a>
+        @if (currentUser(); as user) {
+          <a [routerLink]="['/users', user._id, 'history']" routerLinkActive="bg-surface-2 text-fg"
+            ariaCurrentWhenActive="page" class="nav-pill">{{ t('homeHeader.library') }}</a>
+        }
+      </nav>
+
+      <div class="ml-auto flex items-center gap-2">
+        <button type="button" (click)="showSearchDialog()" [attr.aria-label]="t('homeHeader.search')" class="flex h-10
+          items-center gap-2 rounded-full bg-surface-2/80 px-3 text-fg-muted transition-colors duration-160
+          hover:bg-surface-3 hover:text-fg max-sm:w-10 max-sm:justify-center max-sm:px-0 lg:w-72">
+          <i class="ms ms-search ms-icon-md"></i>
+          <span class="text-2sm max-sm:hidden">{{ t('homeHeader.searchPlaceholder') }}</span>
+          <kbd class="kbd ml-auto max-lg:hidden">Ctrl K</kbd>
+        </button>
+
+        @if (currentUser(); as user) {
+          <button type="button" [appMenuTriggerFor]="userMenu" [attr.aria-label]="t('homeHeader.accountMenuAriaLabel')"
+            class="size-10 shrink-0 overflow-hidden rounded-full bg-surface-3 ring-2 ring-transparent transition-shadow
+            duration-160 hover:ring-surface-4">
+            <app-user-avatar class="size-full" [user]="user" [large]="true"
+              labelClass="text-base font-semibold"></app-user-avatar>
+          </button>
+          <ng-template #userMenu>
+            <div appMenu class="min-w-56">
+              <div class="flex flex-col px-3 py-2">
+                <span class="truncate font-semibold text-fg">{{ user.nickname || user.username }}</span>
+                <span class="truncate text-xs text-fg-subtle">{{ '@' + user.username }}</span>
+              </div>
+              <div class="divider my-1"></div>
+              <a appMenuItem [routerLink]="['/users', user._id]">
+                <i class="ms ms-person"></i>
+                <span>{{ t('homeHeader.profile') }}</span>
+              </a>
+              <a appMenuItem [routerLink]="['/users', user._id, 'history']">
+                <i class="ms ms-history"></i>
+                <span>{{ t('homeHeader.history') }}</span>
+              </a>
+              <a appMenuItem [routerLink]="['/users', user._id, 'playlists']">
+                <i class="ms ms-video-library"></i>
+                <span>{{ t('homeHeader.playlists') }}</span>
+              </a>
+              <a appMenuItem routerLink="/users/settings">
+                <i class="ms ms-settings"></i>
+                <span>{{ t('homeHeader.settings') }}</span>
+              </a>
+              @if (user | isGranted:UserPermission.MANAGE_MEDIA:UserPermission.MANAGE_USERS:UserPermission.MANAGE_ROLES) {
+                <a appMenuItem routerLink="/admin">
+                  <i class="ms ms-shield-person"></i>
+                  <span>{{ t('homeHeader.adminPanel') }}</span>
+                </a>
+              }
+              <div class="divider my-1"></div>
+              <button appMenuItem (click)="onSignOut()">
+                <i class="ms ms-logout"></i>
+                <span>{{ t('homeHeader.signOut') }}</span>
               </button>
             </div>
-          </div>
-          <div class="flex items-center ml-auto shrink-0 basis-auto">
-            <button snButton type="button" icon="search" aria-label="Show mobile search" class="lg:hidden"
-              (click)="showSearchDialog()" shape="pill" variant="text" color="secondary" size="sm" iconOnly></button>
-            <!-- Mobile menu button -->
-            <button snButton (click)="toggleMobileMenu()" icon="menu" type="button" aria-label="Toggle mobile menu"
-              class="inline-flex sm:hidden" shape="pill" variant="text" color="secondary" size="sm" iconOnly></button>
-            <div class="hidden items-center sm:flex">
-              @if (currentUser) {
-                <a type="button" role="navigation" aria-label="User profile"
-                  class="flex items-center rounded-full p-1 hover:bg-neutral-650 focus-visible:outline-hidden focus-visible:shadow-focus-box transition-colors duration-200 ml-2"
-                  [routerLink]="['/users', currentUser._id]">
-                  <ng-container *ngTemplateOutlet="userButton; context: { currentUser }"></ng-container>
-                </a>
-                <button snButton type="button" icon="more_vert" aria-label="User menu" [appMenuTriggerFor]="userMenu"
-                  class="ml-2" shape="pill" variant="text" color="secondary" size="sm" iconOnly></button>
-                <ng-template #userMenu>
-                  <div appMenu>
-                    <a appMenuItem [routerLink]="['/users', currentUser._id]">
-                      <i class="ms ms-person"></i>
-                      <span>{{ t('homeHeader.profile') }}</span>
-                    </a>
-                    <a appMenuItem routerLink="/users/settings">
-                      <i class="ms ms-settings"></i>
-                      <span>{{ t('homeHeader.settings') }}</span>
-                    </a>
-                    @if (currentUser | isGranted:UserPermission.MANAGE_MEDIA) {
-                      <a appMenuItem routerLink="/admin/media">
-                        <i class="ms ms-shield-person"></i>
-                        <span>{{ t('homeHeader.adminPanel') }}</span>
-                      </a>
-                    }
-                    <div class="divider my-2"></div>
-                    <button appMenuItem (click)="onSignOut()">
-                      <i class="ms ms-logout"></i>
-                      <span>{{ t('homeHeader.signOut') }}</span>
-                    </button>
-                  </div>
-                </ng-template>
-              } @else {
-                <a routerLink="/sign-in" routerLinkActive="before:bg-white" class="nav-item">{{
-                  t('homeHeader.signIn') }}</a>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-    <div #menuZone></div>
-    <ng-template #desktopMenu>
-      <div appMenu class="*:font-medium">
-        <a appMenuItem routerLink="/">{{ t('homeHeader.home') }}</a>
-        <a appMenuItem routerLink="/search">{{ t('homeHeader.search') }}</a>
-        <a appMenuItem routerLink="/list/movie">{{ t('homeHeader.movies') }}</a>
-        <a appMenuItem routerLink="/list/tv">{{ t('homeHeader.tvShows') }}</a>
-        <button appMenuItem [appMenuTriggerFor]="desktopGenresMenu">
-          <span>{{ t('homeHeader.genres') }}</span>
-          <i class="ms ms-navigate-next ml-auto"></i>
-        </button>
-        <a appMenuItem routerLink="/list/added">{{ t('homeHeader.added') }}</a>
-        <a appMenuItem routerLink="/list/newReleases">{{ t('homeHeader.newReleases') }}</a>
-        <a appMenuItem routerLink="/list/updated">{{ t('homeHeader.updated') }}</a>
-        <a appMenuItem routerLink="/list/mostViewed">{{ t('homeHeader.mostViewed') }}</a>
-        <a appMenuItem routerLink="/list/topRated">{{ t('homeHeader.topRated') }}</a>
-      </div>
-    </ng-template>
-    <ng-template #desktopGenresMenu>
-      <div appMenu class="sn-scrollbar w-152 max-h-96 overflow-y-auto" infiniteScroll [infiniteScrollDistance]="2"
-        [infiniteScrollDisabled]="!genreList?.hasNextPage" [scrollWindow]="false" (scrolled)="onGenresMenuScroll()">
-        <div class="flex flex-wrap">
-          @if (!loadingGenres && genreList) {
-            @for (genre of genreList.results; track genre._id || $index) {
-              <a class="cdk-menu-item-sm block! w-1/4 text-sm truncate" appMenuItem
-                [routerLink]="['/list', 'genre', genre._id]">{{ genre.name }}</a>
-            }
-          } @else {
-            <ng-container [ngTemplateOutlet]="loadingGenresTpl"></ng-container>
-          }
-          @if (loadingMoreGenres) {
-            <ng-container [ngTemplateOutlet]="loadingGenresTpl"></ng-container>
-          }
-        </div>
-      </div>
-      <ng-template #loadingGenresTpl>
-        @for (item of skeletonArray; track $index) {
-          <div class="w-1/4 px-3 py-2.5">
-            <app-skeleton width="100%" height="16px"></app-skeleton>
-          </div>
-        }
-      </ng-template>
-    </ng-template>
-    @if (isFixedNavbar && navbarSpacing) {
-      <div class="h-14"></div>
-    }
-  </header>
-
-  <!--footer class="bg-neutral-900 fixed bottom-0 left-0 right-0 h-12 z-20 sm:hidden">
-    <div class="flex *:h-12 *:rounded-none">
-      <a class="block w-1/3 *:!h-12" routerLink="/">
-        <button snButton icon="home" type="button" routerLinkActive="ms-fill"
-        [routerLinkActiveOptions]="{exact: true}"
-        class="!w-full" variant="text" color="none" size="sm" aria-label="Home page" iconOnly>
-    </button>
-      </a>
-      <a class="block w-1/3 *:!h-12" routerLink="/search">
-        <button snButton icon="search" type="button" routerLinkActive="ms-fill"
-          class="!w-full" variant="text" color="none" size="sm" aria-label="Search" iconOnly>
-    </button>
-      </a>
-      <button snButton icon="menu" type="button" (click)="toggleMobileMenu()"
-        class="!w-1/3" variant="text" color="none" size="sm" aria-label="Open menu" iconOnly>
-    </button>
-    </div>
-  </footer-->
-
-  <sn-drawer #sidebar [(open)]="displaySidebar" [lockScroll]="true" position="bottom" height="100%"
-    [snAttrs]="{ body: { id: 'sidebar-menu-content' } }" closeLabel="Close side menu"
-    (openChange)="onSidebarVisibleChange($event)">
-    <div snDrawerTitle class="flex">
-      @if (currentUser) {
-        <a type="button" role="navigation" aria-label="User profile"
-          class="flex flex-1 min-w-0 items-center rounded-md p-1 hover:bg-neutral-650 transition-colors duration-200 mx-2"
-          [routerLink]="['/users', currentUser._id]">
-          <ng-container *ngTemplateOutlet="userButton; context: { currentUser }"></ng-container>
-        </a>
-      } @else {
-        <p class="flex-1 font-medium p-1 mx-2">{{ t('homeHeader.notSignedIn') }}</p>
-      }
-    </div>
-    <div class="flex flex-wrap *:w-full *:xs:w-[calc(50%-8px)] *:my-1 *:xs:m-1">
-      <a class="block" routerLink="/list/movie">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-movie w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.movies') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/list/tv">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-tv w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.tvShows') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/list/added">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-schedule w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.added') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/list/newReleases">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-new-releases w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.newReleases') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/list/updated">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-update w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.updated') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/list/mostViewed">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-monitoring w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.mostViewed') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/list/topRated">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-stars w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.topRated') }}</p>
-        </button>
-      </a>
-      <a class="block" routerLink="/search">
-        <button role="navigation" snButton class="flex-wrap w-full" color="secondary">
-          <i class="ms ms-search w-full"></i>
-          <p class="w-full mt-1">{{ t('homeHeader.search') }}</p>
-        </button>
-      </a>
-    </div>
-    <button snButton icon="sell" class="w-full justify-start my-1 xs:m-1"
-      (click)="displaySidebarGenres = !displaySidebarGenres" color="secondary">{{ t('homeHeader.genres') }}
-      <i class="ms ml-auto" [ngClass]="displaySidebarGenres ? 'ms-expand-less' : 'ms-expand-more'"></i>
-    </button>
-    @if (displaySidebarGenres) {
-      <div>
-        <div infiniteScroll [infiniteScrollDistance]="2" class="flex flex-wrap"
-          [infiniteScrollDisabled]="!genreList?.hasNextPage || !displaySidebarGenres" [fromRoot]="true"
-          infiniteScrollContainer="#sidebar-menu-content" (scrolled)="onGenresMenuScroll()">
-          @if (!loadingGenres && genreList) {
-            @for (genre of genreList.results; track genre._id || $index) {
-              <a class="block w-full xs:w-1/2" [routerLink]="['/list', 'genre', genre._id]">
-                <button role="navigation" snButton class="block w-full text-left text-sm truncate" variant="text"
-                  color="secondary">{{ genre.name }}</button>
-              </a>
-            }
-          } @else {
-            <ng-container [ngTemplateOutlet]="loadingGenresTpl"></ng-container>
-          }
-          @if (loadingMoreGenres) {
-            <ng-container [ngTemplateOutlet]="loadingGenresTpl"></ng-container>
-          }
-        </div>
-        <ng-template #loadingGenresTpl>
-          @for (item of skeletonArray; track $index) {
-            <div class="px-3 py-3.5 w-full xs:w-1/2">
-              <app-skeleton width="100%" height="14.83px"></app-skeleton>
-            </div>
-          }
-        </ng-template>
-      </div>
-    }
-    @if (currentUser) {
-      <a class="inline-block w-full my-1 xs:m-1" [routerLink]="['/users', currentUser._id]">
-        <button role="navigation" snButton icon="person" class="w-full justify-start"
-          color="secondary">{{ t('homeHeader.profile') }}</button>
-      </a>
-      <a class="inline-block w-full my-1 xs:m-1" routerLink="/users/settings">
-        <button role="navigation" snButton icon="settings" class="w-full justify-start"
-          color="secondary">{{ t('homeHeader.settings') }}</button>
-      </a>
-      @if (currentUser | isGranted:UserPermission.MANAGE_MEDIA) {
-        <a class="inline-block w-full my-1 xs:m-1" routerLink="/admin/media">
-          <button role="navigation" snButton icon="shield_person" class="w-full justify-start"
-            color="secondary">{{ t('homeHeader.adminPanel') }}</button>
-        </a>
-      }
-      <button role="button" snButton (click)="onSignOut()" class="w-full justify-start my-1 xs:m-1" icon="logout"
-        color="secondary">{{ t('homeHeader.signOut') }}</button>
-    } @else {
-      <a class="inline-block w-full my-1 xs:m-1" routerLink="/sign-in">
-        <button role="navigation" snButton icon="logout" class="w-full justify-start"
-          color="secondary">{{ t('homeHeader.signIn') }}</button>
-      </a>
-    }
-    <!-- Space between footer menu and this sidebar -->
-    <div class="h-12"></div>
-  </sn-drawer>
-
-  <ng-template #userButton let-currentUser="currentUser">
-    <div class="w-9">
-      <div class="aspect-w-1 aspect-h-1 rounded-full *:rounded-full overflow-hidden shrink-0">
-        @if (currentUser.smallAvatarUrl) {
-          <img class="object-cover" [lazyLoad]="currentUser.smallAvatarUrl"
-            [defaultImage]="currentUser.avatarPlaceholder | thumbhashUrl" [alt]="currentUser.username">
+          </ng-template>
         } @else {
-          <app-avatar [label]="(currentUser.nickname || currentUser.username) | substring" styleClass="rounded-full"
-            labelStyleClass="text-lg"></app-avatar>
+          <a routerLink="/sign-in" snButton shape="pill" size="md">{{ t('homeHeader.signIn') }}</a>
         }
       </div>
     </div>
-    <p class="text-white font-medium mx-2 max-w-24 truncate">{{ currentUser.username
-      }}</p>
-  </ng-template>
+  </header>
+  @if (navbarSpacing()) {
+    <div class="h-header"></div>
+  }
+  <app-bottom-nav [user]="currentUser()"></app-bottom-nav>
 </ng-container>

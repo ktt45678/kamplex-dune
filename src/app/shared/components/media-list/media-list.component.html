@@ -1,183 +1,143 @@
-<ng-container *transloco="let t; loadingTpl: loadingMediaTpl">
-  @if (loading) {
-    @switch (viewMode) {
-      @case (1) {
-        <div class="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          @for (item of skeletonArray; track item) {
-            <div class="px-1.5 py-2">
-              <div class="aspect-w-2 aspect-h-3 mb-2">
-                <app-skeleton width="100%" height="100%" shape="none" styleClass="rounded-md"></app-skeleton>
-              </div>
-              <app-skeleton width="100%" height="20px" styleClass="mb-1"></app-skeleton>
-              <app-skeleton width="80%" height="20px"></app-skeleton>
-            </div>
+<ng-container *transloco="let t">
+  @if (loading()) {
+    <ng-container *ngTemplateOutlet="skeleton"></ng-container>
+  } @else {
+    @if (mediaList()?.length) {
+      @if (viewMode() === 1) {
+        <div class="grid grid-cards-poster gap-x-4 gap-y-7">
+          @for (media of mediaList(); track media._id) {
+            <app-poster-card [media]="media"></app-poster-card>
           }
         </div>
-      }
-    }
-  } @else {
-    @if (mediaList && mediaList.length) {
-      @switch (viewMode) {
-        @case (1) {
-          <ng-container [ngTemplateOutlet]="gridMediaList"></ng-container>
-        }
-        @case (2) {
-          <ng-container [ngTemplateOutlet]="vertMediaList"></ng-container>
-        }
-      }
-    } @else {
-      <p class="text-gray-400 text-center">{{ t('media.list.noResults') }}</p>
-    }
-    <!-- Grid list -->
-    <ng-template #gridMediaList>
-      <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        @for (media of mediaList; track media._id) {
-          <a class="group block bg-transparent hover:bg-neutral-725 focus-visible:bg-neutral-725 transition-colors duration-200 rounded-xs px-1.5 py-2"
-            [routerLink]="['/details', media._id]" [appOverlayOrigin]="overlayMediaInfo" [overlayData]="media"
-            overlayShowDelay="500" overlayHideDelay="0" [overlayOffsetY]="100" overlayTriggerOn="hover"
-            overlayTouchGestures="off">
-            <!-- [appContextMenuTriggerFor]="mediaMenu" -->
-            <div>
-              <div class="aspect-w-2 aspect-h-3 rounded-t-md overflow-hidden">
-                @if (media.thumbnailPosterUrl) {
-                  <img class="object-cover" [lazyLoad]="media.thumbnailPosterUrl"
-                    [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
-                    errorImage="assets/images/media-poster-md.png">
-                } @else {
-                  <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy" [alt]="media.title">
-                }
-              </div>
-              <p class="left-0 bottom-0 right-0 bg-indigo-700 flex content-between py-1 px-2 rounded-b-md">
-                <small class="text-xs font-semibold">{{ media.releaseDate.year }}</small>
-                <span class="flex items-center ml-auto">
-                  @if (media.type === MediaType.MOVIE) {
-                    <!-- <i class="ms ms-movie ms-icon-xs"></i> -->
-                    <small class="text-xs font-semibold ml-1">{{ media.runtime * 1000 | time:{
-                      format:['hours','minutes'], display:'short' } }}</small>
+      } @else {
+        <ul class="@container flex flex-col gap-1.5">
+          @for (media of mediaList(); track media._id) {
+            @let isMovie = media.type === MediaType.MOVIE;
+            <li class="group flex items-center gap-1 rounded-md transition-colors duration-160 hover:bg-surface-1
+              @3xl:bg-surface-1 @3xl:hover:bg-surface-2">
+              <a class="grid min-w-0 flex-1 grid-cols-row-list items-center gap-3 p-1.5 @3xl:gap-5 @3xl:py-2.5
+                @3xl:pl-2.5" [routerLink]="['/details', media._id]">
+                <span class="block aspect-2/3 overflow-hidden rounded-xs bg-surface-2">
+                  @if (media.poster) {
+                    <img class="size-full object-cover" [appImageSrc]="media.poster" displayWidth="64" alt=""
+                      errorImage="assets/images/media-poster-error-sm.png">
                   } @else {
-                    @if (media.type === MediaType.TV && media.tv.pLastEpisode) {
-                      <!-- <i class="ms ms-tv ms-icon-xs"></i> -->
-                      <small class="text-xs font-semibold ml-1">{{ t('media.episode.epPrefix') }} {{
-                        media.tv.pLastEpisode.epNumber }}</small>
-                    }
+                    <img class="size-full object-cover" src="assets/images/media-poster-sm.png" loading="lazy" alt="">
                   }
                 </span>
-              </p>
-            </div>
-            <div class="flex mt-2">
-              <div class="grow cursor-pointer">
-                <p class="text-xs sm:text-sm font-bold line-clamp-2">{{ media.title }}</p>
-              </div>
-            </div>
-          </a>
-        }
-      </div>
-    </ng-template>
-    <!-- Vertical list -->
-    <ng-template #vertMediaList>
-      <ul class="list-none">
-        @for (media of mediaList; track media._id) {
-          <li>
-            <div
-              class="group flex rounded-xs hover:bg-neutral-800 focus-visible:bg-neutral-800 transition-colors duration-200 p-1">
-              <a class="flex flex-1" [routerLink]="['/details', media._id]">
-                <div class="grow-0 shrink-0 basis-16">
-                  <div class="aspect-w-2 aspect-h-3 rounded-md overflow-hidden">
-                    @if (media.smallPosterUrl) {
-                      <img class="object-cover" [lazyLoad]="media.smallPosterUrl"
-                        [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
-                        errorImage="assets/images/media-poster-md.png">
-                    } @else {
-                      <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
-                        [alt]="media.title">
-                    }
-                  </div>
-                </div>
-                <div class="font-bold px-2 py-1">
-                  <p class="text-white text-sm line-clamp-2">{{ media.title }}</p>
-                  <p class="text-gray-400 text-xs mt-1">{{ media.type === MediaType.MOVIE ?
-                    t('media.mediaTypes.movie') :
-                    t('media.mediaTypes.tvShow') }}</p>
-                  <p class="text-gray-400 text-xs *:align-middle mt-1">
-                    <span>{{ media.releaseDate.year }}</span>
-                    <span class="mx-1 before:content-dot"></span>
-                    @if (media.type === MediaType.MOVIE) {
-                      <span>{{ media.runtime * 1000 | time:{ format:['hours','minutes'], display:'short' } }}</span>
-                    } @else {
-                      @if (media.type === MediaType.TV && media.tv.pLastEpisode) {
-                        <span>{{ t('media.episode.episodePrefix') }} {{ media.tv.pLastEpisode.epNumber }}</span>
+                <span class="min-w-0">
+                  <span class="line-clamp-2 text-2sm font-semibold text-fg @3xl:line-clamp-1 @3xl:text-base">{{
+                    media.title }}</span>
+                  @if (media.originalTitle && media.originalTitle !== media.title) {
+                    <span class="hidden truncate text-2sm text-fg-subtle @3xl:block">{{ media.originalTitle }}</span>
+                  }
+                  @if (media.genres.length) {
+                    <span class="mt-2 hidden flex-wrap gap-1.5 @3xl:flex">
+                      @for (genre of media.genres; track genre._id) {
+                        <span class="rounded-full bg-surface-3 px-2 py-0.5 text-xs text-fg-muted">{{
+                          genre.name }}</span>
                       }
+                    </span>
+                  }
+                  <span class="mt-1 flex flex-wrap items-center dot-sep text-xs text-fg-subtle @3xl:hidden">
+                    @if (media.ratingCount) {
+                      <span class="inline-flex items-center gap-0.5 text-fg-muted">
+                        <i class="ms ms-star ms-fill ms-icon-xs text-rating" aria-hidden="true"></i>{{
+                        media.ratingAverage | number:'1.0-1' }}
+                      </span>
                     }
-                  </p>
-                </div>
+                    <span>{{ isMovie ? t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</span>
+                    @if (media.releaseDate.year) {
+                      <span>{{ media.releaseDate.year }}</span>
+                    }
+                    @if (isMovie) {
+                      @if (media.runtime) {
+                        <span>{{ media.runtime * 1000 | time:{ format: ['hours', 'minutes'], display: 'short' } }}</span>
+                      }
+                    } @else if (media.tv.pLastEpisode) {
+                      <span>{{ t('media.episode.ePrefix') }}{{ media.tv.pLastEpisode.epNumber }}</span>
+                    }
+                  </span>
+                </span>
+                <span class="hidden text-2sm @3xl:block">
+                  @if (media.ratingCount) {
+                    <span class="flex items-center gap-1 font-medium text-fg">
+                      <i class="ms ms-star ms-fill ms-icon-sm text-rating" aria-hidden="true"></i>{{
+                      media.ratingAverage | number:'1.0-1' }}
+                    </span>
+                  }
+                  <span class="block text-xs text-fg-subtle">{{ t('cards.views', { count: media.views }) }}</span>
+                </span>
+                <span class="hidden text-2sm @3xl:block">
+                  <span class="block font-medium text-fg">{{
+                    isMovie ? t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</span>
+                  <span class="block text-xs text-fg-subtle">
+                    @if (isMovie) {
+                      @if (media.runtime) {
+                        {{ media.runtime * 1000 | time:{ format: ['hours', 'minutes'], display: 'short' } }}
+                      }
+                    } @else if (media.tv.episodeCount) {
+                      {{ t('cards.episodes', { count: media.tv.episodeCount }) }}
+                    }
+                  </span>
+                </span>
+                <span class="hidden text-2sm @4xl:block">
+                  @if (media.releaseDate.year) {
+                    <span class="block font-medium text-fg">{{ media.releaseDate.year }}</span>
+                  }
+                  @if (media.originalLang) {
+                    <span class="block truncate text-xs text-fg-subtle">{{
+                      t('languages.' + media.originalLang) }}</span>
+                  }
+                </span>
               </a>
-              <div class="ml-auto">
-                <button snButton [appMenuTriggerFor]="mediaMenuTpl" [appMenuTriggerData]="{media}" icon="more_vert"
-                  type="button" class="ml-auto shrink-0 focus-visible:shadow-focus-box! group-hover:visible"
-                  [class.invisible]="activeMenuItem !== media" #mediaMenuTrigger="appMenuTriggerFor"
-                  (cdkMenuOpened)="activeMenuItem = media" (cdkMenuClosed)="activeMenuItem = null" shape="pill"
-                  variant="text" color="secondary" size="sm" aria-label="Toggle media menu" iconOnly>
-                </button>
-              </div>
-            </div>
-          </li>
-        }
-      </ul>
-    </ng-template>
-    <!-- No results -->
-    <ng-template #noResults>
-      <p class="text-gray-400 text-center">{{ t('media.list.noResults') }}</p>
-    </ng-template>
-  }
-  <!-- Media info overlay -->
-  <ng-template #overlayMediaInfo appConnectedOverlay let-media="overlayData">
-    <div class="p-4 w-80">
-      <p class="text-base sm:text-lg font-semibold">{{ media.title }}</p>
-      <div class="flex text-base mt-2">
-        <p class="*:align-middle">
-          <i class="ms ms-star text-xl text-yellow-500 -mt-0.5"></i>
-          <span class="font-medium ml-1.5">{{ media.ratingAverage }}</span>
-        </p>
-        <p class="*:align-middle ml-2">
-          <i class="ms ms-visibility text-xl text-green-500"></i>
-          <span class="font-medium ml-1.5">{{ media.views | number }}</span>
-        </p>
-      </div>
-      <p class="text-sm line-clamp-5">{{ media.overview }}</p>
-      <p class="text-sm mt-2">
-        <span class="font-light">{{ t('media.details.releaseDate') }}: </span>
-        <span>{{ media.releaseDate | shortDate }}</span>
-        @if (media.type === MediaType.TV) {
-          <span> {{ t('media.details.releaseDateTo') }}
-            @if (media.tv.lastAirDate) {
-              {{ media.tv.lastAirDate | shortDate
-                    }}
-            } @else {
-              {{ t('media.details.releaseDateToNow') }}
-            }
-          </span>
-        }
-      </p>
-      @if (media.genres.length) {
-        <p class="text-sm">
-          <span class="font-light">{{ t('media.details.genres') }}: </span>
-          @for (genre of media.genres; track genre._id; let first = $first; let last = $last) {
-            <a class="hover:underline focus-visible:underline font-semibold" [class.ml-2]="!first"
-              [routerLink]="['/list', 'genre', genre._id]">{{ genre.name }}</a>
-            @if (!last) {
-              <span>,</span>
-            }
+              <button type="button" snButton variant="icon-text" color="secondary" size="sm" shape="pill"
+                icon="more_vert" class="mr-1 shrink-0 group-hover:visible group-focus-within:visible @3xl:mr-2"
+                [class.invisible]="activeMenuItem() !== media" [appMenuTriggerFor]="mediaMenuTpl"
+                [appMenuTriggerData]="{ media }" (cdkMenuOpened)="activeMenuItem.set(media)"
+                (cdkMenuClosed)="activeMenuItem.set(null)"
+                [attr.aria-label]="t('media.list.moreActionsAriaLabel', { title: media.title })">
+              </button>
+            </li>
           }
-        </p>
+        </ul>
       }
-      <div class="flex mt-4">
-        <button type="button" role="navigation" snButton icon="play_arrow" [routerLink]="['/watch', media._id]"
-          class="flex-1 text-lg" aria-label="Play media">{{ t('media.actions.play') }}</button>
-        <button type="button" role="button" snButton icon="playlist_add" class="text-lg ml-2"
-          (click)="showAddToPlaylistDialog(media)" color="secondary" aria-label="Add media to playlist"></button>
-      </div>
+    } @else {
+      <p class="py-16 text-center text-fg-subtle">{{ t('media.list.noResults') }}</p>
+    }
+  }
+  @if (loadingMore()) {
+    <div class="mt-7">
+      <ng-container *ngTemplateOutlet="skeleton"></ng-container>
     </div>
+  }
+
+  <ng-template #skeleton>
+    @if (viewMode() === 1) {
+      <div class="grid grid-cards-poster gap-x-4 gap-y-7" aria-hidden="true">
+        @for (item of skeletonItems; track item) {
+          <div>
+            <div class="aspect-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+            <div class="mt-2 h-4 w-4/5 animate-pulse rounded-xs bg-surface-1"></div>
+            <div class="mt-1.5 h-3 w-1/2 animate-pulse rounded-xs bg-surface-1"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="@container flex flex-col gap-1.5" aria-hidden="true">
+        @for (item of rowSkeletonItems; track item) {
+          <div class="grid grid-cols-row-poster items-center gap-3 p-1.5 @3xl:rounded-md @3xl:bg-surface-1 @3xl:p-2.5">
+            <div class="aspect-2/3 animate-pulse rounded-xs bg-surface-1"></div>
+            <div class="flex flex-col gap-2">
+              <div class="h-4 w-3/4 animate-pulse rounded-xs bg-surface-1"></div>
+              <div class="h-3 w-1/2 animate-pulse rounded-xs bg-surface-1"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
   </ng-template>
+
   <ng-template #mediaMenuTpl let-media="media">
     <div appMenu>
       <button appMenuItem (click)="showAddToPlaylistDialog(media)">
@@ -186,40 +146,4 @@
       </button>
     </div>
   </ng-template>
-  <!-- Loading media list -->
-  @if (loadingMore) {
-    @switch (viewMode) {
-      @case (1) {
-        <div class="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          @for (item of skeletonArray; track item) {
-            <div class="px-1.5 py-2">
-              <div class="aspect-w-2 aspect-h-3 mb-2">
-                <app-skeleton width="100%" height="100%" shape="none" styleClass="rounded-md"></app-skeleton>
-              </div>
-              <app-skeleton width="100%" height="20px" styleClass="mb-1"></app-skeleton>
-              <app-skeleton width="80%" height="20px"></app-skeleton>
-            </div>
-          }
-        </div>
-      }
-    }
-  }
 </ng-container>
-<!-- Media skeleton loading -->
-<ng-template #loadingMediaTpl>
-  @switch (viewMode) {
-    @case (1) {
-      <div class="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        @for (item of skeletonArray; track item) {
-          <div class="px-1.5 py-2">
-            <div class="aspect-w-2 aspect-h-3 mb-2">
-              <app-skeleton width="100%" height="100%" shape="none" styleClass="rounded-md"></app-skeleton>
-            </div>
-            <app-skeleton width="100%" height="20px" styleClass="mb-1"></app-skeleton>
-            <app-skeleton width="80%" height="20px"></app-skeleton>
-          </div>
-        }
-      </div>
-    }
-  }
-</ng-template>

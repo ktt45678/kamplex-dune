@@ -1,0 +1,12 @@
+.cdk-drag-preview {
+  background: var(--sn-surface-canvas);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating,
+.playlist-rows.cdk-drop-list-dragging > li:not(.cdk-drag-placeholder) {
+  transition: transform 160ms ease;
+}

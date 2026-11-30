@@ -1,3 +1,4 @@
+import type { ImageFile } from './image-file.model';
 import type { ShortDate } from './short-date.model';
 
 export interface TVEpisode {
@@ -11,10 +12,7 @@ export interface TVEpisode {
   views: number;
   stillUrl?: string;
   thumbnailStillUrl?: string;
-  smallStillUrl?: string;
-  fullStillUrl?: string;
-  stillColor?: number;
-  stillPlaceholder?: string;
+  still?: ImageFile;
   pStatus?: number;
   status: number;
 }

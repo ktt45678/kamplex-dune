@@ -1,51 +1,46 @@
 <ng-container *transloco="let t">
-  <div
-    class="group flex bg-transparent hover:bg-neutral-725 focus-within:bg-neutral-725 transition-colors duration-200 rounded-xs px-1.5 py-2"
-    [appContextMenuTriggerFor]="ratingMenu">
-    <a [routerLink]="['/watch', rating.media._id]" class="block flex-1">
-      <div class="flex">
-        <div class="grow-0 shrink-0">
-          <div class="w-24">
-            <div class="aspect-w-2 aspect-h-3 *:rounded-md">
-              @if (rating.media.thumbnailPosterUrl && rating.media.thumbnailPosterUrl) {
-                <img class="object-cover" [lazyLoad]="rating.media.thumbnailPosterUrl"
-                  [defaultImage]="rating.media.posterPlaceholder | thumbhashUrl" [alt]="rating.media.title"
-                  errorImage="assets/images/media-poster-md.png">
-              } @else {
-                <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
-                  [alt]="rating.media.title">
-              }
-            </div>
-          </div>
-        </div>
-        <div class="mx-4">
-          <p class="text-xs sm:text-sm md:text-base font-medium">{{ rating.media.title }}</p>
-          <p class="text-xl xs:text-2xl *:align-middle">
-            <i class="ms ms-star ms-fill text-3xl text-yellow-500 -mt-0.5"></i>
-            <span class="text-white font-medium ml-1.5">{{ rating.score }}</span>
-          </p>
-          <p class="text-gray-400 text-xs sm:text-sm font-medium">{{ rating.date | relativeDate }}</p>
-        </div>
+  @let r = rating();
+  @let m = r.media;
+  <a class="group block" [routerLink]="['/details', m._id]">
+    <div class="relative aspect-2/3 overflow-hidden rounded-sm bg-surface-2">
+      <img class="size-full object-cover transition-[filter] duration-240 ease-kp group-hover/rating:brightness-110"
+        [appImageSrc]="m.poster ?? 'assets/images/media-poster-md.png'"
+        sizes="(min-width: 1280px) 200px, (min-width: 768px) 20vw, 33vw" [alt]="m.title"
+        errorImage="assets/images/media-poster-error-md.png">
+      <div class="absolute bottom-2 left-2 grid size-12 place-items-center rounded-full bg-black/65 backdrop-blur-sm">
+        <svg class="absolute inset-0 size-full -rotate-90" viewBox="0 0 36 36" fill="none" stroke-width="3"
+          aria-hidden="true">
+          <circle class="stroke-white/20" cx="18" cy="18" r="16"></circle>
+          <circle class="stroke-rating" cx="18" cy="18" r="16" pathLength="100" stroke-linecap="round"
+            [attr.stroke-dasharray]="r.score * 10 + ' 100'"></circle>
+        </svg>
+        <span class="font-display text-lg leading-none font-bold text-white" aria-hidden="true">{{ r.score }}</span>
+        <span class="sr-only">{{ t('users.rating.score', { score: r.score }) }}</span>
       </div>
-    </a>
-    <button snButton [appMenuTriggerFor]="ratingMenu" icon="more_vert" type="button"
-      class="ml-auto shrink-0 focus-visible:shadow-focus-box! group-hover:visible" [class.invisible]="!menuOpen"
-      #ratingMenuTrigger="appMenuTriggerFor" (cdkMenuOpened)="menuOpen = true" (cdkMenuClosed)="menuOpen = false"
-      shape="pill" variant="text" color="secondary" size="sm" aria-label="Toggle rating menu" iconOnly>
-    </button>
-    <ng-template #ratingMenu>
-      <div appMenu>
-        <button appMenuItem (click)="onAddToPlaylist.emit(rating.media)">
-          <i class="ms ms-playlist-add"></i>
-          <span>{{ t('media.playlists.addToPlaylist') }}</span>
+    </div>
+    <p class="mt-2.5 line-clamp-2 font-medium leading-snug text-fg transition-colors group-hover/rating:text-tint-text">{{
+      m.title }}</p>
+    <p class="mt-0.5 truncate text-xs text-fg-subtle">{{
+      t('users.rating.ratedAt', { date: r.date | distanceDate }) }}</p>
+  </a>
+  <button snButton type="button" variant="icon-filled" color="secondary" size="xs" shape="pill" icon="more_vert"
+    iconOnly class="absolute top-1.5 right-1.5 z-10 size-8 opacity-0 transition-opacity group-hover/rating:opacity-100
+    focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100" [appMenuTriggerFor]="ratingMenu"
+    [attr.aria-label]="t('users.rating.optionsAriaLabel', { name: m.title })"
+    [snTooltip]="t('users.rating.optionsShort')"></button>
+
+  <ng-template #ratingMenu>
+    <div appMenu>
+      <button appMenuItem (click)="onAddToPlaylist(m)">
+        <i class="ms ms-playlist-add"></i>
+        <span>{{ t('media.playlists.addToPlaylist') }}</span>
+      </button>
+      @if (editable()) {
+        <button appMenuItem (click)="onDelete(r)">
+          <i class="ms ms-delete"></i>
+          <span>{{ t('media.rating.delete') }}</span>
         </button>
-        @if (currentUser) {
-          <button appMenuItem (click)="onDelete.emit(rating)">
-            <i class="ms ms-delete"></i>
-            <span>{{ t('media.rating.delete') }}</span>
-          </button>
-        }
-      </div>
-    </ng-template>
-  </div>
+      }
+    </div>
+  </ng-template>
 </ng-container>

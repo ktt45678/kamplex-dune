@@ -1,55 +1,67 @@
 <ng-container *transloco="let t">
-  <div
-    class="group bg-transparent hover:bg-neutral-725 focus-within:bg-neutral-725 transition-colors duration-200 rounded-xs px-1.5 py-2"
+  @let p = playlist();
+  <a class="group block" [routerLink]="['/playlists', p._id]" [style.--tint]="tint()"
     [appContextMenuTriggerFor]="playlistMenu">
-    <a #playlistLink [routerLink]="['/playlists', playlist._id]" class="block">
-      <div class="relative">
-        <div class="aspect-w-16 aspect-h-9 *:rounded-md">
-          @if (thumbnailUrl) {
-            <img class="object-cover" [lazyLoad]="thumbnailUrl" [defaultImage]="thumbnailPlaceholder | thumbhashUrl"
-              [alt]="playlist.name" errorImage="assets/images/media-backdrop-md.png">
-          } @else {
-            <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy" [alt]="playlist.name">
-          }
-        </div>
-        <div class="text-white flex absolute left-0 right-0 bottom-0 px-4 sm:px-8" [ngStyle]="{
-          'background-color': thumbnailBgColor ? (thumbnailBgColor | hslColor:{ opacity: 80, lightness: 40 }) :
-          'rgba(0, 0, 0, 0.8)' }">
-          <div class="m-auto text-center">
-            <p class="text-sm sm:text-base">{{ playlist.itemCount }}</p>
-            <i class="ms ms-playlist-play ms-opsz-xl text-xl sm:text-3xl"></i>
-          </div>
-        </div>
-      </div>
-    </a>
-    <div class="flex mt-2">
-      <div class="grow cursor-pointer" (click)="playlistLink.click()">
-        <p class="text-xs sm:text-sm md:text-base font-medium line-clamp-2">{{ playlist.name }}
-        </p>
-      </div>
-      <button snButton [appMenuTriggerFor]="playlistMenu" icon="more_vert" type="button"
-        class="ml-auto shrink-0 focus-visible:shadow-focus-box! group-hover:visible" [class.invisible]="!menuOpen"
-        #playlistMenuTrigger="appMenuTriggerFor" (cdkMenuOpened)="menuOpen = true" (cdkMenuClosed)="menuOpen = false"
-        shape="pill" variant="text" color="secondary" size="sm" aria-label="Toggle playlist menu" iconOnly>
-      </button>
+    <div class="relative aspect-video overflow-hidden rounded-sm bg-tint-soft">
+      @if (image(); as img) {
+        <img class="size-full object-cover" [appImageSrc]="img"
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw" alt=""
+          errorImage="assets/images/media-backdrop-error-md.png">
+      } @else {
+        <img class="size-full object-cover" src="assets/images/media-backdrop-md.png" loading="lazy" alt="">
+      }
+      <span class="absolute inset-0 grid place-items-center bg-black/35 text-white opacity-0 transition duration-160
+        ease-kp group-hover/playlist:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+        <i class="ms ms-play-arrow ms-fill ms-icon-2xl"></i>
+      </span>
+      <span class="absolute right-2 bottom-2 flex items-center gap-1 rounded-xs bg-black/75 px-1.5 py-0.5 text-2xs
+        font-bold text-white">
+        <i class="ms ms-playlist-play ms-icon-xs"></i>{{ t('users.playlist.itemCount', { count: p.itemCount }) }}
+      </span>
     </div>
-    <ng-template #playlistMenu>
-      <div appMenu>
-        <button appMenuItem (click)="onAddAllToPlaylist.emit(playlist)">
-          <i class="ms ms-playlist-add"></i>
-          <span>{{ t('media.playlists.addAllToPlaylists') }}</span>
+    <p class="mt-2.5 truncate font-semibold leading-snug text-fg transition-colors group-hover/playlist:text-tint-text">{{
+      p.name }}</p>
+    <p class="mt-0.5 dot-sep truncate text-xs text-fg-subtle">
+      @if (editable()) {
+        <span class="inline-flex items-center gap-1">
+          @switch (p.visibility) {
+            @case (MediaVisibility.UNLISTED) {
+              <i class="ms ms-link ms-icon-xs"></i>{{ t('media.visibility.unlisted') }}
+            }
+            @case (MediaVisibility.PRIVATE) {
+              <i class="ms ms-lock ms-icon-xs"></i>{{ t('media.visibility.private') }}
+            }
+            @default {
+              <i class="ms ms-public ms-icon-xs"></i>{{ t('media.visibility.public') }}
+            }
+          }
+        </span>
+      }
+      <span>{{ t('users.playlist.updated', { date: p.updatedAt | distanceDate }) }}</span>
+    </p>
+  </a>
+  <button snButton type="button" variant="icon-filled" color="secondary" size="xs" shape="pill" icon="more_vert"
+    iconOnly class="absolute top-1.5 right-1.5 z-10 size-8 opacity-0 transition-opacity group-hover/playlist:opacity-100
+    focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100" [appMenuTriggerFor]="playlistMenu"
+    [attr.aria-label]="t('users.playlist.optionsAriaLabel', { name: p.name })"
+    [snTooltip]="t('users.playlist.optionsShort')"></button>
+
+  <ng-template #playlistMenu>
+    <div appMenu>
+      <button appMenuItem (click)="onAddAllToPlaylist(p)">
+        <i class="ms ms-playlist-add"></i>
+        <span>{{ t('media.playlists.addAllToPlaylists') }}</span>
+      </button>
+      @if (editable()) {
+        <button appMenuItem (click)="onOpenSettings(p)">
+          <i class="ms ms-settings"></i>
+          <span>{{ t('media.playlists.settings') }}</span>
         </button>
-        @if (currentUser && currentUser._id === userId) {
-          <button appMenuItem (click)="onPlaylistSettings.emit(playlist)">
-            <i class="ms ms-settings"></i>
-            <span>{{ t('media.playlists.settings') }}</span>
-          </button>
-          <button appMenuItem (click)="onDelete.emit(playlist)">
-            <i class="ms ms-delete"></i>
-            <span>{{ t('media.playlists.delete') }}</span>
-          </button>
-        }
-      </div>
-    </ng-template>
-  </div>
+        <button appMenuItem (click)="onDelete(p)">
+          <i class="ms ms-delete"></i>
+          <span>{{ t('media.playlists.delete') }}</span>
+        </button>
+      }
+    </div>
+  </ng-template>
 </ng-container>

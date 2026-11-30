@@ -8,10 +8,9 @@ import type { ThumbnailImageInit } from 'vidstack';
 import type { FontInfo } from '../../../core/interfaces/subtitles';
 import type { DashConverterOptions, LocalPlayerSettings, M3U8ConverterOptions, StreamManifest } from '../../../core/interfaces/video-player';
 import type { ThumbnailFrame } from './interfaces';
-import { streamManifestHelper } from '../../../core/utils';
+import { readLocalPlayerSettings, streamManifestHelper, writeLocalPlayerSettings } from '../../../core/utils';
 import { SUBTITLE_FONT_LIST_FILE, SUBTITLE_FONT_LIST_URL } from '../../../../environments/config';
 import { CAN_INTERCEPT } from '../../../core/tokens';
-import { StorageKey } from '../../../core/enums';
 
 @Injectable()
 export class VideoPlayerService implements OnDestroy {
@@ -192,14 +191,11 @@ export class VideoPlayerService implements OnDestroy {
   }
 
   updateLocalSettings(localSettings: LocalPlayerSettings): LocalPlayerSettings {
-    localStorage.setItem(StorageKey.LOCAL_PLAYER_SETTINGS, JSON.stringify(localSettings));
-    return localSettings;
+    return writeLocalPlayerSettings(localSettings);
   }
 
   getLocalSettings(): LocalPlayerSettings | null {
-    const localSettings = localStorage.getItem(StorageKey.LOCAL_PLAYER_SETTINGS);
-    if (!localSettings) return null;
-    return JSON.parse(localSettings);
+    return readLocalPlayerSettings();
   }
 
   private findFontsByName(fontName: string, fontList: FontInfo[]) {

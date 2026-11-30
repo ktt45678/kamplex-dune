@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Injector, OnDestroy, OnInit, ViewContainerRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { DialogService } from 'ashen-ui/dialog';
 import { Button } from 'ashen-ui/button';
 import { Tooltip } from 'ashen-ui/tooltip';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { first, take, takeUntil } from 'rxjs';
+import { ToastService } from 'ashen-ui/toast';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { take, takeUntil } from 'rxjs';
 
 import { UserDetails } from '../../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../../core/services';
-import { ShortDatePipe } from '../../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
+import { ShortDatePipe } from '../../../../../shared/pipes/date-time-pipe';
 import { UpdateBirthdateComponent } from '../../../dialogs/update-birthdate';
 import { UpdateEmailComponent } from '../../../dialogs/update-email';
 import { UpdatePasswordComponent } from '../../../dialogs/update-password';
@@ -23,7 +24,15 @@ import { UpdateUsernameComponent } from '../../../dialogs/update-username';
   providers: [DialogService, DestroyService]
 })
 export class AccountSettingsComponent implements OnInit, OnDestroy {
+  private readonly verificationCooldownMs = 120000;
+
+  private readonly toastService = inject(ToastService);
+  private readonly translocoService = inject(TranslocoService);
+  private cooldownTimer?: ReturnType<typeof setTimeout>;
+
   currentUser: UserDetails | null = null;
+  readonly sendingVerification = signal(false);
+  readonly verificationCooldown = signal(false);
 
   constructor(private ref: ChangeDetectorRef, private dialogService: DialogService,
     private authService: AuthService, private usersService: UsersService, private destroyService: DestroyService) { }
@@ -81,6 +90,27 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  sendVerificationEmail(): void {
+    if (this.sendingVerification() || this.verificationCooldown()) return;
+    this.sendingVerification.set(true);
+    this.authService.sendConfirmEmail().pipe(takeUntil(this.destroyService)).subscribe({
+      next: () => {
+        this.sendingVerification.set(false);
+        this.verificationCooldown.set(true);
+        this.cooldownTimer = setTimeout(() => this.verificationCooldown.set(false), this.verificationCooldownMs);
+        this.toastService.show({
+          severity: 'success',
+          summary: this.translocoService.translate('users.accountSettings.verificationSentSummary'),
+          detail: this.translocoService.translate('users.accountSettings.verificationSentDetail', {
+            email: this.currentUser?.email
+          })
+        });
+      },
+      error: () => this.sendingVerification.set(false)
+    });
+  }
+
   ngOnDestroy(): void {
+    clearTimeout(this.cooldownTimer);
   }
 }

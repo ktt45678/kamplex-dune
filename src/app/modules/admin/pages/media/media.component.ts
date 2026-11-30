@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, Inject, OnDestroy, DOCUMENT } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, Inject, OnDestroy, DOCUMENT, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { DialogService } from 'ashen-ui/dialog';
@@ -8,7 +8,6 @@ import { Button } from 'ashen-ui/button';
 import { Tooltip } from 'ashen-ui/tooltip';
 import { Paginator, PaginatorReport } from 'ashen-ui/paginator';
 import { InputText } from 'ashen-ui/input-text';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { take, merge, of, takeUntil, tap } from 'rxjs';
 
 import { DestroyService, MediaService, QueueUploadService } from '../../../../core/services';
@@ -23,16 +22,19 @@ import { AddVideoComponent } from '../../dialogs/add-video';
 import { AddSubtitleComponent } from '../../dialogs/add-subtitle';
 import { AddSourceComponent } from '../../dialogs/add-source';
 import { translocoEscape } from '../../../../core/utils';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
-import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
+import { TimePipe, ShortDatePipe } from '../../../../shared/pipes/date-time-pipe';
+import { ErrorStateComponent } from '../../../../shared/components/error-state';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
+import { withoutErrorToast } from '../../../../core/tokens';
 
 @Component({
   standalone: true,
   selector: 'app-media',
   templateUrl: './media.component.html',
   styleUrls: ['./media.component.scss'],
-  imports: [TranslocoDirective, InputText, Button, Table, TableColumn, TableCellDef, LazyLoadImageModule, Tooltip, Menu, MenuItem, MenuSeparator, MenuTrigger, ShortDatePipe, TimePipe, ThumbhashUrlPipe, Paginator, PaginatorReport],
+  imports: [ErrorStateComponent, TranslocoDirective, InputText, Button, Table, TableColumn, TableCellDef,
+    ImageSrcDirective, Tooltip, Menu, MenuItem, MenuSeparator, MenuTrigger, ShortDatePipe, TimePipe, Paginator,
+    PaginatorReport],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -44,14 +46,21 @@ export class MediaComponent implements OnInit, OnDestroy {
   loadingMediaList: boolean = false;
   rowsPerPage: number = 10;
   searchQuery: string = '';
-  currentMenuMedia?: Media;
+  currentMenuMedia = signal<Media | undefined>(undefined);
+  movieUploadDisabled = computed(() => {
+    const media = this.currentMenuMedia();
+    return !!media &&
+      (media.movie.status !== MediaSourceStatus.PENDING || this.queueUploadService.activeUploadIds().has(media._id));
+  });
   mediaList?: Paginated<Media>;
   cachedMediaDetails?: MediaDetails;
   private lastEvent?: TableLoadEvent;
 
+  loadFailed = false;
+
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
-    private route: ActivatedRoute, private router: Router, public dialogService: DialogService, private mediaService: MediaService,
-    private queueUploadService: QueueUploadService, private wsService: WsService,
+    private route: ActivatedRoute, private router: Router, public dialogService: DialogService,
+    private mediaService: MediaService, private queueUploadService: QueueUploadService, private wsService: WsService,
     private translocoService: TranslocoService, private destroyService: DestroyService) { }
 
   ngOnInit(): void {
@@ -102,9 +111,14 @@ export class MediaComponent implements OnInit, OnDestroy {
     };
     if (this.searchQuery.length >= 2) params.search = this.searchQuery;
     this.loadingMediaList = true;
-    this.mediaService.findPage(params).subscribe({
+    this.mediaService.findPage(params, withoutErrorToast()).subscribe({
       next: (mediaList) => {
         this.mediaList = mediaList;
+        this.loadFailed = false;
+        this.ref.markForCheck();
+      },
+      error: () => {
+        this.loadFailed = true;
         this.ref.markForCheck();
       }
     }).add(() => {
@@ -116,10 +130,6 @@ export class MediaComponent implements OnInit, OnDestroy {
     this.searchQuery = value;
     this.lastEvent = undefined;
     this.loadMedia();
-  }
-
-  isMovieUploadDisabled(media: Media): boolean {
-    return media.movie.status !== MediaSourceStatus.PENDING || this.queueUploadService.isMediaInQueue(media._id);
   }
 
   findMediaDetails(mediaId: string) {

@@ -13,10 +13,9 @@ import { UpdateGenreDto } from '../../../../core/dto/genres';
 import { DropdownOptionDto } from '../../../../core/dto/media';
 import { Genre } from '../../../../core/models';
 import { DestroyService, GenresService, ItemDataService } from '../../../../core/services';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 
 interface UpdateGenreForm {
   name: FormControl<string>;
@@ -29,7 +28,8 @@ interface UpdateGenreForm {
   selector: 'app-update-genre',
   templateUrl: './update-genre.component.html',
   styleUrls: ['./update-genre.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Toggle, Select, ListOption, Button, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText,
+    FormField, FormFieldError, Toggle, Select, ListOption, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -40,9 +40,13 @@ export class UpdateGenreComponent implements OnInit {
   private dialogRef = inject(SnDialogRef);
   private data = inject<Genre>(SN_DIALOG_DATA);
 
-  constructor(private ref: ChangeDetectorRef, private genresService: GenresService, private itemDataService: ItemDataService, private destroyService: DestroyService) {
+  constructor(private ref: ChangeDetectorRef, private genresService: GenresService,
+    private itemDataService: ItemDataService, private destroyService: DestroyService) {
     this.updateGenreForm = new FormGroup<UpdateGenreForm>({
-      name: new FormControl(this.data.name || '', { nonNullable: true, validators: [Validators.required, Validators.maxLength(32)] }),
+      name: new FormControl(this.data.name || '', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(32)]
+      }),
       isTranslation: new FormControl(false, { nonNullable: true }),
       translate: new FormControl({ value: 'vi', disabled: true }, { nonNullable: true })
     }, { updateOn: 'change' });

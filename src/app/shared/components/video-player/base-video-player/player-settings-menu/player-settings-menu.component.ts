@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, signal } from '@angular/core';
 import { NgClass, NgStyle } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Toggle } from 'ashen-ui/toggle';
@@ -7,7 +7,7 @@ import { SelectButton } from 'ashen-ui/select-button';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { patchState } from '@ngrx/signals';
 import { DeepSignal } from '@ngrx/signals';
-import { AudioTrack, VideoQuality } from 'vidstack';
+import { VideoQuality } from 'vidstack';
 import { MediaPlayerElement } from 'vidstack/elements';
 
 import { DropdownOptionDto } from '../../../../../core/dto/media';
@@ -15,17 +15,15 @@ import { SubtitleOptions } from '../../../../../core/dto/users';
 import { ColorPickerData } from '../../../../../core/interfaces/options';
 import { SelectOption } from '../../../../../core/interfaces/options';
 import { AudioCodec, FontFamily, FontWeight, TextEdgeStyle } from '../../../../../core/enums';
-import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight } from '../../../../../core/utils';
+import { getFontFamily, getTextEdgeStyle, prepareColor, scaleFontWeight, toHexColor } from '../../../../../core/utils';
 import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, SubtitleStore } from '../../interfaces';
 import { VideoPlayerStore } from '../../video-player.store';
 import { QualityLabelPipe } from '../../pipes/quality-label.pipe';
-import { SplitPipe } from '../../../../pipes/string-pipe/split/split.pipe';
-import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/slide-menu-item-button';
-import { SlideMenuItemRadio } from '../../../slide-menu/slide-menu-item-radio/slide-menu-item-radio';
-import { SlideMenuItem } from '../../../slide-menu/slide-menu-item/slide-menu-item';
-import { SlideMenuItemCheckbox } from '../../../slide-menu/slide-menu-item-checkbox/slide-menu-item-checkbox';
-import { SlideMenuOverlay } from '../../../slide-menu/slide-menu-overlay/slide-menu-overlay';
-import { SlideMenuTriggerDirective } from '../../../slide-menu/slide-menu-trigger/slide-menu-trigger';
+import { SplitPipe } from '../../../../pipes/string-pipe';
+import {
+  SlideMenuItemButton, SlideMenuItemRadio, SlideMenuItem, SlideMenuItemCheckbox, SlideMenuOverlay,
+  SlideMenuTriggerDirective
+} from '../../../slide-menu';
 import { SubtitleOptionRangeMenuComponent } from '../subtitle-option-range-menu/subtitle-option-range-menu.component';
 import { SubtitleOptionColorMenuComponent } from '../subtitle-option-color-menu/subtitle-option-color-menu.component';
 
@@ -34,7 +32,9 @@ import { SubtitleOptionColorMenuComponent } from '../subtitle-option-color-menu/
   standalone: true,
   templateUrl: './player-settings-menu.component.html',
   styleUrl: './player-settings-menu.component.scss',
-  imports: [NgClass, FormsModule, Toggle, SelectButton, Tooltip, SlideMenuOverlay, SlideMenuItemCheckbox, SlideMenuItem, SlideMenuItemRadio, SlideMenuItemButton, SlideMenuTriggerDirective, SubtitleOptionRangeMenuComponent, SubtitleOptionColorMenuComponent, SplitPipe, QualityLabelPipe],
+  imports: [NgClass, FormsModule, Toggle, SelectButton, Tooltip, SlideMenuOverlay, SlideMenuItemCheckbox, SlideMenuItem,
+    SlideMenuItemRadio, SlideMenuItemButton, SlideMenuTriggerDirective, SubtitleOptionRangeMenuComponent,
+    SubtitleOptionColorMenuComponent, SplitPipe, QualityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlayerSettingsMenuComponent implements OnInit {
@@ -57,6 +57,29 @@ export class PlayerSettingsMenuComponent implements OnInit {
   subtitleFontFamilyOptions: DropdownOptionDto[] = [];
   subtitleFontWeightOptions: DropdownOptionDto[] = [];
   subtitleTextEdgeOptions: DropdownOptionDto[] = [];
+  subtitleColors = computed(() => {
+    const options = this.subtitleStore.options();
+    return { textColor: toHexColor(options.textColor), bgColor: toHexColor(options.bgColor),
+      winColor: toHexColor(options.winColor) };
+  });
+  subtitleOptionLabels = computed<Record<keyof SubtitleOptions, string>>(() => {
+    const options = this.subtitleStore.options();
+    return {
+      fontSize: `${options.fontSize || 100}%`,
+      fontFamily: this.subtitleFontFamilyOptions.find(option => option.value === options.fontFamily)?.label.toString() ||
+        this.t()('media.subtitleFonts.default'),
+      fontWeight: this.subtitleFontWeightOptions.find(option => option.value === options.fontWeight)?.label.toString() ||
+        this.t()('media.subtitleFontWeights.default'),
+      textColor: this.subtitleColorLabel(options.textColor),
+      textAlpha: `${options.textAlpha ?? 100}%`,
+      textEdge: this.subtitleTextEdgeOptions.find(option => option.value === options.textEdge)?.label.toString() ||
+        this.t()('media.textEdgeStyles.default'),
+      bgColor: this.subtitleColorLabel(options.bgColor),
+      bgAlpha: `${options.bgAlpha ?? 100}%`,
+      winColor: this.subtitleColorLabel(options.winColor),
+      winAlpha: `${options.winAlpha ?? 100}%`
+    };
+  });
 
   constructor(private videoPlayerStore: VideoPlayerStore) {
     this.playerSettings = this.videoPlayerStore.settingsState;
@@ -208,10 +231,6 @@ export class PlayerSettingsMenuComponent implements OnInit {
     }
   }
 
-  audioLanguage(audioTrack: AudioTrack): string {
-    return this.t()('languages.' + audioTrack.language);
-  }
-
   updateSubtitleOption<K extends keyof SubtitleOptions>(key: K, value: SubtitleOptions[K]): void {
     const subtitleOptions = {
       ...this.subtitleStore.options(),
@@ -233,43 +252,8 @@ export class PlayerSettingsMenuComponent implements OnInit {
     this.updateSubtitleOption(key, typeof value === 'number' ? value : null);
   }
 
-  subtitleColorValue(value?: number | null): string | null {
-    return this.toHexColor(value);
-  }
-
-  subtitleOptionLabel(key: keyof SubtitleOptions): string {
-    const options = this.subtitleStore.options();
-    switch (key) {
-      case 'fontSize':
-        return `${options.fontSize || 100}%`;
-      case 'fontFamily':
-        return this.subtitleFontFamilyOptions.find(option => option.value === options.fontFamily)?.label.toString() ||
-          this.t()('media.subtitleFonts.default');
-      case 'fontWeight':
-        return this.subtitleFontWeightOptions.find(option => option.value === options.fontWeight)?.label.toString() ||
-          this.t()('media.subtitleFontWeights.default');
-      case 'textColor':
-        return this.subtitleColorLabel(options.textColor);
-      case 'textAlpha':
-        return `${options.textAlpha ?? 100}%`;
-      case 'textEdge':
-        return this.subtitleTextEdgeOptions.find(option => option.value === options.textEdge)?.label.toString() ||
-          this.t()('media.textEdgeStyles.default');
-      case 'bgColor':
-        return this.subtitleColorLabel(options.bgColor);
-      case 'bgAlpha':
-        return `${options.bgAlpha ?? 100}%`;
-      case 'winColor':
-        return this.subtitleColorLabel(options.winColor);
-      case 'winAlpha':
-        return `${options.winAlpha ?? 100}%`;
-      default:
-        return '';
-    }
-  }
-
   private subtitleColorLabel(value?: number | null): string {
-    const color = this.toHexColor(value);
+    const color = toHexColor(value);
     if (!color)
       return this.t()('player.subtitleColorOptions.default');
     return this.subtitleColorOptions.find(option => option.value.toLowerCase() === color.toLowerCase())?.label || color;
@@ -279,15 +263,11 @@ export class PlayerSettingsMenuComponent implements OnInit {
     return {
       'font-family': getFontFamily(settings.fontFamily),
       '--cue-font-size-scale': (settings.fontSize || 100) / 100,
-      '--cue-color': prepareColor(this.toHexColor(settings.textColor), settings.textAlpha),
+      '--cue-color': prepareColor(toHexColor(settings.textColor), settings.textAlpha),
       '--cue-font-weight': scaleFontWeight(settings.fontWeight),
       '--cue-text-shadow': getTextEdgeStyle(settings.textEdge),
-      '--cue-bg-color': prepareColor(this.toHexColor(settings.bgColor), settings.bgAlpha, 'transparent'),
-      '--cue-window-color': prepareColor(this.toHexColor(settings.winColor), settings.winAlpha, 'transparent')
+      '--cue-bg-color': prepareColor(toHexColor(settings.bgColor), settings.bgAlpha, 'transparent'),
+      '--cue-window-color': prepareColor(toHexColor(settings.winColor), settings.winAlpha, 'transparent')
     };
-  }
-
-  private toHexColor(value?: number | null): string | null {
-    return value != undefined ? '#' + value.toString(16).padStart(6, '0') : null;
   }
 }

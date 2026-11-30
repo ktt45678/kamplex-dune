@@ -1,3 +1,4 @@
+import type { ImageFile } from './image-file.model';
 import type { ShortDate } from './short-date.model';
 import type { User } from './user.model';
 import type { UserSettings } from './user-settings.model';
@@ -11,8 +12,11 @@ export interface UserDetails extends User {
   granted?: number[];
   bannerUrl?: string;
   thumbnailBannerUrl?: string;
-  smallBannerUrl?: string;
-  fullBannerUrl?: string;
-  bannerColor?: number;
-  bannerPlaceholder?: string;
+  banner?: ImageFile;
+  stats?: UserStats;
+}
+
+export interface UserStats {
+  watchSeconds: number;
+  titlesWatched: number;
 }

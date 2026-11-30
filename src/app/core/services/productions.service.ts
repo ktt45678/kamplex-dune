@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { map } from 'rxjs';
@@ -16,14 +16,15 @@ export class ProductionsService {
     return this.http.post<ProductionDetails>('productions', createProductionDto);
   }
 
-  findPage(paginateProductionsDto: PaginateProductionsDto) {
-    const { page, limit, search, sort } = paginateProductionsDto;
+  findPage(paginateProductionsDto: PaginateProductionsDto, context?: HttpContext) {
+    const { page, limit, search, sort, role } = paginateProductionsDto;
     const params: any = {};
     page && (params['page'] = page);
     limit && (params['limit'] = limit);
     search && (params['search'] = search);
     sort && (params['sort'] = sort);
-    return this.http.get<Paginated<Production>>('productions', { params });
+    role && (params['role'] = role);
+    return this.http.get<Paginated<Production>>('productions', { params, context });
   }
 
   findPageCursor(cursorPageProductionsDto: CursorPageProductionsDto) {

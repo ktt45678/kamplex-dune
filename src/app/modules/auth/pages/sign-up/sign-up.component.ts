@@ -16,12 +16,9 @@ import { AuthService, DestroyService, ItemDataService } from '../../../../core/s
 import { shortDate } from '../../../../core/validators';
 import { DropdownOptionDto } from '../../../../core/dto/media';
 import { ShortDateForm } from '../../../../core/interfaces/forms';
-import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
-import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { TimePipe } from '../../../../shared/pipes/date-time-pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { InvalidControlDirective, AutofocusDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { SEND_CONFIRM_EMAIL_LIMIT_TTL } from '../../../../../environments/config';
 
 interface SignUpForm {
@@ -36,7 +33,9 @@ interface SignUpForm {
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
   styleUrls: ['./sign-up.component.scss'],
-  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, FormFieldSuffix, FormFieldError, InvalidControlDirective, Button, Select, ListOption, RouterLink, FirstErrorKeyPipe, TimePipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, FormFieldSuffix, FormFieldError,
+    InvalidControlDirective, Button, Select, ListOption, RouterLink, FirstErrorKeyPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ItemDataService, DestroyService]
 })
@@ -51,12 +50,19 @@ export class SignUpComponent implements OnInit {
   resendEmailTtl: number = 0;
   continueUrl: string;
 
-  constructor(private ref: ChangeDetectorRef, private authService: AuthService, private route: ActivatedRoute, private router: Router,
-    private itemDataService: ItemDataService, private destroyService: DestroyService) {
+  constructor(private ref: ChangeDetectorRef, private authService: AuthService, private route: ActivatedRoute,
+    private router: Router, private itemDataService: ItemDataService, private destroyService: DestroyService) {
     this.signUpForm = new FormGroup<SignUpForm>({
-      username: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(32)] }),
+      username: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(3), Validators.maxLength(32)]
+      }),
       email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-      password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(RegexPattern.ACCOUNT_PASSWORD)] }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128),
+          Validators.pattern(RegexPattern.ACCOUNT_PASSWORD)]
+      }),
       birthdate: new FormGroup<ShortDateForm>({
         day: new FormControl(null),
         month: new FormControl(null),

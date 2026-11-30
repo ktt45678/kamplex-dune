@@ -1,3 +1,4 @@
+import type { ImageFile } from './image-file.model';
 import type { Media } from './media.model';
 
 export interface Playlist {
@@ -5,10 +6,7 @@ export interface Playlist {
   name: string;
   thumbnailUrl?: string;
   thumbnailThumbnailUrl?: string;
-  smallThumbnailUrl?: string;
-  fullThumbnailUrl?: string;
-  thumbnailColor?: number;
-  thumbnailPlaceholder?: string;
+  thumbnail?: ImageFile;
   thumbnailMedia?: Pick<Media, ThumbnailMediaProps>;
   itemCount: number;
   visibility: number;
@@ -19,13 +17,7 @@ export interface Playlist {
 type ThumbnailMediaProps = '_id'
   | 'posterUrl'
   | 'thumbnailPosterUrl'
-  | 'smallPosterUrl'
-  | 'fullPosterUrl'
-  | 'posterColor'
-  | 'posterPlaceholder'
+  | 'poster'
   | 'backdropUrl'
   | 'thumbnailBackdropUrl'
-  | 'smallBackdropUrl'
-  | 'fullBackdropUrl'
-  | 'backdropColor'
-  | 'backdropPlaceholder';
+  | 'backdrop';

@@ -43,6 +43,8 @@ export function getImageExt(type: string) {
       return 'gif';
     case 'image/webp':
       return 'webp';
+    case 'image/avif':
+      return 'avif';
   }
   return 'bin';
 }

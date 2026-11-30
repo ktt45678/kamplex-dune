@@ -1,0 +1,82 @@
+<ng-container *transloco="let t">
+  @if (framesResource.isLoading()) {
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-hidden="true">
+      @for (frame of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track frame) {
+        <div class="aspect-video animate-pulse rounded-md bg-surface-1"></div>
+      }
+    </div>
+  } @else if (framesResource.error()) {
+    <div class="mt-4 rounded-xl bg-surface-1 p-6 text-center">
+      <p class="text-fg-muted">{{ t('admin.stills.loadError') }}</p>
+      <button snButton type="button" color="secondary" size="sm" icon="refresh" class="mt-3"
+        (click)="framesResource.reload()">{{ t('admin.stills.retry') }}</button>
+    </div>
+  } @else if (!frames().length) {
+    <div class="mt-4 rounded-xl bg-surface-1 p-6 text-center">
+      <i class="ms ms-image-not-supported ms-icon-2xl text-fg-subtle" aria-hidden="true"></i>
+      <p class="mt-2 font-semibold text-fg">{{ t('admin.stills.emptyTitle') }}</p>
+    </div>
+  } @else {
+    <div class="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
+      <figure>
+        <figcaption class="mb-1.5 text-sm font-medium text-fg-muted">{{ t('admin.stills.current') }}</figcaption>
+        <div class="grid aspect-video place-items-center overflow-hidden rounded-md bg-surface-2 text-fg-subtle">
+          @if (currentUrl(); as url) {
+            <img class="size-full object-cover" [appImageSrc]="url" [placeholder]="currentPlaceholder()" alt="">
+          } @else {
+            <span class="text-2sm">{{ t('admin.stills.noCurrent') }}</span>
+          }
+        </div>
+      </figure>
+      <figure>
+        <figcaption class="mb-1.5 text-sm font-medium text-fg-muted">{{ t('admin.stills.selected') }}</figcaption>
+        <div class="grid aspect-video place-items-center overflow-hidden rounded-md bg-surface-2 text-fg-subtle">
+          @if (selected(); as frame) {
+            <ng-container *ngTemplateOutlet="tileImage; context: { $implicit: frame }"></ng-container>
+          } @else {
+            <span class="px-4 text-center text-2sm">{{ t('admin.stills.pickHint') }}</span>
+          }
+        </div>
+      </figure>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button snButton type="button" [loading]="loading()" loadingVariant="material"
+        [disabled]="!selected() || loading()" (click)="choose()">{{
+        t('admin.stills.save') }}</button>
+      <p class="min-w-0 flex-1 basis-64 text-2sm text-sn-warning" role="status">
+        @if (timedOut()) {
+          {{ t('admin.stills.timedOut') }}
+        }
+      </p>
+    </div>
+
+    <sn-checkbox class="mt-6" [checked]="showSpoilers()" (checkedChange)="showSpoilers.set($event)">{{
+      t('admin.stills.showSpoilers') }}</sn-checkbox>
+
+    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      @for (frame of frames(); track frame.index) {
+        <button type="button" class="relative grid aspect-video place-items-center overflow-hidden rounded-md
+          bg-surface-2 transition duration-160 ease-kp hover:opacity-85 disabled:cursor-not-allowed"
+          [class.ring-2]="selectedIndex() === frame.index" [class.ring-fg]="selectedIndex() === frame.index"
+          [disabled]="loading()" [attr.aria-pressed]="selectedIndex() === frame.index"
+          [attr.aria-label]="t('admin.stills.frameAtAriaLabel', { time: frame.time })"
+          (click)="selectedIndex.set(frame.index)">
+          <ng-container *ngTemplateOutlet="tileImage; context: { $implicit: frame }"></ng-container>
+          <span class="absolute bottom-1 right-1 rounded-xs bg-black/70 px-1 text-xs tabular-nums text-white">{{
+            frame.time }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  <ng-template #tileImage let-frame>
+    @if (showSpoilers()) {
+      <img class="size-full object-cover" [appImageSrc]="frame.url" [placeholder]="frame.placeholder" alt="">
+    } @else if (frame.placeholder) {
+      <img class="size-full object-cover" [src]="frame.placeholder | thumbhashUrl" alt="">
+    } @else {
+      <i class="ms ms-visibility-off text-fg-subtle" aria-hidden="true"></i>
+    }
+  </ng-template>
+</ng-container>

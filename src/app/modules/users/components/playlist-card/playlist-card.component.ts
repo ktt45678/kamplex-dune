@@ -1,62 +1,53 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { NgStyle } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Button } from 'ashen-ui/button';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { Tooltip } from 'ashen-ui/tooltip';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntil } from 'rxjs';
 
-import { Playlist, UserDetails } from '../../../../core/models';
-import { AuthService, DestroyService } from '../../../../core/services';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { HslColorPipe } from '../../../../shared/pipes/number-pipe/hsl-color/hsl-color.pipe';
-import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
-import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
-import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
+import { MediaVisibility } from '../../../../core/enums';
+import { Playlist } from '../../../../core/models';
+import { toHexColor } from '../../../../core/utils';
+import { DistanceDatePipe } from '../../../../shared/pipes/date-time-pipe';
+import { MenuItemDirective, MenuDirective, MenuTriggerDirective, ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 
 @Component({
   standalone: true,
-  selector: 'app-playlist-card [playlist]',
+  selector: 'app-playlist-card',
   templateUrl: './playlist-card.component.html',
   styleUrls: ['./playlist-card.component.scss'],
-  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, NgStyle, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, HslColorPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [Tooltip, TranslocoDirective, RouterLink, ImageSrcDirective, Button, ContextMenuTriggerDirective,
+    MenuTriggerDirective, MenuDirective, MenuItemDirective, DistanceDatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'group/playlist relative block min-w-0' }
 })
-export class PlaylistCardComponent implements OnInit, OnChanges {
-  @Input() playlist!: Playlist;
-  @Output() onAddAllToPlaylist = new EventEmitter<Playlist>();
-  @Output() onPlaylistSettings = new EventEmitter<Playlist>();
-  @Output() onDelete = new EventEmitter<Playlist>();
-  thumbnailUrl: string | null = null;
-  thumbnailBgColor: number = 0;
-  thumbnailPlaceholder: string = '';
-  userId: string | null = null;
-  currentUser!: UserDetails | null;
+export class PlaylistCardComponent {
+  readonly playlist = input.required<Playlist>();
+  readonly editable = input(false);
+  readonly MediaVisibility = MediaVisibility;
+  readonly addAllToPlaylist = output<Playlist>();
+  readonly openSettings = output<Playlist>();
+  readonly delete = output<Playlist>();
 
-  menuOpen = false;
+  readonly image = computed(() => {
+    const playlist = this.playlist();
+    return playlist.thumbnail ?? playlist.thumbnailMedia?.backdrop ?? null;
+  });
 
-  constructor(public ref: ChangeDetectorRef, private route: ActivatedRoute,
-    private authService: AuthService, private destroyService: DestroyService) { }
+  readonly tint = computed(() => {
+    const playlist = this.playlist();
+    return toHexColor(playlist.thumbnail?.color ?? playlist.thumbnailMedia?.backdrop?.color);
+  });
 
-  ngOnInit(): void {
-    this.route.parent?.paramMap.pipe(takeUntil(this.destroyService)).subscribe(params => {
-      this.userId = params.get('id');
-      this.ref.markForCheck();
-    });
-    this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe(user => {
-      this.currentUser = user;
-      this.ref.markForCheck();
-    });
+  onAddAllToPlaylist(playlist: Playlist): void {
+    this.addAllToPlaylist.emit(playlist);
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['playlist']) {
-      const playlist = <Playlist>changes['playlist'].currentValue;
-      this.thumbnailUrl = playlist.thumbnailThumbnailUrl || playlist.thumbnailMedia?.smallBackdropUrl || null;
-      this.thumbnailBgColor = playlist.thumbnailColor || playlist.thumbnailMedia?.backdropColor || 0;
-      this.thumbnailPlaceholder = playlist.thumbnailPlaceholder || playlist.thumbnailMedia?.backdropPlaceholder || '';
-      this.ref.markForCheck();
-    }
+  onOpenSettings(playlist: Playlist): void {
+    this.openSettings.emit(playlist);
+  }
+
+  onDelete(playlist: Playlist): void {
+    this.delete.emit(playlist);
   }
 }

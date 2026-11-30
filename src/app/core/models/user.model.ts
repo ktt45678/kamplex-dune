@@ -1,3 +1,4 @@
+import type { ImageFile } from './image-file.model';
 import type { Role } from './role.model'
 
 export interface User {
@@ -11,8 +12,5 @@ export interface User {
   createdAt: string;
   avatarUrl?: string;
   thumbnailAvatarUrl?: string;
-  smallAvatarUrl?: string;
-  fullAvatarUrl?: string;
-  avatarColor?: number;
-  avatarPlaceholder?: string;
+  avatar?: ImageFile;
 }

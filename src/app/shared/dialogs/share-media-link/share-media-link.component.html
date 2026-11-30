@@ -5,7 +5,7 @@
     <input [id]="'sharing-content-' + i" class="flex-1" type="url" size="sm" readonly [value]="option.content"
       [attr.aria-label]="option.label" snInputText>
     <button type="button" role="button" snButton icon="content_copy" class="ml-2" [cdkCopyToClipboard]="option.content"
-      size="sm" aria-label="Copy this url" iconOnly></button>
+      size="sm" *transloco="let t" [attr.aria-label]="t('shareLink.copyAriaLabel')" iconOnly></button>
   </div>
 }
 <div class="mb-4"></div>

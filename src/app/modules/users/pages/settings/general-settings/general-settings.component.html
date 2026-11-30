@@ -1,0 +1,43 @@
+<ng-container *transloco="let t">
+  <h2 class="text-xl font-bold text-fg">{{ t('users.settings.general') }}</h2>
+
+  @if (!currentUser()) {
+    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-surface-1 p-4">
+      <div class="min-w-0 flex-1 basis-64">
+        <p class="font-semibold text-fg">{{ t('users.settings.guestTitle') }}</p>
+        <p class="mt-1 text-2sm text-fg-muted">{{ t('users.settings.guestHint') }}</p>
+      </div>
+      <a snButton routerLink="/sign-in" [queryParams]="{ continue: '/users/settings' }" size="sm">{{
+        t('users.settings.signIn') }}</a>
+    </div>
+  }
+
+  <section class="mt-6 border-b border-surface-3 pb-6" aria-labelledby="language-heading">
+    <h3 id="language-heading" class="font-semibold text-fg">{{ t('users.generalSettings.language') }}</h3>
+    <sn-select class="mt-3 w-full max-w-xs" [value]="appSettings.language()" (valueChange)="onLanguageChange($event)"
+      [ariaLabel]="t('users.generalSettings.language')">
+      @for (language of languages(); track language.code) {
+        <sn-list-option [value]="language.code">{{ language.label }}</sn-list-option>
+      }
+    </sn-select>
+  </section>
+
+  @if (currentUser()) {
+    <section class="mt-6 border-b border-surface-3 pb-6" aria-labelledby="home-heading">
+      <h3 id="home-heading" class="font-semibold text-fg">{{ t('users.generalSettings.home') }}</h3>
+      <sn-toggle class="mt-3 w-full flex-row-reverse justify-between" [snClass]="{ label: 'font-medium text-fg' }"
+        [checked]="hideContinueWatching()" (checkedChange)="onHideContinueWatchingChange($event)">{{
+        t('users.generalSettings.hideContinueWatching') }}</sn-toggle>
+    </section>
+  }
+
+  <section class="mt-6" aria-labelledby="search-heading">
+    <h3 id="search-heading" class="font-semibold text-fg">{{ t('users.generalSettings.search') }}</h3>
+    <sn-toggle class="mt-3 w-full flex-row-reverse justify-between" [snClass]="{ label: 'font-medium text-fg' }"
+      [checked]="appSettings.saveRecentSearches()" (checkedChange)="onSaveRecentSearchesChange($event)">{{
+      t('users.generalSettings.saveRecentSearches') }}</sn-toggle>
+    <button snButton type="button" class="mt-4" color="secondary" size="sm" icon="delete"
+      [disabled]="!recentSearches.list().length" (click)="recentSearches.clear()">{{
+      t('users.generalSettings.clearRecentSearches', { count: recentSearches.list().length }) }}</button>
+  </section>
+</ng-container>

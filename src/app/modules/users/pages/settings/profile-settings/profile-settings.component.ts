@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { inject, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { animate, style, transition, trigger } from '@angular/animations';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DialogService } from 'ashen-ui/dialog';
 import { Textarea } from 'ashen-ui/textarea';
@@ -8,7 +7,6 @@ import { InputText } from 'ashen-ui/input-text';
 import { Button } from 'ashen-ui/button';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 import { debounceTime, finalize, first, take, forkJoin, map, of, takeUntil } from 'rxjs';
 
 import { AppErrorCode } from '../../../../../core/enums';
@@ -16,19 +14,17 @@ import { UserDetails } from '../../../../../core/models';
 import { AuthService, DestroyService, UsersService } from '../../../../../core/services';
 import { dataURItoFile, detectFormChange } from '../../../../../core/utils';
 import { ImageEditorComponent } from '../../../../../shared/dialogs/image-editor';
-import { ThumbhashUrlPipe } from '../../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SubstringPipe } from '../../../../../shared/pipes/string-pipe/substring/substring.pipe';
+import { SubstringPipe } from '../../../../../shared/pipes/string-pipe';
 import { MarkedService, MarkedPipe } from '../../../../../shared/pipes/markdown-pipe';
 import { DompurifyService } from '../../../../../shared/pipes/html-pipe';
-import { FirstErrorKeyPipe } from '../../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { RgbColorPipe } from '../../../../../shared/pipes/number-pipe/rgb-color/rgb-color.pipe';
-import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
-import { AvatarComponent } from '../../../../../shared/components/avatar/avatar.component';
-import { MenuItemDirective } from '../../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
-import { MenuTriggerDirective } from '../../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
-import { ContextMenuTriggerDirective } from '../../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
+import { FirstErrorKeyPipe } from '../../../../../shared/pipes/validation-pipe';
+import { RgbColorPipe } from '../../../../../shared/pipes/number-pipe';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../../shared/directives/form-directive';
+import { AvatarComponent } from '../../../../../shared/components/avatar';
+import { ContextMenuTriggerDirective, MenuDirective, MenuItemDirective, MenuTriggerDirective } from '../../../../../shared/directives/cdk-menu-custom';
+import { ImageSrcDirective } from '../../../../../shared/directives/image-src';
+import { UnsavedChangesBarComponent } from '../../../components/unsaved-changes-bar';
+import { SettingsFeedbackService } from '../../../services/settings-feedback.service';
 import {
   IMAGE_PREVIEW_SIZE, UPLOAD_AVATAR_MIN_HEIGHT, UPLOAD_AVATAR_MIN_WIDTH, UPLOAD_AVATAR_RATIO, UPLOAD_AVATAR_SIZE,
   UPLOAD_AVATAR_TYPES, UPLOAD_BANNER_MIN_HEIGHT, UPLOAD_BANNER_MIN_WIDTH, UPLOAD_BANNER_SIZE, UPLOAD_BANNER_TYPES
@@ -44,7 +40,10 @@ interface UpdateProfileForm {
   selector: 'app-profile-settings',
   templateUrl: './profile-settings.component.html',
   styleUrls: ['./profile-settings.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, NgStyle, ContextMenuTriggerDirective, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, AvatarComponent, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RgbColorPipe, FirstErrorKeyPipe, MarkedPipe, SubstringPipe, ThumbhashUrlPipe],
+  imports: [TranslocoDirective, ImageSrcDirective, NgStyle, ContextMenuTriggerDirective, Button, MenuTriggerDirective,
+    MenuDirective, MenuItemDirective, AvatarComponent, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RgbColorPipe, FirstErrorKeyPipe,
+    MarkedPipe, SubstringPipe, UnsavedChangesBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     DompurifyService,
@@ -55,20 +54,9 @@ interface UpdateProfileForm {
       useValue: 'common'
     }
   ],
-  animations: [
-    trigger('updateProfileToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
-    ])
-  ]
 })
 export class ProfileSettingsComponent implements OnInit, OnDestroy {
+  private readonly settingsFeedback = inject(SettingsFeedbackService);
   currentUser: UserDetails | null = null;
   updateProfileForm: FormGroup<UpdateProfileForm>;
   avatarPreviewName?: string;
@@ -271,50 +259,51 @@ export class ProfileSettingsComponent implements OnInit, OnDestroy {
       updateProfileResult: this.updateProfile(this.currentUser._id)
     };
     forkJoin(operations).pipe(takeUntil(this.destroyService))
-      .subscribe(({ uploadAvatarResult, removeAvatarResult, uploadBannerResult, removeBannerResult, updateProfileResult }) => {
+      .subscribe(({ uploadAvatarResult, removeAvatarResult, uploadBannerResult, removeBannerResult,
+        updateProfileResult }) => {
         if (uploadAvatarResult) {
-          const { avatarUrl, thumbnailAvatarUrl, smallAvatarUrl, fullAvatarUrl, avatarColor } = uploadAvatarResult;
+          const { avatarUrl, thumbnailAvatarUrl, avatar } = uploadAvatarResult;
           const updatedUser: UserDetails = {
-            ...this.currentUser!, avatarUrl, thumbnailAvatarUrl, smallAvatarUrl, fullAvatarUrl,
-            avatarColor
+            ...this.currentUser!, avatarUrl, thumbnailAvatarUrl, avatar
           };
           this.authService.currentUser = updatedUser;
           this.onUpdateAvatarCancel();
         }
         if (removeAvatarResult) {
           const updatedUser: UserDetails = {
-            ...this.currentUser!, avatarUrl: undefined, thumbnailAvatarUrl: undefined, smallAvatarUrl: undefined,
-            fullAvatarUrl: undefined, avatarColor: undefined, avatarPlaceholder: undefined
+            ...this.currentUser!, avatarUrl: undefined, thumbnailAvatarUrl: undefined, avatar: undefined
           };
           this.authService.currentUser = updatedUser;
           this.removingAvatar = false;
         }
         if (uploadBannerResult) {
-          const { bannerUrl, thumbnailBannerUrl, smallBannerUrl, fullBannerUrl, bannerColor } = uploadBannerResult;
+          const { bannerUrl, thumbnailBannerUrl, banner } = uploadBannerResult;
           const updatedUser: UserDetails = {
-            ...this.currentUser!, bannerUrl, thumbnailBannerUrl, smallBannerUrl, fullBannerUrl,
-            bannerColor
+            ...this.currentUser!, bannerUrl, thumbnailBannerUrl, banner
           };
           this.authService.currentUser = updatedUser;
           this.onUpdateBannerCancel();
         }
         if (removeBannerResult) {
           const updatedUser: UserDetails = {
-            ...this.currentUser!, bannerUrl: undefined, thumbnailBannerUrl: undefined, smallBannerUrl: undefined,
-            fullBannerUrl: undefined, bannerColor: undefined, bannerPlaceholder: undefined
+            ...this.currentUser!, bannerUrl: undefined, thumbnailBannerUrl: undefined, banner: undefined
           };
           this.authService.currentUser = updatedUser;
           this.removingBanner = false;
         }
         if (updateProfileResult) {
-          const updatedUser = { ...this.currentUser!, nickname: updateProfileResult.nickname, about: updateProfileResult.about };
+          const updatedUser = { ...this.currentUser!, nickname: updateProfileResult.nickname,
+            about: updateProfileResult.about };
           this.authService.currentUser = updatedUser;
           this.updatingProfile = false;
         }
       }).add(() => {
         this.isSavingChanges = false;
-        if (!this.updatingAvatar && !this.removingAvatar && !this.updatingBanner && !this.removingBanner && !this.updatingProfile)
+        if (!this.updatingAvatar && !this.removingAvatar && !this.updatingBanner && !this.removingBanner &&
+          !this.updatingProfile) {
           this.hasUnsavedChanges = false;
+          this.settingsFeedback.saved();
+        }
         this.updateProfileInitValue = { ...this.updateProfileForm.value };
         this.detectUpdateProfileFormChange();
         this.ref.markForCheck();

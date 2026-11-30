@@ -1,16 +1,15 @@
 <ng-container *transloco="let t; loadingTpl: loadingTpl">
   <div class="mx-auto max-w-lg">
     @if (id && activationCode) {
-      <div class="mx-4 my-14 bg-neutral-875 rounded-md overflow-hidden">
+      <div class="mx-4 my-14 bg-surface-1 rounded-md overflow-hidden">
         <div class="px-8 py-14 shadow-md">
-          <h3 class="text-white text-3xl font-bold text-center mb-8">{{ t('auth.confirmEmail.header') }}
-          </h3>
+          <h3 class="text-fg text-3xl font-bold text-center mb-8">{{ t('auth.confirmEmail.header') }}</h3>
           @if (loading) {
             <div class="flex justify-center">
               <sn-progress-spinner></sn-progress-spinner>
             </div>
           } @else {
-            <div class="text-center text-white">
+            <div class="text-center text-fg">
               @if (success) {
                 <i class="ms ms-check-circle ms-opsz-xl text-6xl"></i>
                 <p class="text-xl font-medium">{{ t('auth.confirmEmail.successMessageSummary') }}</p>

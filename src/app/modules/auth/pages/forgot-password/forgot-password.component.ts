@@ -11,11 +11,9 @@ import { RecaptchaComponent, RecaptchaModule, RecaptchaFormsModule } from 'ng-re
 import { finalize, interval, Observable, takeUntil, takeWhile, tap } from 'rxjs';
 
 import { AuthService, DestroyService } from '../../../../core/services';
-import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { TimePipe } from '../../../../shared/pipes/date-time-pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { AutofocusDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { SEND_RECOVERY_EMAIL_LIMIT_TTL } from '../../../../../environments/config';
 
 interface RecoverPasswordForm {
@@ -28,7 +26,9 @@ interface RecoverPasswordForm {
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.component.html',
   styleUrls: ['./forgot-password.component.scss'],
-  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, FormFieldError, RecaptchaModule, RecaptchaFormsModule, Button, RouterLink, FirstErrorKeyPipe, TimePipe],
+  imports: [TranslocoDirective, ProgressBar, NgClass, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldLabel, FormFieldError, RecaptchaModule,
+    RecaptchaFormsModule, Button, RouterLink, FirstErrorKeyPipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })

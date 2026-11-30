@@ -1,0 +1,21 @@
+.bar-enter {
+  animation: bar-slide 200ms ease-out;
+}
+
+.bar-leave {
+  animation: bar-slide 150ms ease-in reverse;
+}
+
+@keyframes bar-slide {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-enter,
+  .bar-leave {
+    animation: none;
+  }
+}

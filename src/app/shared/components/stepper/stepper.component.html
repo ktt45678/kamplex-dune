@@ -2,9 +2,10 @@
   <ol class="list-none flex">
     @for (step of steps; track step; let i = $index; let last = $last) {
       <li class="flex font-semibold text-base h-auto text-center flex-row-reverse items-center"
-        [ngClass]="!last ? 'before:block before:border-t before:border-neutral-625 before:w-full before:mx-auto flex-auto' : 'grow-0'">
-        <a class="step-header text-white inline-flex grow shrink-0 basis-auto items-center no-underline m-1 p-3 rounded-md hover:cursor-pointer [[disabled='true']]:hover:cursor-default"
-          (click)="selectTab(i)" [ngClass]="selectedIndex === i ? 'bg-neutral-650' : ''"
+        [ngClass]="!last ? 'before:block before:border-t before:border-white/10 before:w-full before:mx-auto flex-auto' : 'grow-0'">
+        <a class="step-header text-fg inline-flex grow shrink-0 basis-auto items-center no-underline m-1 p-3 rounded-md
+          hover:cursor-pointer [[disabled='true']]:hover:cursor-default" (click)="selectTab(i)"
+          [ngClass]="selectedIndex === i ? 'bg-surface-4' : ''"
           [attr.disabled]="!step.completed && selectedIndex !== i && linear">
           @if (step.stepLabel) {
             <ng-container [ngTemplateOutlet]="step.stepLabel.template">

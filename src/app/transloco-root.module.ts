@@ -32,6 +32,11 @@ export class TranslocoHttpLoader implements TranslocoLoader {
       config: {
         availableLangs: ['en', 'vi'],
         defaultLang: 'en',
+        fallbackLang: 'en',
+        missingHandler: {
+          useFallbackTranslation: true,
+          logMissingKey: !environment.production
+        },
         // Remove this option if your application doesn't support changing language in runtime.
         reRenderOnLangChange: false,
         prodMode: environment.production,

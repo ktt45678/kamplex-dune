@@ -1,114 +1,123 @@
 <ng-container *transloco="let t">
-  <p class="text-white font-bold text-2xl">{{ t('users.settings.subtitle') }}</p>
-  <div class="text-white flex flex-wrap-reverse mt-4 mb-24">
-    <form id="update-subtitle-form" class="controls-sm w-full lg:w-1/2" [formGroup]="updateSubtitleForm" formHandler
-      (ngSubmit)="onUpdateSubtitleFormSubmit()">
-      <label for="font-size" class="inline-block text-base font-medium">{{
-      t('users.subtitleSettings.fontSize') }}</label>
-      <div class="flex items-center mt-2">
-        <p class="w-16">{{ updateSubtitleForm.controls.fontSize.value }}%</p>
-        <sn-slider formControlName="fontSize" [min]="25" [max]="300" [step]="5" class="flex-1" id="font-size"
-          [showValue]="false"></sn-slider>
-      </div>
-      <label class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.fontFamily') }}</label>
-      <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="fontFamily" clearable placeholder=""
-        class="w-full mt-2">
-        @for (snOpt of fontFamilyList; track $index) {
-          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
-        }
-      </sn-select>
-      <label class="inline-block text-base font-medium mt-4">{{ t('users.subtitleSettings.fontWeight')
-      }}</label>
-      <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="fontWeight" clearable placeholder=""
-        class="w-full mt-2">
-        @for (snOpt of fontWeightList; track $index) {
-          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
-        }
-      </sn-select>
-      <label class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.textColor') }}</label>
-      <app-color-picker formControlName="textColor" styleClass="mt-2"></app-color-picker>
-      <label for="text-alpha" class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.textAlpha') }}</label>
-      <div class="flex items-center mt-2">
-        <p class="w-16">{{ updateSubtitleForm.controls.textAlpha.value }}%</p>
-        <sn-slider formControlName="textAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="text-alpha"
-          [showValue]="false"></sn-slider>
-      </div>
-      <label class="inline-block text-base font-medium mt-4">{{ t('users.subtitleSettings.textEdge')
-      }}</label>
-      <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="textEdge" clearable placeholder=""
-        class="w-full mt-2">
-        @for (snOpt of textEdgeStyleList; track $index) {
-          <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
-        }
-      </sn-select>
-      <label class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.bgColor') }}</label>
-      <app-color-picker formControlName="bgColor" styleClass="mt-2"></app-color-picker>
-      <label for="bg-alpha" class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.bgAlpha') }}</label>
-      <div class="flex items-center mt-2">
-        <p class="w-16">{{ updateSubtitleForm.controls.bgAlpha.value }}%</p>
-        <sn-slider formControlName="bgAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="bg-alpha"
-          [showValue]="false"></sn-slider>
-      </div>
-      <label class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.winColor') }}</label>
-      <app-color-picker formControlName="winColor" styleClass="mt-2"></app-color-picker>
-      <label for="win-alpha" class="inline-block text-base font-medium mt-4">{{
-      t('users.subtitleSettings.winAlpha') }}</label>
-      <div class="flex items-center mt-2">
-        <p class="w-16">{{ updateSubtitleForm.controls.winAlpha.value }}%</p>
-        <sn-slider formControlName="winAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="win-alpha"
-          [showValue]="false"></sn-slider>
-      </div>
-      <div #dropdownZone class=""></div>
-    </form>
-    <div class="w-full lg:w-1/2 max-lg:mb-4">
-      <div class="relative lg:mx-4 h-64 bg-linear-to-r from-gray-600 to-neutral-900 text-center rounded overflow-hidden"
-        [ngStyle]="previewStyles">
-        <div style="background-color: var(--subtitle-window-color);" class="absolute left-4 right-4 bottom-4">
+  <h2 class="text-xl font-bold text-fg">{{ t('users.settings.subtitle') }}</h2>
+  <div class="mt-6 flex flex-col gap-8 lg:flex-row-reverse">
+    <div class="space-y-3 lg:sticky lg:top-header lg:w-1/2 lg:self-start lg:pt-2" role="img"
+      [attr.aria-label]="t('users.subtitleSettings.previewAriaLabel')">
+      <div
+        class="relative h-48 overflow-hidden rounded-lg bg-linear-to-r from-gray-600 to-neutral-900 text-center md:h-56"
+        [style]="previewStyles()">
+        <div class="subtitle-window absolute inset-x-4 bottom-4">
           <div>
-            <p style="font-weight: var(--subtitle-font-weight);
-              text-shadow: var(--subtitle-text-edge-style); background-color: var(--subtitle-background-color);"
-              class="my-1 inline-block">Example Text</p>
+            <p class="subtitle-cue my-1 inline-block">{{ t('users.subtitleSettings.previewSample') }}</p>
           </div>
           <div>
-            <p style="font-weight: var(--subtitle-font-weight);
-              text-shadow: var(--subtitle-text-edge-style); background-color: var(--subtitle-background-color);"
-              class="my-1 inline-block">The quick brown fox jumps over the lazy dog</p>
+            <p class="subtitle-cue my-1 inline-block">{{ t('users.subtitleSettings.previewPangram') }}</p>
           </div>
         </div>
       </div>
       <div
-        class="relative lg:mx-4 mt-4 h-64 bg-linear-to-r from-blue-300 to-orange-300 text-center rounded overflow-hidden"
-        [ngStyle]="previewStyles">
-        <div style="background-color: var(--subtitle-window-color);" class="absolute left-4 right-4 top-4">
-          <p style="font-weight: var(--subtitle-font-weight); text-shadow: var(--subtitle-text-edge-style);
-            background-color: var(--subtitle-background-color);" class="my-1 inline-block">Top Text</p>
+        class="relative h-48 overflow-hidden rounded-lg bg-linear-to-r from-blue-300 to-orange-300 text-center md:h-56"
+        [style]="previewStyles()">
+        <div class="subtitle-window absolute inset-x-4 top-4">
+          <p class="subtitle-cue my-1 inline-block">{{ t('users.subtitleSettings.previewTop') }}</p>
         </div>
-        <div style="background-color: var(--subtitle-window-color);" class="absolute left-4 right-4 bottom-4">
-          <p style="font-weight: var(--subtitle-font-weight); text-shadow: var(--subtitle-text-edge-style);
-            background-color: var(--subtitle-background-color);" class="my-1 inline-block">Bottom Text</p>
+        <div class="subtitle-window absolute inset-x-4 bottom-4">
+          <p class="subtitle-cue my-1 inline-block">{{ t('users.subtitleSettings.previewBottom') }}</p>
         </div>
       </div>
     </div>
+
+    <form id="update-subtitle-form" class="controls-sm min-w-0 flex-1 space-y-6" [formGroup]="updateSubtitleForm"
+      formHandler (ngSubmit)="onUpdateSubtitleFormSubmit()">
+      <section class="space-y-4" aria-labelledby="subtitle-text-heading">
+        <h3 id="subtitle-text-heading" class="font-semibold text-fg">{{ t('users.subtitleSettings.text') }}</h3>
+        <div>
+          <label for="font-size" class="block text-sm font-medium text-fg">{{
+            t('users.subtitleSettings.fontSize') }}</label>
+          <div class="mt-2 flex items-center gap-4">
+            <span class="w-12 text-sm font-semibold tabular-nums text-fg">{{
+              updateSubtitleForm.controls.fontSize.value }}%</span>
+            <sn-slider formControlName="fontSize" [min]="25" [max]="300" [step]="5" class="flex-1" id="font-size"
+              [showValue]="false"></sn-slider>
+          </div>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-fg">{{ t('users.subtitleSettings.fontFamily') }}</p>
+          <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="fontFamily" clearable placeholder=""
+            class="mt-2 w-full" [ariaLabel]="t('users.subtitleSettings.fontFamily')">
+            @for (option of fontFamilyList; track $index) {
+              <sn-list-option [value]="option.value">{{ option.label }}</sn-list-option>
+            }
+          </sn-select>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-fg">{{ t('users.subtitleSettings.fontWeight') }}</p>
+          <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="fontWeight" clearable placeholder=""
+            class="mt-2 w-full" [ariaLabel]="t('users.subtitleSettings.fontWeight')">
+            @for (option of fontWeightList; track $index) {
+              <sn-list-option [value]="option.value">{{ option.label }}</sn-list-option>
+            }
+          </sn-select>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-fg">{{ t('users.subtitleSettings.textEdge') }}</p>
+          <sn-select [snClass]="{ panel: 'max-h-100' }" formControlName="textEdge" clearable placeholder=""
+            class="mt-2 w-full" [ariaLabel]="t('users.subtitleSettings.textEdge')">
+            @for (option of textEdgeStyleList; track $index) {
+              <sn-list-option [value]="option.value">{{ option.label }}</sn-list-option>
+            }
+          </sn-select>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-fg">{{ t('users.subtitleSettings.textColor') }}</p>
+          <app-color-picker formControlName="textColor" styleClass="mt-2"></app-color-picker>
+        </div>
+        <div>
+          <label for="text-alpha" class="block text-sm font-medium text-fg">{{
+            t('users.subtitleSettings.textAlpha') }}</label>
+          <div class="mt-2 flex items-center gap-4">
+            <span class="w-12 text-sm font-semibold tabular-nums text-fg">{{
+              updateSubtitleForm.controls.textAlpha.value }}%</span>
+            <sn-slider formControlName="textAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="text-alpha"
+              [showValue]="false"></sn-slider>
+          </div>
+        </div>
+      </section>
+
+      <section class="space-y-4 border-t border-surface-3 pt-6" aria-labelledby="subtitle-background-heading">
+        <h3 id="subtitle-background-heading" class="font-semibold text-fg">{{
+          t('users.subtitleSettings.background') }}</h3>
+        <div>
+          <p class="text-sm font-medium text-fg">{{ t('users.subtitleSettings.bgColor') }}</p>
+          <app-color-picker formControlName="bgColor" styleClass="mt-2"></app-color-picker>
+        </div>
+        <div>
+          <label for="bg-alpha" class="block text-sm font-medium text-fg">{{
+            t('users.subtitleSettings.bgAlpha') }}</label>
+          <div class="mt-2 flex items-center gap-4">
+            <span class="w-12 text-sm font-semibold tabular-nums text-fg">{{
+              updateSubtitleForm.controls.bgAlpha.value }}%</span>
+            <sn-slider formControlName="bgAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="bg-alpha"
+              [showValue]="false"></sn-slider>
+          </div>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-fg">{{ t('users.subtitleSettings.winColor') }}</p>
+          <app-color-picker formControlName="winColor" styleClass="mt-2"></app-color-picker>
+        </div>
+        <div>
+          <label for="win-alpha" class="block text-sm font-medium text-fg">{{
+            t('users.subtitleSettings.winAlpha') }}</label>
+          <div class="mt-2 flex items-center gap-4">
+            <span class="w-12 text-sm font-semibold tabular-nums text-fg">{{
+              updateSubtitleForm.controls.winAlpha.value }}%</span>
+            <sn-slider formControlName="winAlpha" [min]="0" [max]="100" [step]="10" class="flex-1" id="win-alpha"
+              [showValue]="false"></sn-slider>
+          </div>
+        </div>
+      </section>
+    </form>
   </div>
-  @if (hasUnsavedChanges) {
-    <div class="bg-neutral-925/80 fixed max-w-5xl mx-auto left-2 right-2 bottom-12 sm:bottom-4 rounded-md z-10"
-      @updateSubtitleToast>
-      <div class="flex flex-wrap mx-4 my-2 items-center">
-        <p class="text-white font-medium max-sm:w-full">{{ t('users.subtitleSettings.unsavedChanges') }}</p>
-        <div class="ml-auto max-sm:mt-2">
-          <button snButton type="button" (click)="resetSubtitleUpdate()" [disabled]="updateSubtitleForm.disabled"
-            variant="text" color="secondary" size="sm">{{ t('users.subtitleSettings.reset') }}</button>
-          <button snButton type="submit" form="update-subtitle-form" class="ml-2"
-            [disabled]="updateSubtitleForm.disabled" color="success"
-            size="sm">{{ t('users.subtitleSettings.save') }}</button>
-        </div>
-      </div>
-    </div>
-  }
+  <app-unsaved-changes-bar [visible]="hasUnsavedChanges()" [saving]="saving()" formId="update-subtitle-form"
+    (reset)="resetSubtitleUpdate()"></app-unsaved-changes-bar>
 </ng-container>

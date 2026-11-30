@@ -13,13 +13,16 @@ import { GenresService } from '../../../../core/services';
 import { CreateGenreComponent } from '../../dialogs/create-genre';
 import { UpdateGenreComponent } from '../../dialogs/update-genre';
 import { translocoEscape } from '../../../../core/utils';
+import { ErrorStateComponent } from '../../../../shared/components/error-state';
+import { withoutErrorToast } from '../../../../core/tokens';
 
 @Component({
   standalone: true,
   selector: 'app-genres',
   templateUrl: './genres.component.html',
   styleUrls: ['./genres.component.scss'],
-  imports: [TranslocoDirective, InputText, Button, SnTable, TableColumn, TableCellDef, Paginator, PaginatorReport],
+  imports: [ErrorStateComponent, TranslocoDirective, InputText, Button, SnTable, TableColumn, TableCellDef, Paginator,
+    PaginatorReport],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GenresComponent implements OnInit, OnDestroy {
@@ -30,6 +33,8 @@ export class GenresComponent implements OnInit, OnDestroy {
   searchQuery = '';
   lastLoadEvent?: TableLoadEvent;
   readonly rowKey = (item: any) => item?._id;
+
+  loadFailed = false;
 
   constructor(private ref: ChangeDetectorRef,
     public dialogService: DialogService, private genresService: GenresService,
@@ -54,9 +59,14 @@ export class GenresComponent implements OnInit, OnDestroy {
     }
     if (this.searchQuery) params.search = this.searchQuery;
     this.loadingGenreList = true;
-    this.genresService.findPage(params).subscribe({
+    this.genresService.findPage(params, withoutErrorToast()).subscribe({
       next: (genreList) => {
         this.genreList = genreList;
+        this.loadFailed = false;
+        this.ref.markForCheck();
+      },
+      error: () => {
+        this.loadFailed = true;
         this.ref.markForCheck();
       }
     }).add(() => this.loadingGenreList = false);

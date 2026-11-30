@@ -1,0 +1,149 @@
+<ng-container *transloco="let t; prefix: 'admin.auditLog'">
+  <div class="ml-4 flex flex-col gap-4 rounded-md bg-surface-2 p-4 max-md:mr-4">
+    <div>
+      <h1 class="font-medium">{{ t('title') }}</h1>
+    </div>
+
+    <div class="field-strong flex flex-wrap items-center gap-2">
+      <sn-select class="w-full sm:w-52" [value]="category()" [ariaLabel]="t('categoryFilterAriaLabel')"
+        (valueChange)="setCategory($any($event))">
+        <sn-list-option value="">{{ t('allCategories') }}</sn-list-option>
+        @for (item of categories; track item) {
+          <sn-list-option [value]="item">{{ t('targets.' + item) }}</sn-list-option>
+        }
+      </sn-select>
+      @if (actor(); as person) {
+        <span class="inline-flex h-9 items-center gap-2 rounded-full bg-surface-1 pr-1 pl-1.5 text-sm">
+          <app-user-avatar class="size-8" [user]="person"></app-user-avatar>
+          <span class="max-w-40 truncate">{{ t('byPerson', { name: person.nickname || person.username }) }}</span>
+          <button snButton type="button" icon="close" variant="text" color="secondary" size="xs" shape="pill" iconOnly
+            [attr.aria-label]="t('clearPersonAriaLabel')" (click)="setActor(null)"></button>
+        </span>
+      } @else {
+        <div class="w-full sm:w-64">
+          <app-user-picker [placeholder]="t('personFilter')" (picked)="setActor($event)"></app-user-picker>
+        </div>
+      }
+    </div>
+
+    @if (failed() && !logs().length) {
+      <app-error-state (retry)="load(true)"></app-error-state>
+    } @else {
+      <div class="rounded-md bg-surface-1 p-2 sm:p-4" [attr.aria-busy]="loading()">
+        @for (group of days(); track group.day) {
+          <section [attr.aria-label]="group.day | dateAlt:'PPPP'">
+            <h2 class="sticky top-0 z-1 bg-surface-1 px-2 py-2 text-sm font-medium text-fg-muted">{{
+              group.day | dateAlt:'PPPP' }}</h2>
+            <ol>
+              @for (entry of group.entries; track entry.log._id) {
+                @let log = entry.log;
+                @let open = entry.open;
+                <li class="rounded-md px-2 py-2.5 hover:bg-surface-2">
+                  <div class="flex items-start gap-3">
+                    @if (log.user) {
+                      <app-user-avatar class="size-8" [user]="log.user"></app-user-avatar>
+                    } @else {
+                      <sn-avatar size="sm" icon="person_off" [label]="t('deletedUser')"></sn-avatar>
+                    }
+                    <div class="min-w-0 grow">
+                      <p class="text-sm leading-6">
+                        @if (log.user) {
+                          <a class="font-medium hover:underline" [routerLink]="['/users', log.user._id]">{{
+                            log.user.nickname || log.user.username }}</a>
+                        } @else {
+                          <span class="font-medium text-fg-muted">{{ t('deletedUser') }}</span>
+                        }
+                        {{ ' ' + t('types.' + entry.action) + ' ' }}
+                        @if (log.targetRef === 'Setting') {
+                          <span class="font-medium">{{ t('appSettings') }}</span>
+                        } @else if (log.targetName) {
+                          @if (entry.link) {
+                            <a class="font-medium hover:underline" [routerLink]="entry.link">{{ log.targetName }}</a>
+                          } @else {
+                            <span class="font-medium">{{ log.targetName }}</span>
+                          }
+                          @if (log.episodeNumber != null) {
+                            <span class="text-fg-muted">{{ ' · ' + t('episode', { number: log.episodeNumber }) }}</span>
+                          }
+                        } @else {
+                          <span class="text-fg-muted">{{
+                            t('deletedTarget', { type: t('targets.' + log.targetRef) }) }}</span>
+                        }
+                      </p>
+                      <p class="text-xs text-fg-subtle">
+                        <time [attr.datetime]="log.createdAt" [snTooltip]="(log.createdAt | dateAlt:'PPpp') ?? ''">{{
+                          log.createdAt | distanceDate }}</time>
+                        <span>{{ ' · ' + t('targets.' + log.targetRef) }}</span>
+                      </p>
+                    </div>
+                    @if (entry.changes.length) {
+                      <button snButton type="button" variant="text" color="secondary" size="xs"
+                        [icon]="open ? 'expand_less' : 'expand_more'" [attr.aria-expanded]="open"
+                        [attr.aria-controls]="'log-' + log._id" (click)="toggle(log._id)">{{
+                        t('changes', { count: entry.changes.length }) }}
+                      </button>
+                    }
+                  </div>
+                  @if (open) {
+                    <div class="mt-2 overflow-x-auto pl-11" [id]="'log-' + log._id">
+                      <table class="w-full text-left text-sm">
+                        <thead class="text-xs text-fg-subtle">
+                          <tr>
+                            <th class="py-1 pr-4 font-medium" scope="col">{{ t('field') }}</th>
+                            <th class="py-1 pr-4 font-medium" scope="col">{{ t('before') }}</th>
+                            <th class="py-1 font-medium" scope="col">{{ t('after') }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (change of entry.changes; track $index) {
+                            <tr class="border-t border-white/5 align-top">
+                              <th class="py-1.5 pr-4 font-mono text-xs font-normal text-fg-muted" scope="row">{{
+                                change.key }}</th>
+                              <td class="py-1.5 pr-4 break-all text-fg-muted">
+                                @if (change.oldValue !== null) { {{ change.oldValue }} } @else {
+                                  <span class="text-fg-subtle">{{ t('none') }}</span>
+                                }
+                              </td>
+                              <td class="py-1.5 break-all">
+                                @if (change.newValue !== null) { {{ change.newValue }} } @else {
+                                  <span class="text-fg-subtle">{{ t('none') }}</span>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                </li>
+              }
+            </ol>
+          </section>
+        } @empty {
+          @if (!loading()) {
+            <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <i class="ms ms-history ms-icon-lg text-fg-subtle" aria-hidden="true"></i>
+              <p class="font-medium">{{ t('emptyTitle') }}</p>
+              <p class="max-w-sm text-sm text-fg-muted">{{
+                t(category() || actor() ? 'emptyFiltered' : 'emptyText') }}</p>
+            </div>
+          }
+        }
+
+        @if (loading()) {
+          <div class="grid place-items-center py-6">
+            <sn-progress-spinner [size]="28" [ariaLabel]="t('loadingAriaLabel')"></sn-progress-spinner>
+          </div>
+        } @else if (failed()) {
+          <p class="py-4 text-center text-sm text-sn-error">
+            {{ t('moreFailed') }}
+            <button snButton type="button" variant="text" size="sm" (click)="load()">{{ t('retry') }}</button>
+          </p>
+        } @else if (nextPageToken()) {
+          <button snButton type="button" variant="text" color="secondary" size="sm" class="mt-2 w-full"
+            (click)="load()">{{ t('more') }}</button>
+        }
+      </div>
+    }
+  </div>
+</ng-container>

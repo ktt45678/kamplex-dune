@@ -1,58 +1,70 @@
 // Icon font
 :root {
-  --sn-icon-font-family: 'Material Symbols Outlined';
+  --sn-icon-font-family: 'Material Symbols Rounded';
 }
 
 [data-theme='kamplex'] {
+  color-scheme: dark;
   --sn-backdrop-filter: none;
 
-  // Body font
-  --sn-font-ui: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --sn-font-display: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sn-font-ui: 'Inter Variable', 'M PLUS 2 Variable', system-ui, 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+  --sn-font-display: 'Noto Sans Variable', 'M PLUS 2 Variable', 'Inter Variable', system-ui, sans-serif;
+  --sn-font-weight-regular: 400;
+  --sn-font-weight-medium: 500;
+  --sn-font-weight-semibold: 600;
+  --sn-font-weight-bold: 700;
 
-  --sn-radius-md: 0.25rem;
-  --sn-radius-tile: 0.25rem;
+  --kp-surface-1: #121212;
+  --kp-surface-2: #1a1a1a;
+  --kp-surface-3: #242424;
+  --kp-surface-4: #2f2f2f;
+  --kp-link: #58a6ff;
+  --kp-focus: #6b86d9;
+  --kp-focus-ring: 0 0 0 2px var(--sn-surface-canvas), 0 0 0 4px var(--kp-focus);
+  --kp-rating: #f4b740;
 
-  // 47px tall; the 1px border comes out of the padding
-  --sn-button-line-height: 1.5;
-  --sn-button-border-radius: 0.25rem;
-  --sn-button-font-size-md: 1rem;
-  --sn-button-horizontal-padding-md: 1rem;
-  --sn-button-vertical-padding-md: 0.65rem;
-  --sn-button-font-size-sm: 0.875rem;
+  --sn-radius-sm: 6px;
+  --sn-radius-md: 8px;
+  --sn-radius-lg: 12px;
+  --sn-radius-tile: 8px;
+  --sn-radius-pill: 999px;
+
+  --sn-button-line-height: 1.25;
+  --sn-button-border-radius: var(--sn-input-border-radius);
+  --sn-button-font-size-md: 0.875rem;
+  --sn-button-horizontal-padding-md: 1.125rem;
+  --sn-button-vertical-padding-md: 0.5rem;
+  --sn-button-font-size-sm: 0.8125rem;
   --sn-button-horizontal-padding-sm: 0.875rem;
-  --sn-button-vertical-padding-sm: calc(0.625rem - 1px);
-  // Button height comes from padding, not from the taller inputs
-  --sn-button-min-height-sm: 0;
-  --sn-button-min-height-md: 0;
-  --sn-button-icon-size-sm: 1.25rem;
-  --sn-button-icon-size-md: 1.5rem;
-  --sn-icon-button-icon-size-xs: 1.25rem;
+  --sn-button-vertical-padding-sm: 0.375rem;
+  --sn-button-min-height-sm: 2rem;
+  --sn-button-min-height-md: 2.5rem;
+  --sn-button-min-height-lg: 3rem;
+  --sn-button-icon-size-sm: 1.125rem;
+  --sn-button-icon-size-md: 1.25rem;
+  --sn-icon-button-icon-size-xs: 1.125rem;
   --sn-icon-button-icon-size-sm: 1.25rem;
   --sn-control-height-sm: 2.5rem;
 
-  // Primary
-  --sn-color-primary: #526ED3;
-  --sn-color-primary-hover: #6B86D9;
-  --sn-color-primary-active: #7A93DD;
+  --sn-color-primary: #6b86d9;
+  --sn-color-primary-hover: #7a93dd;
+  --sn-color-primary-active: #8ea3e3;
   --sn-color-primary-border: var(--sn-color-primary-hover);
-  --sn-color-primary-focus: var(--sn-color-primary-active);
+  --sn-color-primary-focus: var(--kp-focus);
   --sn-color-primary-soft: rgba(82, 110, 211, 0.16);
-  --sn-color-primary-solid: #526ED3;
-  --sn-color-primary-solid-hover: #6C86E2;
+  --sn-color-primary-solid: #526ed3;
+  --sn-color-primary-solid-hover: #4862c4;
   --sn-color-primary-solid-active: #314692;
 
-  // Secondary
   --sn-color-secondary: rgb(174, 188, 204);
   --sn-color-secondary-hover: rgb(193, 205, 218);
   --sn-color-secondary-active: rgb(215, 224, 234);
   --sn-color-secondary-border: var(--sn-color-secondary-hover);
   --sn-color-secondary-focus: var(--sn-color-secondary-active);
-  --sn-color-secondary-soft: rgba(174, 188, 204, 0.16);
-  // Solid
-  --sn-color-secondary-solid: #464646;
-  --sn-color-secondary-solid-hover: #575757;
-  --sn-color-secondary-solid-active: #7A7A7A;
+  --sn-color-secondary-soft: rgba(255, 255, 255, 0.08);
+  --sn-color-secondary-solid: #393939;
+  --sn-color-secondary-solid-hover: #464646;
+  --sn-color-secondary-solid-active: #575757;
 
   // Success
   --sn-color-success: rgb(112, 211, 157);
@@ -61,9 +73,8 @@
   --sn-color-success-border: var(--sn-color-success-hover);
   --sn-color-success-focus: var(--sn-color-success-active);
   --sn-color-success-soft: rgba(112, 211, 157, 0.16);
-  // Solid
-  --sn-color-success-solid: #268C40;
-  --sn-color-success-solid-hover: #2CA049;
+  --sn-color-success-solid: #268c40;
+  --sn-color-success-solid-hover: #2ca049;
   --sn-color-success-solid-active: #217837;
 
   // Error
@@ -73,10 +84,9 @@
   --sn-color-error-border: var(--sn-color-error-hover);
   --sn-color-error-focus: var(--sn-color-error-active);
   --sn-color-error-soft: rgba(244, 68, 53, 0.16);
-  // Solid
-  --sn-color-error-solid: #EF4444;
-  --sn-color-error-solid-hover: #C62828;
-  --sn-color-error-solid-active: #C62828;
+  --sn-color-error-solid: #dc2f2f;
+  --sn-color-error-solid-hover: #c62828;
+  --sn-color-error-solid-active: #b02222;
   --sn-color-invalid: var(--sn-color-error);
 
   // Warning
@@ -90,54 +100,56 @@
   --sn-color-warning-solid-hover: rgb(119, 78, 0);
   --sn-color-warning-solid-active: rgb(94, 61, 0);
 
-  --sn-color-info: #9750DD;
-  --sn-color-info-hover: #A971E4;
-  --sn-color-info-active: #BB8FEA;
+  --sn-color-info: #a971e4;
+  --sn-color-info-hover: #bb8fea;
+  --sn-color-info-active: #cba9ef;
   --sn-color-info-border: var(--sn-color-info-hover);
   --sn-color-info-focus: var(--sn-color-info-active);
   --sn-color-info-soft: rgba(151, 80, 221, 0.16);
-  --sn-color-info-solid: #9750DD;
-  --sn-color-info-solid-hover: #7828C8;
-  --sn-color-info-solid-active: #571D91;
+  --sn-color-info-solid: #8a45d0;
+  --sn-color-info-solid-hover: #7828c8;
+  --sn-color-info-solid-active: #571d91;
 
-  // Text
+  // Text. Muted and subtle are bright enough for small text to pass AA on the canvas
   --sn-text: rgba(255, 255, 255, 0.87);
-  --sn-text-muted: rgba(255, 255, 255, 0.60);
-  --sn-text-subtle: rgba(255, 255, 255, 0.38);
-  --sn-text-inverse: rgb(17, 24, 39);
+  --sn-text-muted: rgba(255, 255, 255, 0.64);
+  --sn-text-subtle: rgba(255, 255, 255, 0.5);
+  --sn-text-inverse: #080808;
   --sn-text-disabled: rgba(255, 255, 255, 0.38);
   --sn-text-on-primary: #ffffff;
-  --sn-text-on-primary-soft: var(--sn-color-primary);
-  --sn-text-on-secondary: var(--sn-text-on-primary);
-  --sn-text-on-secondary-soft: var(--sn-color-secondary);
-  --sn-text-on-success: var(--sn-text-on-primary);
+  --sn-text-on-primary-soft: var(--sn-color-primary-active);
+  --sn-text-on-secondary: #ffffff;
+  --sn-text-on-secondary-soft: var(--sn-text);
+  --sn-text-on-success: #ffffff;
   --sn-text-on-success-soft: var(--sn-color-success);
-  --sn-text-on-error: var(--sn-text-on-primary);
+  --sn-text-on-error: #ffffff;
   --sn-text-on-error-soft: var(--sn-color-error);
-  --sn-text-on-warning: var(--sn-text-on-primary);
+  --sn-text-on-warning: #ffffff;
   --sn-text-on-warning-soft: var(--sn-color-warning);
-  --sn-text-on-info: var(--sn-text-on-primary);
+  --sn-text-on-info: #ffffff;
   --sn-text-on-info-soft: var(--sn-color-info);
 
   // Surfaces
-  --sn-surface-canvas: #111111;
-  --sn-surface-panel: #1e1e1e;
-  --sn-surface-elevated: #262626;
-  --sn-surface-glass: rgba(30, 30, 30, 0.70);
-  --sn-surface-hover: hsla(0, 0%, 100%, 0.04);
-  --sn-surface-overlay: rgba(0, 0, 0, 0.32);
-  --sn-surface-grid: #1a1a1a;
-  --sn-surface-tile: #2b2b2b;
-  --sn-surface-tile-active: #333333;
-  --sn-surface-tile-editing: rgba(82, 110, 211, 0.16);
+  --sn-surface-canvas: #080808;
+  --sn-surface-panel: var(--kp-surface-1);
+  --sn-surface-elevated: var(--kp-surface-2);
+  --sn-surface-glass: color-mix(in oklab, var(--kp-surface-2) 80%, transparent);
+  --sn-surface-hover: rgba(255, 255, 255, 0.05);
+  --sn-surface-overlay: rgba(6, 7, 9, 0.72);
+  --sn-surface-grid: var(--kp-surface-1);
+  --sn-surface-tile: var(--kp-surface-2);
+  --sn-surface-tile-active: var(--kp-surface-4);
+  --sn-surface-tile-editing: var(--sn-color-primary-soft);
+  --sn-selected-bg: var(--kp-surface-4);
+  --sn-selected-text: var(--sn-text);
 
-  // Borders
-  --sn-border: hsla(0, 0%, 100%, 0.12);
-  --sn-border-subtle: hsla(0, 0%, 100%, 0.08);
-  --sn-border-strong: hsla(0, 0%, 100%, 0.20);
-  --sn-border-focus: var(--sn-color-primary);
+  // No container borders. They stay 1px wide but invisible to keep sizes from shifting
+  --sn-border: transparent;
+  --sn-border-subtle: transparent;
+  --sn-border-strong: rgba(255, 255, 255, 0.16);
+  --sn-border-focus: var(--kp-focus);
   --sn-border-invalid: var(--sn-color-error);
-  --sn-control-border: hsla(0, 0%, 100%, 0.20);
+  --sn-control-border: transparent;
 
   // Focus ring
   --sn-focus-ring-style: outline;
@@ -145,25 +157,26 @@
   --sn-focus-ring-offset: 2px;
   --sn-focus-ring-applied-offset: var(--sn-focus-ring-offset);
   --sn-focus-ring-inset-offset: calc(-1 * var(--sn-focus-ring-width));
-  --sn-focus-ring-color: rgba(82, 110, 211, 0.6);
+  --sn-focus-ring-color: var(--kp-focus);
 
-  // Inputs use the panel surface, not the canvas
-  --sn-input-bg: #1e1e1e;
-  --sn-input-border-radius: 0.25rem;
-  --sn-input-border: rgba(255, 255, 255, 0.3);
-  --sn-input-placeholder: rgba(255, 255, 255, 0.6);
-  --sn-input-font-size-md: 1rem;
-  --sn-input-spacing-md: 1rem;
-  --sn-input-min-height-md: 3.625rem;
+  --sn-input-bg: var(--kp-surface-2);
+  --sn-input-border-radius: var(--sn-radius-md);
+  --sn-input-border: rgba(255, 255, 255, 0.08);
+  --sn-input-hover-border: var(--sn-border-strong);
+  --sn-input-group-addon-border: var(--sn-input-border);
+  --sn-input-placeholder: var(--sn-text-subtle);
+  --sn-input-font-size-md: 0.9375rem;
+  --sn-input-spacing-md: 0.875rem;
+  --sn-input-min-height-md: 2.75rem;
   --sn-input-font-size-sm: 0.875rem;
-  --sn-input-spacing-sm: 0.875rem;
-  --sn-input-min-height-sm: 3.1875rem;
-  --sn-input-font-size-xs: 0.875rem;
-  --sn-input-spacing-xs: 0.875rem;
-  --sn-input-min-height-xs: 2.6875rem;
-  --sn-input-focus-shadow: inset 0 0 0 1px var(--sn-input-focus-shadow-color);
+  --sn-input-spacing-sm: 0.75rem;
+  --sn-input-min-height-sm: 2.5rem;
+  --sn-input-font-size-xs: 0.8125rem;
+  --sn-input-spacing-xs: 0.625rem;
+  --sn-input-min-height-xs: 2.25rem;
+  --sn-input-focus-shadow: inset 0 0 0 1px var(--kp-focus);
   --sn-input-focus-shadow-transition: var(--sn-motion-slow, 0.2s ease-in-out);
-  --sn-input-number-stepper-width: 3rem;
+  --sn-input-number-stepper-width: 2.75rem;
 
   --sn-form-field-subscript-padding-x: 0;
   --sn-form-field-subscript-gap: 0.5rem;
@@ -171,49 +184,49 @@
   --sn-form-field-error-font-weight: 500;
 
   // Disabled
-  --sn-disabled-bg: hsla(0, 0%, 100%, 0.04);
-  --sn-disabled-border: hsla(0, 0%, 100%, 0.12);
+  --sn-disabled-bg: rgba(255, 255, 255, 0.04);
+  --sn-disabled-border: transparent;
   --sn-disabled-opacity: 0.5;
-  --sn-disabled-text: rgba(255, 255, 255, 0.38);
+  --sn-disabled-text: var(--sn-text-disabled);
 
   // Scrollbar
-  --sn-scrollbar-size: 4px;
-  --sn-scrollbar-thumb: #646464;
-  --sn-scrollbar-thumb-hover: #888888;
+  --sn-scrollbar-size: 6px;
+  --sn-scrollbar-thumb: var(--kp-surface-4);
+  --sn-scrollbar-thumb-hover: #575757;
   --sn-scrollbar-track: transparent;
 
-  // Overlay panels
-  --sn-dialog-bg: var(--sn-surface-elevated);
+  --sn-shadow-overlay: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --sn-shadow-modal: var(--sn-shadow-overlay);
+  --sn-dialog-bg: var(--kp-surface-1);
   --sn-dialog-header-border: none;
   --sn-dialog-footer-border: none;
   --sn-dialog-close-size: 2.5rem;
   --sn-dialog-close-radius: var(--sn-radius-pill);
-  --sn-dialog-header-padding: 0.5rem 1.5rem;
-  --sn-dialog-border-radius: 0.25rem;
-  --sn-dialog-fullscreen-border-radius: 0.25rem;
-  --sn-dialog-title-font-weight: 500;
-  --sn-dialog-body-font-size: 1rem;
+  --sn-dialog-header-padding: 1rem 1.5rem 0.5rem;
+  --sn-dialog-border-radius: 16px;
+  --sn-dialog-fullscreen-border-radius: 0;
+  --sn-dialog-title-font-weight: 700;
+  --sn-dialog-body-font-size: 0.9375rem;
   --sn-dialog-body-color: var(--sn-text);
   --sn-dialog-body-padding: 0 1.5rem 1.5rem;
   --sn-dialog-footer-padding: 1rem 1.5rem;
   --sn-dialog-footer-gap: 0.5rem;
   // Untitled dialogs use a -1.5rem top margin to sit beside the close button
   --sn-dialog-untitled-body-margin-top: -1.5rem;
-  --sn-drawer-bg: #262626;
+  --sn-drawer-bg: var(--kp-surface-1);
   --sn-drawer-header-padding: 1rem;
   --sn-drawer-header-border: none;
   --sn-drawer-content-padding: 0 1rem 1rem;
   --sn-drawer-title-font-size: 1rem;
   --sn-drawer-close-size: 2.5rem;
   --sn-drawer-close-radius: var(--sn-radius-pill);
-  --sn-menu-bg: var(--sn-surface-elevated);
+  --sn-menu-bg: var(--kp-surface-2);
 
-  // A select matches the input height so it lines up with an input on one row
-  --sn-select-font-size: 1rem;
-  --sn-select-padding: 1rem;
+  --sn-select-font-size: 0.9375rem;
+  --sn-select-padding: 0.5rem 0.875rem;
   --sn-select-padding-inline-end: 0.5rem;
-  --sn-select-min-height: 3.625rem;
-  --sn-select-panel-bg: var(--sn-surface-elevated);
+  --sn-select-min-height: 2.75rem;
+  --sn-select-panel-bg: var(--kp-surface-2);
 
   // Messages
   --sn-message-error-bg: color-mix(in srgb, var(--sn-color-error) 14%, var(--sn-surface-panel));
@@ -225,45 +238,51 @@
   --sn-message-warning-bg: color-mix(in srgb, var(--sn-color-warning) 14%, var(--sn-surface-panel));
   --sn-message-warning-text: color-mix(in srgb, var(--sn-text) 55%, var(--sn-color-warning) 45%);
 
-  // Read from :root
-  --sn-tooltip-bg: #444444;
-  --sn-tooltip-color: rgba(255, 255, 255, 0.87);
-  --sn-tooltip-font-size: 0.875rem;
-  --sn-tooltip-padding: 0.5rem;
+  --sn-tooltip-bg: var(--kp-surface-4);
+  --sn-tooltip-color: var(--sn-text);
+  --sn-tooltip-font-size: 0.8125rem;
+  --sn-tooltip-padding: 0.375rem 0.625rem;
 
-  // White arc, no track. Read from :root
-  --sn-progress-spinner-color: #FFFFFF;
+  --sn-progress-spinner-color: var(--sn-color-primary);
   --sn-progress-spinner-track-color: transparent;
 
-  --sn-checkbox-border-radius: 2px;
+  --sn-checkbox-border-radius: 4px;
 
   // Toggle sizes
-  --sn-toggle-track-width-sm: 2.75rem;
-  --sn-toggle-track-height-sm: 1.5rem;
+  --sn-toggle-track-width-sm: 2.5rem;
+  --sn-toggle-track-height-sm: 1.375rem;
   --sn-toggle-thumb-size-sm: 1rem;
-  --sn-toggle-track-width-md: 3rem;
-  --sn-toggle-track-height-md: 1.75rem;
-  --sn-toggle-thumb-size-md: 1.25rem;
-  --sn-toggle-thumb-offset: 0.25rem;
+  --sn-toggle-track-width-md: 2.75rem;
+  --sn-toggle-track-height-md: 1.5rem;
+  --sn-toggle-thumb-size-md: 1.125rem;
+  --sn-toggle-thumb-offset: 0.1875rem;
 
-  // Toggle and select button tokens live on the component elements
-  --kp-dark-control-bg: #2f2f2f;
-  --kp-dark-control-hover-bg: #373737;
+  --kp-dark-control-bg: var(--kp-surface-3);
+  --kp-dark-control-hover-bg: var(--kp-surface-4);
 
-  // Confirm dialog: 2rem icon, 1rem message, buttons 2.5rem below
   --sn-confirm-dialog-icon-font-size: 2rem;
   --sn-confirm-dialog-body-gap: 1rem;
   --sn-confirm-dialog-actions-gap: 0.5rem;
-  --sn-confirm-dialog-actions-margin-top: 2.5rem;
+  --sn-confirm-dialog-actions-margin-top: 1.5rem;
+
+  --sn-motion-fast: 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sn-motion-base: 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sn-motion-slow: 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    --sn-motion-fast: 0s;
+    --sn-motion-base: 0s;
+    --sn-motion-slow: 0s;
+  }
 
   .sn-table {
     --sn-table-header-bg: transparent;
-    --sn-table-header-color: rgba(255, 255, 255, 0.87);
-    --sn-table-header-sorted-color: rgba(255, 255, 255, 0.87);
+    --sn-table-header-color: var(--sn-text);
+    --sn-table-header-sorted-color: var(--sn-text);
     --sn-table-header-font-size: 1rem;
     --sn-table-header-font-weight: var(--sn-font-weight-medium);
     --sn-table-header-letter-spacing: 0;
-    --sn-table-caption-color: rgba(255, 255, 255, 0.87);
+    --sn-table-caption-color: var(--sn-text);
     --sn-table-caption-font-size: 1rem;
     --sn-table-caption-font-weight: var(--sn-font-weight-medium);
     --sn-table-caption-padding: 0.5rem 0.5rem 1rem;
@@ -278,20 +297,19 @@
 
   .sn-table-native {
     --sn-table-header-bg: transparent;
-    --sn-table-header-color: rgba(255, 255, 255, 0.87);
+    --sn-table-header-color: var(--sn-text);
     --sn-table-header-font-size: 1rem;
     --sn-table-header-font-weight: var(--sn-font-weight-medium);
     --sn-table-header-letter-spacing: 0;
     --sn-table-header-text-transform: none;
-    --sn-table-header-border: #404040;
+    --sn-table-header-border: transparent;
     --sn-table-cell-padding: 0.5rem;
-    --sn-table-cell-border: #404040;
-    --sn-table-row-hover-bg: rgba(255, 255, 255, 0.04);
+    --sn-table-cell-border: transparent;
+    --sn-table-row-hover-bg: var(--kp-surface-2);
     font-size: 1rem;
     line-height: 1.5;
   }
 
-  // Order and alignment come from the app defaults
   .sn-paginator {
     --sn-paginator-page-min-width: 3rem;
     --sn-paginator-page-height: 3rem;
@@ -299,18 +317,18 @@
     --sn-paginator-page-font-size: 1rem;
     --sn-paginator-current-font-weight: var(--sn-font-weight-regular);
     padding: 0.643rem 1rem;
-    background: var(--color-neutral-875);
+    background: var(--kp-surface-1);
     border-radius: 4px;
-    --sn-paginator-report-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-report-color: var(--sn-text-muted);
     --sn-paginator-report-font-size: 1rem;
-    --sn-paginator-page-color: rgba(255, 255, 255, 0.6);
-    --sn-paginator-nav-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-page-color: var(--sn-text-muted);
+    --sn-paginator-nav-color: var(--sn-text-muted);
     --sn-paginator-nav-icon-size: var(--sn-icon-size-sm);
     --sn-paginator-rows-trigger-height: 3rem;
     --sn-paginator-rows-trigger-padding: 0 0.75rem 0 1rem;
     --sn-paginator-rows-trigger-gap: 0.5rem;
     --sn-paginator-rows-trigger-radius: var(--sn-input-border-radius);
-    --sn-paginator-rows-trigger-icon-color: rgba(255, 255, 255, 0.6);
+    --sn-paginator-rows-trigger-icon-color: var(--sn-text-muted);
     --sn-paginator-rows-trigger-border: 1px solid var(--sn-input-border);
     --sn-paginator-rows-trigger-font-size: 1rem;
     --sn-paginator-rows-trigger-font-weight: var(--sn-font-weight-regular);
@@ -324,7 +342,6 @@
     margin-inline: 0.5rem;
   }
 
-  // First, previous, next and last are icon buttons, so size them like the page buttons
   .sn-paginator-first,
   .sn-paginator-prev,
   .sn-paginator-next,
@@ -353,39 +370,46 @@
     --sn-button-soft-active-bg: rgba(255, 255, 255, 0.18);
   }
 
+  // Ashen gives icon-only buttons the text button min-height. The KamPlex xs text height is taller than the xs icon size,
+  // so xs icon buttons would stretch into ovals. They keep their own square size
+  .sn-button.sn-button-icon-only,
+  .sn-button.sn-icon-button {
+    min-height: 0;
+  }
+
   .sn-radio-group-wrapper {
     --sn-radio-group-gap: 0.5rem;
-    --sn-radio-button-border: rgba(255, 255, 255, 0.7);
+    --sn-radio-button-border: var(--sn-text-subtle);
     --sn-radio-button-gap: 0.5rem;
     --sn-radio-button-label-size: 1rem;
     --sn-radio-button-label-color: currentColor;
   }
 
   .sn-checkbox-wrapper {
-    --sn-checkbox-border: rgba(255, 255, 255, 0.7);
+    --sn-checkbox-border: var(--sn-text-subtle);
     --sn-checkbox-gap: 0.5rem;
     --sn-checkbox-label-size: 1rem;
     --sn-checkbox-label-color: currentColor;
   }
 
   .sn-toggle-wrapper {
-    --sn-toggle-track-bg: #464646;
-    --sn-toggle-track-bg-hover: #575757;
-    --sn-toggle-track-bg-checked-hover: #6c86e2;
+    --sn-toggle-track-bg: var(--kp-surface-4);
+    --sn-toggle-track-bg-hover: #464646;
+    --sn-toggle-track-bg-checked-hover: var(--sn-color-primary-hover);
     --sn-toggle-label-size: 1rem;
     --sn-toggle-label-color: currentColor;
   }
 
   sn-slider {
     --sn-slider-track-height: 0.375rem;
-    --sn-slider-track-bg: rgba(255, 255, 255, 0.3);
+    --sn-slider-track-bg: var(--kp-surface-4);
     --sn-slider-thumb-size: 0.875rem;
   }
 
   .sn-select {
-    --sn-select-arrow-color: rgba(255, 255, 255, 0.6);
+    --sn-select-arrow-color: var(--sn-text-muted);
     --sn-select-arrow-icon-size: var(--sn-icon-size-md);
-    --sn-select-clear-color: rgba(255, 255, 255, 0.6);
+    --sn-select-clear-color: var(--sn-text-muted);
   }
 
   .sn-date-picker {
@@ -398,12 +422,12 @@
     --sn-date-picker-day-height: 2.5rem;
     --sn-date-picker-cell-height: 2.5rem;
     --sn-date-picker-nav-size: 2.5rem;
-    --sn-date-picker-primary: rgba(255, 255, 255, 0.5);
+    --sn-date-picker-primary: var(--sn-text-muted);
   }
 
   .sn-date-picker-header {
     padding: 0.25rem 0.5rem 0.75rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 0;
   }
 
   .sn-date-picker-head-btn {
@@ -414,7 +438,7 @@
 
   .sn-date-picker-nav-btn {
     border-radius: 50%;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--sn-text-muted);
   }
 
   .sn-date-picker-grid-days {
@@ -425,7 +449,7 @@
     padding: 0.5rem 0 0;
     font-size: 0.875rem;
     font-weight: var(--sn-font-weight-regular);
-    color: rgba(255, 255, 255, 0.38);
+    color: var(--sn-text-subtle);
   }
 
   .sn-date-picker-week > .sn-date-picker-cell {
@@ -444,6 +468,9 @@
     --sn-select-min-height: var(--sn-input-min-height-sm);
     --sn-select-font-size: var(--sn-input-font-size-sm);
     --sn-select-padding: 0 var(--sn-input-spacing-sm);
+    --sn-autocomplete-min-height: var(--sn-input-min-height-sm);
+    // md font size follows sm here: the multiple autocomplete field is an md input inside the wrapper
+    --sn-input-font-size-md: var(--sn-input-font-size-sm);
   }
 
   .controls-xs {
@@ -451,7 +478,6 @@
     --sn-select-font-size: var(--sn-input-font-size-xs);
     --sn-select-padding: 0 var(--sn-input-spacing-xs);
     --sn-autocomplete-min-height: var(--sn-input-min-height-xs);
-    // The multiple autocomplete field is an md input inside the wrapper.
     --sn-input-font-size-md: var(--sn-input-font-size-xs);
   }
 
@@ -470,7 +496,6 @@
     --sn-toggle-button-text-selected: var(--color-white);
   }
 
-  // Size the projected .ms icons
   .sn-toggle-button > .ms {
     font-size: var(--sn-toggle-button-icon-size);
     line-height: 1;
@@ -478,26 +503,35 @@
 
   .sn-select-button {
     --sn-select-button-min-height: 0;
-    --sn-select-button-radius: 0.25rem;
+    --sn-select-button-radius: 9999px;
     --sn-select-option-border: transparent;
-    --sn-select-option-padding-y: 0.625rem;
-    --sn-select-option-padding-x: 0.75rem;
-    --sn-select-option-bg: var(--kp-dark-control-bg);
-    --sn-select-option-color: var(--sn-text);
-    --sn-select-option-selected-bg: var(--color-neutral-925);
+    --sn-select-option-padding-y: 0.375rem;
+    --sn-select-option-padding-x: 0.875rem;
+    --sn-select-option-bg: transparent;
+    --sn-select-option-color: var(--sn-text-muted);
+    --sn-select-option-selected-bg: var(--kp-surface-4);
     --sn-select-option-selected-color: var(--sn-text);
-    --sn-select-option-hover-bg: var(--kp-dark-control-hover-bg);
-    --sn-select-option-selected-hover-bg: var(--sn-surface-elevated);
+    --sn-select-option-hover-bg: var(--kp-surface-3);
+    --sn-select-option-selected-hover-bg: var(--kp-surface-4);
 
     border-width: 0;
+    padding: 0.25rem;
+    gap: 0.125rem;
+    background-color: var(--kp-surface-2);
+  }
+
+  .sn-select-option {
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   .sn-select-option > .ms {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--sn-text-muted);
   }
 
   .sn-select-option-selected > .ms {
-    color: #ffffff;
+    color: var(--sn-text);
   }
 
   .sn-menu-panel {
@@ -532,7 +566,7 @@
   }
 
   .sn-chip {
-    --sn-chip-bg: rgba(255, 255, 255, 0.12);
+    --sn-chip-bg: var(--kp-surface-3);
     --sn-chip-border-width: 0;
     --sn-chip-padding: 0.25rem 0.75rem;
     --sn-chip-gap: 0.5rem;
@@ -545,15 +579,22 @@
     --sn-chip-remove-opacity: 1;
   }
 
+  // Padding stays under the min-height to keep an empty field at 44px, like a plain input
   .sn-autocomplete-multiple {
     --sn-autocomplete-padding: 0.25rem 0.5rem;
-    --sn-autocomplete-input-padding: 0.5rem 0.25rem;
+    --sn-autocomplete-input-padding: 0.3125rem 0.25rem;
     --sn-autocomplete-gap: 0.5rem;
     --sn-autocomplete-summary-bg: color-mix(in srgb, var(--sn-color-primary) 16%, transparent);
     --sn-autocomplete-summary-color: var(--sn-color-primary);
-    --sn-autocomplete-summary-padding: 0.5rem 1rem;
+    --sn-autocomplete-summary-padding: 0.25rem 0.75rem;
     --sn-autocomplete-summary-radius: var(--sn-radius-md);
     --sn-autocomplete-summary-font-size: 1rem;
+  }
+
+  .controls-sm .sn-autocomplete-multiple {
+    --sn-autocomplete-input-padding: 0.25rem;
+    --sn-autocomplete-summary-padding: 0.25rem 0.75rem;
+    --sn-autocomplete-summary-font-size: 0.875rem;
   }
 
   .sn-autocomplete-multiple.autocomplete-xs {
@@ -563,11 +604,11 @@
     --sn-autocomplete-summary-font-size: 0.875rem;
   }
 
-  // Panels are xs (41px rows) or sm (49px rows). xs is the default
+  // Panels are xs (41px rows) or sm (49px rows). Default to xs
   :is(.sn-select-panel, .sn-autocomplete-overlay-panel) {
     --sn-select-font-size: 0.875rem;
     --sn-select-option-padding: 0.625rem 0.875rem;
-    --sn-select-panel-max-height: 12.5rem;
+    --sn-select-panel-max-height: 18.75rem;
   }
 
   .sn-autocomplete-overlay-panel {
@@ -581,14 +622,14 @@
   .sn-autocomplete-overlay-panel {
     --sn-autocomplete-empty-padding: 1rem;
     --sn-autocomplete-empty-font-size: 1rem;
-    --sn-autocomplete-empty-color: rgba(255, 255, 255, 0.87);
+    --sn-autocomplete-empty-color: var(--sn-text);
   }
 
   .sn-tabs {
-    --sn-tabs-border-color: rgba(255, 255, 255, 0.12);
+    --sn-tabs-border-color: transparent;
     --sn-tabs-panel-padding: 1rem;
     --sn-tabs-panel-font-size: 1em;
-    --sn-tabs-panel-color: rgba(255, 255, 255, 0.87);
+    --sn-tabs-panel-color: var(--sn-text);
   }
 
   .sn-tabs-list {
@@ -597,7 +638,7 @@
 
   .sn-tab-button {
     --sn-tab-button-padding: 1rem 1.5rem;
-    --sn-tab-button-color: rgba(255, 255, 255, 0.6);
+    --sn-tab-button-color: var(--sn-text-muted);
     --sn-tab-button-font-size: 1em;
     --sn-tab-button-selected-font-weight: var(--sn-font-weight-medium);
     line-height: 1;
@@ -608,15 +649,15 @@
   }
 
   .sn-tab-nav {
-    --sn-tab-nav-border-color: rgba(255, 255, 255, 0.12);
+    --sn-tab-nav-border-color: transparent;
     --sn-tab-nav-gap: 0;
     --sn-tab-nav-scroll-btn-icon-size: 24px;
   }
 
   .sn-tab-link {
     --sn-tab-link-padding: 0 1.5rem;
-    --sn-tab-link-color: rgba(255, 255, 255, 0.6);
-    --sn-tab-link-hover-color: rgba(255, 255, 255, 0.87);
+    --sn-tab-link-color: var(--sn-text-muted);
+    --sn-tab-link-hover-color: var(--sn-text);
     --sn-tab-link-font-size: 1rem;
     --sn-tab-link-active-font-weight: var(--sn-font-weight-medium);
     height: 3rem;
@@ -627,19 +668,19 @@
   }
 
   .sn-tab-nav-vertical {
-    --sn-tab-nav-vertical-bg: var(--color-neutral-850);
+    --sn-tab-nav-vertical-bg: var(--kp-surface-1);
     --sn-tab-nav-vertical-radius: 6px;
   }
 
   .sn-tab-nav-vertical .sn-tab-link {
     --sn-tab-link-padding: 0.75rem 1rem;
-    --sn-tab-link-color: rgba(255, 255, 255, 0.87);
-    --sn-tab-link-hover-color: rgba(255, 255, 255, 0.87);
-    --sn-tab-link-active-color: rgba(255, 255, 255, 0.87);
+    --sn-tab-link-color: var(--sn-text);
+    --sn-tab-link-hover-color: var(--sn-text);
+    --sn-tab-link-active-color: var(--sn-text);
     --sn-tab-link-font-weight: var(--sn-font-weight-regular);
     --sn-tab-link-active-font-weight: var(--sn-font-weight-regular);
-    --sn-tab-link-hover-bg: rgba(255, 255, 255, 0.04);
-    --sn-tab-link-active-bg: rgba(255, 255, 255, 0.12);
+    --sn-tab-link-hover-bg: var(--kp-surface-2);
+    --sn-tab-link-active-bg: var(--kp-surface-3);
     height: auto;
     line-height: 1.5rem;
   }
@@ -696,27 +737,27 @@
   }
 
   .sn-toast-item--info {
-    --sn-toast-bg: #b3e5fc;
-    --sn-toast-text-color: #01579b;
-    --sn-toast-accent: #0288d1;
+    --sn-toast-bg: var(--kp-surface-3);
+    --sn-toast-text-color: var(--sn-text);
+    --sn-toast-accent: var(--kp-link);
   }
 
   .sn-toast-item--success {
-    --sn-toast-bg: #c8e6c9;
-    --sn-toast-text-color: #1b5e20;
-    --sn-toast-accent: #388e3c;
+    --sn-toast-bg: var(--kp-surface-3);
+    --sn-toast-text-color: var(--sn-text);
+    --sn-toast-accent: var(--sn-color-success);
   }
 
   .sn-toast-item--warning {
-    --sn-toast-bg: #ffecb3;
-    --sn-toast-text-color: #7f6003;
-    --sn-toast-accent: #f9a825;
+    --sn-toast-bg: var(--kp-surface-3);
+    --sn-toast-text-color: var(--sn-text);
+    --sn-toast-accent: var(--sn-color-warning);
   }
 
   .sn-toast-item--error {
-    --sn-toast-bg: #ffcdd2;
-    --sn-toast-text-color: #b71c1c;
-    --sn-toast-accent: #d32f2f;
+    --sn-toast-bg: var(--kp-surface-3);
+    --sn-toast-text-color: var(--sn-text);
+    --sn-toast-accent: var(--sn-color-error);
   }
 
   @media (max-width: 640px) {
@@ -739,7 +780,6 @@
   }
 }
 
-// Fill nested icons too
 .ms-fill {
   --sn-icon-fill: 1;
 }

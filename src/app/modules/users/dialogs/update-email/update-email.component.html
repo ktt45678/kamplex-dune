@@ -1,7 +1,6 @@
 <ng-container *transloco="let t">
   <div>
-    <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('users.updateEmail.formHeader') }}
-    </h3>
+    <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('users.updateEmail.formHeader') }}</h3>
     @if (!updatedEmail) {
       <form id="update-email-form" [formGroup]="updateEmailForm" formHandler (ngSubmit)="onUpdateEmailFormSubmit()">
         <label for="email" class="inline-block text-base font-medium mb-1.5">{{
@@ -18,13 +17,13 @@
             aria-describedby="current-password-error" snInputText>
           <sn-error>{{ updateEmailForm.controls.currentPassword.errors | firstErrorKey:'updateEmail':'currentPassword' }}</sn-error>
         </sn-form-field>
-        <p class="text-gray-400 flex text-sm mt-2">
+        <p class="text-fg-muted flex text-sm mt-2">
           <span>*</span>
           <span class="ml-1">{{ t('users.updateEmail.emailNote') }}</span>
         </p>
       </form>
     } @else {
-      <div class="text-center text-white">
+      <div class="text-center text-fg">
         <i class="ms ms-mail ms-opsz-xl text-6xl"></i>
         <p class="text-xl font-medium">{{ t('users.updateEmail.successMessageSummary') }}</p>
         <p>{{ t('users.updateEmail.successMessageDetail') }}</p>
@@ -33,13 +32,13 @@
   </div>
   <div snDialogFooter>
     @if (!updatedEmail) {
-      <button snButton type="button" (click)="onUpdateEmailFormCancel()" variant="text" color="none"
-        size="sm">{{ t('users.updateEmail.cancel') }}</button>
-      <button snButton type="submit" form="update-email-form" [disabled]="updateEmailForm.disabled"
-        size="sm">{{ t('users.updateEmail.submit') }}</button>
+      <button snButton type="button" (click)="onUpdateEmailFormCancel()" variant="text" color="none">{{
+        t('users.updateEmail.cancel') }}</button>
+      <button snButton type="submit" form="update-email-form" [disabled]="updateEmailForm.disabled">{{
+        t('users.updateEmail.submit') }}</button>
     } @else {
-      <button snButton type="button" (click)="onClose()" variant="text" color="none"
-        size="sm">{{ t('users.updateEmail.close') }}</button>
+      <button snButton type="button" (click)="onClose()" variant="text" color="none">{{
+        t('users.updateEmail.close') }}</button>
     }
   </div>
 </ng-container>

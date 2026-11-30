@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; prefix: 'admin.roleMembers'">
+  <div class="mb-4 pr-10">
+    <div class="flex items-center gap-3">
+      <span class="size-3 shrink-0 rounded-full bg-fg-subtle" [style.background-color]="color"
+        aria-hidden="true"></span>
+      <h2 class="min-w-0 truncate text-xl font-bold text-fg">{{ t('title', { name: data.role.name }) }}</h2>
+    </div>
+    <p class="mt-0.5 pl-6 text-sm text-fg-muted tabular-nums">{{ t('count', { count: total() }) }}</p>
+  </div>
+
+  @if (data.canEdit) {
+    <div class="mb-4">
+      <label class="mb-1.5 block text-sm font-medium" for="role-member-add">{{ t('add') }}</label>
+      <app-user-picker id="role-member-add" [exclude]="memberIds()" [placeholder]="t('addPlaceholder')"
+        (picked)="add($event)"></app-user-picker>
+    </div>
+  } @else {
+    <p class="mb-4 flex gap-2 rounded-md bg-surface-3 p-3 text-sm text-fg-muted" role="note">
+      <i class="ms ms-lock ms-icon-sm shrink-0" aria-hidden="true"></i>
+      <span>{{ t('locked') }}</span>
+    </p>
+  }
+
+  <span class="relative mb-2 flex items-center">
+    <i class="ms ms-search pointer-events-none absolute left-3 z-1 text-fg-muted" aria-hidden="true"></i>
+    <input snInputText class="w-full pl-10" type="search" size="sm" [placeholder]="t('search')"
+      [attr.aria-label]="t('search')" (input)="onSearch($any($event).target.value)">
+  </span>
+
+  @if (failed()) {
+    <app-error-state (retry)="load(true)"></app-error-state>
+  } @else {
+    <ul class="sn-scrollbar -mx-2 max-h-96 overflow-y-auto" [attr.aria-busy]="loading()">
+      @for (user of memberRows(); track user._id) {
+        <li class="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-surface-3">
+          <app-user-avatar class="size-8" [user]="user"></app-user-avatar>
+          <a class="min-w-0 grow truncate hover:underline" [routerLink]="['/users', user._id]" (click)="close()">
+            {{ user.nickname || user.username }}
+            @if (user.nickname) {
+              <span class="text-sm text-fg-muted">&#64;{{ user.username }}</span>
+            }
+          </a>
+          @if (user.banned) {
+            <span class="shrink-0 text-xs text-sn-error">{{ t('banned') }}</span>
+          }
+          @if (data.canEdit) {
+            <button snButton type="button" icon="person_remove" variant="text" color="secondary" size="sm" shape="pill"
+              iconOnly [loading]="user.busy" [snTooltip]="t('remove')"
+              [attr.aria-label]="t('removeUserAriaLabel', { name: user.username })" (click)="remove(user)"></button>
+          }
+        </li>
+      } @empty {
+        @if (!loading()) {
+          <li class="px-2 py-8 text-center text-sm text-fg-muted">{{ t('empty') }}</li>
+        }
+      }
+    </ul>
+    @if (loading()) {
+      <div class="grid place-items-center py-4">
+        <sn-progress-spinner [size]="24" [ariaLabel]="t('loadingAriaLabel')"></sn-progress-spinner>
+      </div>
+    } @else if (hasMore()) {
+      <button snButton type="button" variant="text" color="secondary" size="sm" class="mt-2 w-full" (click)="load()">{{
+        t('more') }}</button>
+    }
+  }
+
+  <div class="mt-6 flex justify-end">
+    <button snButton type="button" color="secondary" (click)="close()">{{ t('done') }}</button>
+  </div>
+</ng-container>

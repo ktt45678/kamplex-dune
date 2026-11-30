@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; loadingTpl: loadingSpinner">
   <div class="absolute right-5 top-2 z-50">
     <button type="button" role="button" snButton icon="close" class="ml-auto" (click)="closeDialog()" size="lg"
-      shape="pill" iconOnly color="secondary" variant="text" aria-label="Close dialog">
+      shape="pill" iconOnly color="secondary" variant="text" [attr.aria-label]="t('admin.aria.closeDialog')">
     </button>
   </div>
   @if (episode) {
@@ -10,13 +10,13 @@
         menuSpacingX="2rem" menuSpacingY="2rem" panelStyleClass="max-w-8xl mx-auto my-8"
         contentStyleClass="ml-6 mr-6 md:ml-0">
         <!--General info-->
-        <ng-template appTabPanel [label]="t('admin.configureEpisode.general')" id="general" [separator]="true">
-          <p class="text-white font-semibold text-xl">{{ t('admin.configureEpisode.general') }}</p>
+        <ng-template appTabPanel [label]="t('admin.configureEpisode.general')" id="general">
+          <p class="text-fg font-semibold text-xl">{{ t('admin.configureEpisode.general') }}</p>
           <div class="mt-4 mb-24">
             <form id="update-episode-form" [formGroup]="updateEpisodeForm" formHandler
               (ngSubmit)="onUpdateEpisodeFormSubmit()">
               <div class="flex flex-wrap">
-                <div class="flex flex-wrap w-full md:w-4/5">
+                <div class="flex flex-wrap w-full">
                   <div class="w-full md:w-1/2">
                     <label for="episode-number" class="inline-block text-base font-medium mb-1.5">{{
                     t('admin.updateEpisode.episodeNumber') }}</label>
@@ -49,50 +49,6 @@
                         [placeholder]="t('admin.updateEpisode.namePlaceholder')" snInputText>
                       <sn-error>{{ updateEpisodeForm.controls.name.errors | firstErrorKey:'updateEpisode':'name' }}</sn-error>
                     </sn-form-field>
-                  </div>
-                </div>
-                <div class="w-full md:w-1/5 md:pl-4">
-                  <p class="text-white text-base font-medium text-center">{{ t('admin.episode.still') }}</p>
-                  <div class="aspect-w-16 aspect-h-9 rounded-xl overflow-hidden mt-2">
-                    @if (!stillPreviewName) {
-                      @if (episode.thumbnailStillUrl) {
-                        <img class="object-cover" [lazyLoad]="episode.thumbnailStillUrl"
-                          [defaultImage]="episode.stillPlaceholder | thumbhashUrl" [alt]="episode.name"
-                          errorImage="assets/images/episode-image-error-md.png">
-                      } @else {
-                        <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
-                          [alt]="episode.name">
-                      }
-                    } @else {
-                      @if (stillPreviewUri) {
-                        <img class="object-cover" [src]="stillPreviewUri">
-                      }
-                    }
-                  </div>
-                  <!--Upload and delete the still frame-->
-                  <div class="flex mt-2">
-                    <div class="mx-auto">
-                      @if (!stillPreviewName) {
-                        <input #inputUploadPoster hidden="true" type="file" id="file-upload-still"
-                          onclick="this.value = null" (change)="onInputStillChange($event)" accept=".jpg, .jpeg, .png"
-                          aria-label="Upload a poster" />
-                        <button snButton type="button" icon="upload" (click)="inputUploadPoster.click()" shape="pill"
-                          size="lg" iconOnly variant="text">
-                        </button>
-                        <button snButton type="button" icon="delete" (click)="deleteStill($event)" class="ml-1"
-                          [disabled]="!episode.stillUrl" shape="pill" size="lg" iconOnly variant="text" color="error">
-                        </button>
-                      } @else {
-                        <!--Save and cancel still upload-->
-                        <div class="mx-auto">
-                          <button snButton type="button" (click)="onUpdateStillSubmit()" [disabled]="isUpdatingStill"
-                            size="sm">{{ t('admin.configureEpisode.saveImage') }}</button>
-                          <button snButton type="button" class="ml-1" (click)="onUpdateStillCancel()"
-                            [disabled]="isUpdatingStill" size="sm" color="secondary"
-                            variant="text">{{ t('admin.configureEpisode.cancelUploadImage') }}</button>
-                        </div>
-                      }
-                    </div>
                   </div>
                 </div>
               </div>
@@ -146,35 +102,84 @@
           </div>
         </ng-template>
         <ng-template appPanelToast tabId="general"
-          styleClass="bg-neutral-850/80 bottom-4 left-2 right-2 sm:left-8 sm:right-8 rounded-md z-[111]"
+          styleClass="bg-surface-2/80 bottom-4 left-2 right-2 sm:left-8 sm:right-8 rounded-md z-overlay-raised"
           [visible]="updateEpisodeFormChanged">
           <div class="flex flex-wrap gap-y-2 mx-4 my-2 items-center">
-            <p class="text-white font-medium max-sm:w-full">{{ t('admin.configureEpisode.unsavedChanges') }}</p>
+            <p class="text-fg font-medium max-sm:w-full">{{ t('admin.configureEpisode.unsavedChanges') }}</p>
             <div class="ml-auto whitespace-nowrap">
               <button snButton type="button" (click)="onUpdateEpisodeFormReset()"
-                [disabled]="updateEpisodeForm.disabled" variant="text" color="secondary"
-                size="sm">{{ t('admin.updateEpisode.cancel') }}</button>
+                [disabled]="updateEpisodeForm.disabled" variant="text" color="secondary">{{
+                t('admin.updateEpisode.cancel') }}</button>
               <button snButton type="submit" form="update-episode-form" class="ml-1"
-                [disabled]="updateEpisodeForm.disabled" color="success"
-                size="sm">{{ t('admin.updateEpisode.submit') }}</button>
+                [disabled]="updateEpisodeForm.disabled" color="success">{{ t('admin.updateEpisode.submit') }}</button>
             </div>
+          </div>
+        </ng-template>
+        <!--Images-->
+        <ng-template appTabPanel [label]="t('admin.configureEpisode.images')" [separator]="true">
+          <p class="text-fg font-semibold text-xl">{{ t('admin.configureEpisode.images') }}</p>
+          <div class="mt-3 mb-24">
+            <div class="w-full max-w-xs">
+              <p class="text-fg text-base font-medium text-center">{{ t('admin.episode.still') }}</p>
+              <div class="aspect-w-16 aspect-h-9 rounded-xl overflow-hidden mt-2">
+                @if (!stillPreviewName) {
+                  @if (episode.thumbnailStillUrl) {
+                    <img class="object-cover" [appImageSrc]="episode.still" sizes="320px" [alt]="episode.name"
+                      errorImage="assets/images/episode-image-error-md.png">
+                  } @else {
+                    <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
+                      [alt]="episode.name">
+                  }
+                } @else {
+                  @if (stillPreviewUri) {
+                    <img class="object-cover" [src]="stillPreviewUri">
+                  }
+                }
+              </div>
+              <div class="flex mt-2">
+                <div class="mx-auto">
+                  @if (!stillPreviewName) {
+                    <input #inputUploadPoster hidden="true" type="file" id="file-upload-still"
+                      onclick="this.value = null" (change)="onInputStillChange($event)"
+                      accept=".jpg, .jpeg, .png, .avif" [attr.aria-label]="t('admin.aria.choosePoster')" />
+                    <button snButton type="button" icon="upload" (click)="inputUploadPoster.click()" shape="pill"
+                      size="lg" iconOnly variant="text">
+                    </button>
+                    <button snButton type="button" icon="delete" (click)="deleteStill($event)" class="ml-1"
+                      [disabled]="!episode.stillUrl" shape="pill" size="lg" iconOnly variant="text" color="error">
+                    </button>
+                  } @else {
+                    <div class="mx-auto">
+                      <button snButton type="button" (click)="onUpdateStillSubmit()" [disabled]="isUpdatingStill">{{
+                        t('admin.configureEpisode.saveImage') }}</button>
+                      <button snButton type="button" class="ml-1" (click)="onUpdateStillCancel()"
+                        [disabled]="isUpdatingStill" color="secondary" variant="text">{{
+                        t('admin.configureEpisode.cancelUploadImage') }}</button>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            <p class="mt-10 text-fg font-bold text-2xl">{{ t('admin.stills.title') }}</p>
+            <app-still-picker [mediaId]="data.media._id" [episodeId]="episode._id" [currentUrl]="episode.stillUrl"
+              [currentPlaceholder]="episode.still?.placeholder" (applied)="refreshStill()"></app-still-picker>
           </div>
         </ng-template>
         <!--Subtitles-->
         <ng-template appTabPanel [label]="t('admin.configureEpisode.subtitles')">
-          <p class="text-white font-semibold text-xl">{{ t('admin.configureEpisode.subtitles')
+          <p class="text-fg font-semibold text-xl">{{ t('admin.configureEpisode.subtitles')
             }}</p>
           <div class="my-3">
             <app-file-upload #subtitleFileUpload
               accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz, .vtt.br, .srt.br, .ass.br"
               [label]="t('admin.configureEpisode.addSubtitle')"
               [desciption]="t('admin.configureEpisode.addSubtitleDesc')" [showFilename]="false"
-              styleClass="max-w-xl h-40 mx-auto" ariaLabel="Choose a subtitle to upload"
+              styleClass="max-w-xl h-40 mx-auto" [ariaLabel]="t('admin.aria.chooseSubtitle')"
               (fileChange)="showAddSubtitleDialog($event)">
             </app-file-upload>
           </div>
           @if (episode.subtitles.length) {
-            <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
+            <div class="bg-surface-1 p-4 rounded-md overflow-x-auto">
               <table snTable [hover]="true" class="w-full">
                 <thead>
                   <tr>
@@ -197,12 +202,12 @@
               </table>
             </div>
           } @else {
-            <p class="text-gray-400 text-base italic">{{ t('admin.configureEpisode.noSubtitles') }}</p>
+            <p class="text-fg-muted text-base italic">{{ t('admin.configureEpisode.noSubtitles') }}</p>
           }
         </ng-template>
         <!--Source-->
         <ng-template appTabPanel [label]="t('admin.configureEpisode.source')">
-          <p class="text-white font-semibold text-xl">{{ t('admin.configureEpisode.source')
+          <p class="text-fg font-semibold text-xl">{{ t('admin.configureEpisode.source')
             }}</p>
           <p class="text-base font-medium mt-3 mb-2">{{ t('admin.configureEpisode.addEpisodeSourceLabel') }}
           </p>
@@ -210,8 +215,8 @@
             @switch (episode.status) {
               @case (MediaSourceStatus.PENDING) {
                 <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" [label]="t('admin.addMediaSource.chooseFile')"
-                  styleClass="max-w-xl h-40 mx-auto" ariaLabel="Upload episode source" [disabled]="isUploadingSource"
-                  [desciption]="t('admin.configureEpisode.addEpisodeSourceDescription')"
+                  styleClass="max-w-xl h-40 mx-auto" [ariaLabel]="t('admin.aria.uploadEpisodeSource')"
+                  [disabled]="isUploadingSource" [desciption]="t('admin.configureEpisode.addEpisodeSourceDescription')"
                   (fileChange)="uploadSource($event)">
                 </app-file-upload>
               }
@@ -259,8 +264,8 @@
               variant="outlined">{{ t('admin.configureEpisode.deleteSource') }}</button>
           </ng-template>
           <ng-template #sourcePreviewButton>
-            <button snButton type="button" (click)="showSourcePreview()"
-              color="secondary">{{ t('admin.configureEpisode.previewSource') }}</button>
+            <button snButton type="button" (click)="showSourcePreview()" color="secondary">{{
+              t('admin.configureEpisode.previewSource') }}</button>
           </ng-template>
           <ng-template #sourcePreview>
             <app-video-player [stream]="previewStream"></app-video-player>

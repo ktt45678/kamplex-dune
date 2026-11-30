@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, Inject, inject, OnDestroy, ViewChild, AfterViewInit, DOCUMENT } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Renderer2, Inject, inject, OnDestroy, ViewChild, AfterViewInit, DOCUMENT, computed, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
@@ -19,7 +19,6 @@ import { Menu, MenuItem, MenuSeparator, MenuTrigger } from 'ashen-ui/menu';
 import { TableStyle } from 'ashen-ui/table';
 import { take, map, merge, Observable, takeUntil, tap } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { MediaDetails, MediaStream, MediaVideo, MediaSubtitle, TVEpisode, Genre, Production, Tag } from '../../../../core/models';
 import { DestroyService, GenresService, ItemDataService, MediaService, ProductionsService, QueueUploadService, TagsService } from '../../../../core/services';
@@ -31,21 +30,17 @@ import { UpdateVideoComponent } from '../update-video';
 import { AddSubtitleComponent } from '../add-subtitle';
 import { CreateEpisodeComponent } from '../create-episode';
 import { ConfigureEpisodeComponent } from '../configure-episode';
+import { StillPickerComponent } from '../../components/still-picker';
 import { AddSourceComponent } from '../add-source';
 import { FileUploadComponent } from '../../../../shared/components/file-upload';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe/safe-url/safe-url.pipe';
-import { TimePipe } from '../../../../shared/pipes/date-time-pipe/time/time.pipe';
-import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { VideoPlayerComponent } from '../../../../shared/components/video-player/video-player.component';
-import { PanelToastDirective } from '../../../../shared/components/vertical-tab/panel-toast.directive';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { SafeUrlPipe } from '../../../../shared/pipes/url-pipe';
+import { TimePipe, ShortDatePipe } from '../../../../shared/pipes/date-time-pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { VideoPlayerComponent } from '../../../../shared/components/video-player';
+import { PanelToastDirective, TabPanelDirective, VerticalTabComponent } from '../../../../shared/components/vertical-tab';
+import { InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
-import { TabPanelDirective } from '../../../../shared/components/vertical-tab/tab-panel.directive';
-import { VerticalTabComponent } from '../../../../shared/components/vertical-tab/vertical-tab.component';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 import { AutoComplete, AutoCompleteSummaryTemplate } from 'ashen-ui/autocomplete';
 import { fileExtension, maxFileSize, shortDate } from '../../../../core/validators';
 import { AddSubtitleForm, ExternalIdsForm, MediaScannerForm, ShortDateForm } from '../../../../core/interfaces/forms';
@@ -54,10 +49,10 @@ import { ImageEditorComponent } from '../../../../shared/dialogs/image-editor';
 import { dataURItoBlob, detectFormChange, translocoEscape, timeStringToSeconds, secondsToTimeString } from '../../../../core/utils';
 import { AppErrorCode, MediaPStatus, MediaSourceStatus, MediaStatus, MediaType, SocketMessage, SocketRoom } from '../../../../core/enums';
 import {
-  UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL, IMAGE_PREVIEW_SIZE, UPLOAD_POSTER_SIZE,
-  UPLOAD_BACKDROP_SIZE, UPLOAD_POSTER_MIN_WIDTH, UPLOAD_POSTER_MIN_HEIGHT, UPLOAD_BACKDROP_MIN_WIDTH,
-  UPLOAD_BACKDROP_MIN_HEIGHT, UPLOAD_POSTER_ASPECT_WIDTH, UPLOAD_POSTER_ASPECT_HEIGHT, UPLOAD_BACKDROP_ASPECT_WIDTH,
-  UPLOAD_BACKDROP_ASPECT_HEIGHT
+  UPLOAD_SUBTITLE_EXT, UPLOAD_SUBTITLE_SIZE, YOUTUBE_EMBED_URL, YOUTUBE_THUMBNAIL_URL, IMAGE_PREVIEW_SIZE,
+  UPLOAD_POSTER_SIZE, UPLOAD_BACKDROP_SIZE, UPLOAD_POSTER_MIN_WIDTH, UPLOAD_POSTER_MIN_HEIGHT,
+  UPLOAD_BACKDROP_MIN_WIDTH, UPLOAD_BACKDROP_MIN_HEIGHT, UPLOAD_POSTER_ASPECT_WIDTH, UPLOAD_POSTER_ASPECT_HEIGHT,
+  UPLOAD_BACKDROP_ASPECT_WIDTH, UPLOAD_BACKDROP_ASPECT_HEIGHT
 } from '../../../../../environments/config';
 
 interface UpdateMediaForm {
@@ -85,7 +80,12 @@ interface UpdateMediaForm {
   selector: 'app-configure-media',
   templateUrl: './configure-media.component.html',
   styleUrls: ['./configure-media.component.scss'],
-  imports: [TranslocoDirective, Button, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, InvalidControlDirective, FormField, FormFieldError, Textarea, InputMask, Select, ListOption, AutoComplete, AutoCompleteSummaryTemplate, Chip, RadioGroup, Radio, Toggle, PanelToastDirective, LazyLoadImageModule, Menu, MenuItem, MenuSeparator, MenuTrigger, TableStyle, Dialog, FileUploadComponent, NgTemplateOutlet, VideoPlayerComponent, Tooltip, ProgressSpinner, FirstErrorKeyPipe, ShortDatePipe, TimePipe, SafeUrlPipe, ThumbhashUrlPipe],
+  imports: [StillPickerComponent, TranslocoDirective, Button, VerticalTabComponent, TabPanelDirective,
+    ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, InvalidControlDirective, FormField,
+    FormFieldError, Textarea, InputMask, Select, ListOption, AutoComplete, AutoCompleteSummaryTemplate, Chip,
+    RadioGroup, Radio, Toggle, PanelToastDirective, ImageSrcDirective, Menu, MenuItem, MenuSeparator, MenuTrigger,
+    TableStyle, Dialog, FileUploadComponent, NgTemplateOutlet, VideoPlayerComponent, Tooltip, ProgressSpinner,
+    FirstErrorKeyPipe, ShortDatePipe, TimePipe, SafeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -138,27 +138,31 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   removeFromControl(control: any, item: any): void {
     control.setValue((control.value || []).filter((i: any) => i._id !== item._id));
   }
-  currentMenuEpisode?: TVEpisode;
-
-  isEpisodeUploadDisabled(episode: TVEpisode): boolean {
-    const mediaId = this.data?._id;
-    return episode.status !== MediaSourceStatus.PENDING || this.queueUploadService.isMediaInQueue(`${mediaId}:${episode._id}`);
-  }
+  currentMenuEpisode = signal<TVEpisode | undefined>(undefined);
+  episodeUploadDisabled = computed(() => {
+    const episode = this.currentMenuEpisode();
+    return !!episode && (episode.status !== MediaSourceStatus.PENDING ||
+      this.queueUploadService.activeUploadIds().has(`${this.data?._id}:${episode._id}`));
+  });
 
   private dialogRef = inject(SnDialogRef);
   private data = inject<MediaDetails>(SN_DIALOG_DATA);
 
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
     private dialogService: DialogService, private mediaService: MediaService,
-    private itemDataService: ItemDataService, private genresService: GenresService, private productionsService: ProductionsService,
-    private tagsService: TagsService, private queueUploadService: QueueUploadService,
-    private wsService: WsService, private translocoService: TranslocoService, private destroyService: DestroyService) {
+    private itemDataService: ItemDataService, private genresService: GenresService,
+    private productionsService: ProductionsService, private tagsService: TagsService,
+    private queueUploadService: QueueUploadService, private wsService: WsService,
+    private translocoService: TranslocoService, private destroyService: DestroyService) {
     const mediaType = this.data.type || MediaType.MOVIE;
     const lang = this.translocoService.getActiveLang();
     this.updateMediaForm = new FormGroup<UpdateMediaForm>({
       title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(500)] }),
       originalTitle: new FormControl('', [Validators.maxLength(500)]),
-      overview: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)] }),
+      overview: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]
+      }),
       originalLanguage: new FormControl(''),
       genres: new FormControl(null),
       producers: new FormControl(null),
@@ -194,7 +198,8 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
     }
     this.addSubtitleForm = new FormGroup<AddSubtitleForm>({
       language: new FormControl(lang, Validators.required),
-      file: new FormControl(null, [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
+      file: new FormControl(null,
+        [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
     }, { updateOn: 'change' });
   }
 
@@ -283,19 +288,19 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   loadGenreSuggestions(search?: string): void {
-    this.genresService.findGenreSuggestions(search).subscribe({
+    this.genresService.findGenreSuggestions(search, {}).subscribe({
       next: genres => this.genreSuggestions = genres
     }).add(() => this.ref.markForCheck());
   }
 
   loadProductionSuggestions(search?: string): void {
-    this.productionsService.findProductionSuggestions(search).subscribe({
+    this.productionsService.findProductionSuggestions(search, {}).subscribe({
       next: productions => this.productionSuggestions = productions
     }).add(() => this.ref.markForCheck());
   }
 
   loadTagSuggestions(search?: string): void {
-    this.tagsService.findTagSuggestions(search).subscribe({
+    this.tagsService.findTagSuggestions(search, {}).subscribe({
       next: tags => this.tagSuggestions = tags
     }).add(() => this.ref.markForCheck());
   }
@@ -475,8 +480,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
         next: () => {
           if (!this.media) return;
           this.media = {
-            ...this.media, posterUrl: undefined, thumbnailPosterUrl: undefined, smallPosterUrl: undefined, fullPosterUrl: undefined,
-            posterColor: undefined, posterPlaceholder: undefined
+            ...this.media, posterUrl: undefined, thumbnailPosterUrl: undefined, poster: undefined
           };
           this.isUpdated = true;
         },
@@ -503,8 +507,7 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
         next: () => {
           if (!this.media) return;
           this.media = {
-            ...this.media, backdropUrl: undefined, thumbnailBackdropUrl: undefined, smallBackdropUrl: undefined,
-            fullBackdropUrl: undefined, backdropColor: undefined, backdropPlaceholder: undefined
+            ...this.media, backdropUrl: undefined, thumbnailBackdropUrl: undefined, backdrop: undefined
           };
         },
         error: () => {
@@ -643,7 +646,8 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
 
   uploadSource(file: File): void {
     const mediaId = this.data._id;
-    this.queueUploadService.addToQueue(mediaId, file, `media/${mediaId}/movie/source`, `media/${mediaId}/movie/source/:id`);
+    this.queueUploadService.addToQueue(mediaId, file, `media/${mediaId}/movie/source`,
+      `media/${mediaId}/movie/source/:id`);
     this.isUploadingSource = true;
     this.ref.markForCheck();
   }
@@ -728,7 +732,9 @@ export class ConfigureMediaComponent implements OnInit, AfterViewInit, OnDestroy
 
   showDeleteEpisodeDialog(episode: TVEpisode): void {
     this.dialogService.confirm({
-      message: this.translocoService.translate('admin.media.deleteEpisodeConfirmation', { episodeNumber: episode.epNumber }),
+      message: this.translocoService.translate('admin.media.deleteEpisodeConfirmation', {
+        episodeNumber: episode.epNumber
+      }),
       header: this.translocoService.translate('admin.media.deleteEpisodeConfirmationHeader'),
       icon: 'delete',
       severity: 'error'

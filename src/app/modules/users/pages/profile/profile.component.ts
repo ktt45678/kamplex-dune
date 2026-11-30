@@ -1,81 +1,81 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DecimalPipe } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { combineLatest, filter, forkJoin, Observable, takeUntil, tap } from 'rxjs';
+import { of } from 'rxjs';
 
-import { CursorPaginated, History, Playlist, RatingDetails, UserDetails } from '../../../../core/models';
-import { AuthService, DestroyService, HistoryService, PlaylistsService, RatingsService } from '../../../../core/services';
-import { MediaType } from '../../../../core/enums';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
+import { History, Media } from '../../../../core/models';
+import { HistoryService, PlaylistsService, RatingsService } from '../../../../core/services';
 import { MarkedPipe, MarkedService } from '../../../../shared/pipes/markdown-pipe';
 import { DompurifyService } from '../../../../shared/pipes/html-pipe';
-import { UsersStateService } from '../../services';
-import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
+import { DateAltPipe } from '../../../../shared/pipes/date-time-pipe';
+import { SectionHeadComponent } from '../../../../shared/components/section-head';
+import { ResumeCardComponent } from '../../../../shared/components/resume-card';
+import { ExpandableGridComponent } from '../../../../shared/components/expandable-grid';
+import { PlaylistCardComponent } from '../../components/playlist-card';
+import { RatingCardComponent } from '../../components/rating-card';
+import { ErrorStateComponent } from '../../../../shared/components/error-state';
+import { LibraryDialogsService, UsersStateService } from '../../services';
 
 @Component({
   standalone: true,
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
-  imports: [TranslocoDirective, LazyLoadImageModule, RouterLink, MarkedPipe, ThumbhashUrlPipe, SkeletonComponent],
+  imports: [ErrorStateComponent, TranslocoDirective, DecimalPipe, MarkedPipe, DateAltPipe, SectionHeadComponent,
+    ResumeCardComponent, ExpandableGridComponent, PlaylistCardComponent, RatingCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [HistoryService, PlaylistsService, RatingsService, DompurifyService, MarkedService, DestroyService]
+  providers: [HistoryService, PlaylistsService, RatingsService, DompurifyService, MarkedService]
 })
-export class ProfileComponent implements OnInit {
-  MediaType = MediaType;
-  loadingUserMedia: boolean = false;
-  userMediaLimit: number = 10;
-  currentUser: UserDetails | null = null;
-  user: UserDetails | null = null;
-  historyList?: CursorPaginated<History>;
-  playlistList?: CursorPaginated<Playlist>;
-  ratingList?: CursorPaginated<RatingDetails>;
+export class ProfileComponent {
+  private readonly continueLimit = 4;
+  private readonly ratedLimit = 12;
+  private readonly playlistLimit = 4;
 
-  constructor(private ref: ChangeDetectorRef, private route: ActivatedRoute,
-    private usersStateService: UsersStateService, private authService: AuthService,
-    private historyService: HistoryService, private playlistsService: PlaylistsService, private ratingsService: RatingsService,
-    private destroyService: DestroyService) { }
+  private readonly historyService = inject(HistoryService);
+  private readonly playlistsService = inject(PlaylistsService);
+  private readonly ratingsService = inject(RatingsService);
+  private readonly libraryDialogs = inject(LibraryDialogsService);
+  private readonly usersStateService = inject(UsersStateService);
 
-  ngOnInit(): void {
-    combineLatest([
-      this.usersStateService.user$.pipe(takeUntil(this.destroyService)).pipe(
-        filter((user): user is UserDetails => (user !== null && this.user?._id !== user._id)),
-        tap(user => {
-          this.user = user;
-          this.loadUserMediaList();
-        })
-      ),
-      this.authService.currentUser$.pipe(takeUntil(this.destroyService)).pipe(tap(user => {
-        this.currentUser = user;
-        this.ref.markForCheck();
-      }))
-    ]).subscribe(() => {
-      this.loadUserMediaList();
-    });
+  readonly user = this.usersStateService.user;
+  readonly watchedHours = computed(() => Math.round((this.user()?.stats?.watchSeconds ?? 0) / 3600));
+  readonly isOwnProfile = this.usersStateService.isOwnProfile;
+  private readonly userId = computed(() => this.user()?._id);
+
+  readonly ratings = rxResource({
+    params: () => this.userId(),
+    stream: ({ params: user }) => this.ratingsService.findPage({ user, sort: 'desc(date)', limit: this.ratedLimit })
+  });
+
+  readonly playlists = rxResource({
+    params: () => this.userId(),
+    stream: ({ params: author }) => this.playlistsService.findPage({
+      author,
+      sort: 'desc(updatedAt)',
+      limit: this.playlistLimit
+    })
+  });
+
+  readonly continueWatching = rxResource({
+    params: () => ({ own: this.isOwnProfile(), userId: this.userId() }),
+    stream: ({ params }) => !params.own ? of<History[]>([]) :
+      this.historyService.findContinue(this.continueLimit)
+  });
+
+  readonly ratingList = computed(() => this.ratings.hasValue() ? this.ratings.value().results : []);
+  readonly playlistList = computed(() => this.playlists.hasValue() ? this.playlists.value().results : []);
+  readonly continueList = computed(() => this.continueWatching.hasValue() ? this.continueWatching.value() : []);
+
+  readonly loadFailed = computed(() => !!this.ratings.error() && !!this.playlists.error());
+  readonly isEmpty = computed(() => this.ratings.hasValue() && this.playlists.hasValue() &&
+    !this.ratingList().length && !this.playlistList().length && !this.continueList().length && !this.user()?.about);
+
+  removeFromContinue(history: History): void {
+    this.continueWatching.update(list => list?.filter(h => h._id !== history._id));
   }
 
-  loadUserMediaList(): void {
-    this.loadingUserMedia = true;
-    const loadUserMediaOperations: Observable<any>[] = [
-      this.playlistsService.findPage({ limit: this.userMediaLimit, sort: 'desc(updatedAt)', author: this.user!._id })
-        .pipe(tap(newList => {
-          this.playlistList = newList;
-        })),
-      this.ratingsService.findPage({ limit: this.userMediaLimit, sort: 'desc(date)', user: this.user!._id })
-        .pipe(tap(newList => {
-          this.ratingList = newList;
-        }))
-    ];
-    if (this.currentUser && this.user && this.currentUser._id === this.user._id) {
-      loadUserMediaOperations.push(this.historyService.findPage({ limit: this.userMediaLimit }).pipe(tap(newList => {
-        this.historyList = newList;
-      })));
-    }
-    forkJoin(loadUserMediaOperations).subscribe().add(() => {
-      this.loadingUserMedia = false;
-      this.ref.markForCheck();
-    });
+  addToPlaylist(media: Media): void {
+    this.libraryDialogs.addToPlaylist(media);
   }
-
 }

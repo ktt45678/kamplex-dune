@@ -1,26 +1,53 @@
 <ng-container *transloco="let t">
+  @let canAccess = access();
   <nav snTabNav class="md:hidden">
-    <a snTabLink routerLink="/admin/media" routerLinkActive>{{ t('admin.menu.media') }}</a>
-    <a snTabLink routerLink="/admin/genres" routerLinkActive>{{ t('admin.menu.genres') }}</a>
-    <a snTabLink routerLink="/admin/productions" routerLinkActive>{{ t('admin.menu.productions') }}</a>
-    <a snTabLink routerLink="/admin/users" routerLinkActive>{{ t('admin.menu.users') }}</a>
-    <a snTabLink routerLink="/admin/roles" routerLinkActive>{{ t('admin.menu.roles') }}</a>
-    <a snTabLink routerLink="/admin/audit-log" routerLinkActive>{{ t('admin.menu.auditLog') }}</a>
-    <a snTabLink routerLink="/admin/settings" routerLinkActive>{{ t('admin.menu.settings') }}</a>
+    @if (canAccess.media) {
+      <a snTabLink routerLink="/admin/media" routerLinkActive>{{ t('admin.menu.media') }}</a>
+      <a snTabLink routerLink="/admin/genres" routerLinkActive>{{ t('admin.menu.genres') }}</a>
+      <a snTabLink routerLink="/admin/productions" routerLinkActive>{{ t('admin.menu.productions') }}</a>
+      <a snTabLink routerLink="/admin/release-schedule" routerLinkActive>{{ t('admin.menu.releaseSchedule') }}</a>
+    }
+    @if (canAccess.users) {
+      <a snTabLink routerLink="/admin/users" routerLinkActive>{{ t('admin.menu.users') }}</a>
+    }
+    @if (canAccess.roles) {
+      <a snTabLink routerLink="/admin/roles" routerLinkActive>{{ t('admin.menu.roles') }}</a>
+    }
+    @if (canAccess.auditLog) {
+      <a snTabLink routerLink="/admin/audit-log" routerLinkActive>{{ t('admin.menu.auditLog') }}</a>
+    }
+    @if (canAccess.settings) {
+      <a snTabLink routerLink="/admin/settings" routerLinkActive>{{ t('admin.menu.settings') }}</a>
+    }
   </nav>
   <div class="max-w-8xl mx-auto">
     <div class="flex my-4">
       <div class="w-60 rounded-md min-h-screen hidden md:block">
         <nav snTabNav orientation="vertical" class="h-full">
-          <a snTabLink routerLink="/admin/media" routerLinkActive>{{ t('admin.menu.media') }}</a>
-          <a snTabLink routerLink="/admin/genres" routerLinkActive>{{ t('admin.menu.genres') }}</a>
-          <a snTabLink routerLink="/admin/productions" routerLinkActive>{{ t('admin.menu.productions') }}</a>
-          <hr class="my-2 border-neutral-700">
-          <a snTabLink routerLink="/admin/users" routerLinkActive>{{ t('admin.menu.users') }}</a>
-          <a snTabLink routerLink="/admin/roles" routerLinkActive>{{ t('admin.menu.roles') }}</a>
-          <hr class="my-2 border-neutral-700">
-          <a snTabLink routerLink="/admin/audit-log" routerLinkActive>{{ t('admin.menu.auditLog') }}</a>
-          <a snTabLink routerLink="/admin/settings" routerLinkActive>{{ t('admin.menu.settings') }}</a>
+          @if (canAccess.media) {
+            <a snTabLink routerLink="/admin/media" routerLinkActive>{{ t('admin.menu.media') }}</a>
+            <a snTabLink routerLink="/admin/genres" routerLinkActive>{{ t('admin.menu.genres') }}</a>
+            <a snTabLink routerLink="/admin/productions" routerLinkActive>{{ t('admin.menu.productions') }}</a>
+            <a snTabLink routerLink="/admin/release-schedule" routerLinkActive>{{ t('admin.menu.releaseSchedule') }}</a>
+          }
+          @if (canAccess.media && (canAccess.users || canAccess.roles)) {
+            <hr class="my-2 border-white/10">
+          }
+          @if (canAccess.users) {
+            <a snTabLink routerLink="/admin/users" routerLinkActive>{{ t('admin.menu.users') }}</a>
+          }
+          @if (canAccess.roles) {
+            <a snTabLink routerLink="/admin/roles" routerLinkActive>{{ t('admin.menu.roles') }}</a>
+          }
+          @if (canAccess.auditLog || canAccess.settings) {
+            <hr class="my-2 border-white/10">
+          }
+          @if (canAccess.auditLog) {
+            <a snTabLink routerLink="/admin/audit-log" routerLinkActive>{{ t('admin.menu.auditLog') }}</a>
+          }
+          @if (canAccess.settings) {
+            <a snTabLink routerLink="/admin/settings" routerLinkActive>{{ t('admin.menu.settings') }}</a>
+          }
         </nav>
       </div>
       <div class="w-full md:w-[calc(100%-10rem)]">
@@ -51,16 +78,16 @@
         }
         <div class="sn-scrollbar max-h-64 overflow-y-auto">
           @for (upload of uploadQueue; track upload.id) {
-            <div
-              class="flex items-center px-4 py-2 hover:bg-neutral-700 transition-colors duration-200 delay-75 hover:transition-none">
+            <div class="flex items-center px-4 py-2 hover:bg-surface-3 transition-colors duration-200 delay-75
+              hover:transition-none">
               <p class="truncate flex-1 text-base mr-2">{{ upload.file.name }}</p>
-              <div class="relative ml-auto w-30px h-30px">
-                <app-circular-progress class="absolute absolute-center" [percent]="upload.progress" [radius]="15"
-                  [strokeWidth]="5">
+              <div class="relative ml-auto size-7.5">
+                <app-circular-progress class="absolute top-1/2 left-1/2 -translate-1/2" [percent]="upload.progress"
+                  [radius]="15" [strokeWidth]="5">
                 </app-circular-progress>
-                <button snButton type="text"
-                  class="size-30px absolute absolute-center z-20 opacity-0 hover:opacity-100 transition-opacity duration-200"
-                  icon="close" (click)="cancelUpload(upload)" color="success" shape="pill" size="xs" iconOnly>
+                <button snButton type="text" class="size-7.5 absolute top-1/2 left-1/2 -translate-1/2 z-20 opacity-0
+                  hover:opacity-100 transition-opacity duration-200" icon="close" (click)="cancelUpload(upload)"
+                  color="success" shape="pill" size="xs" iconOnly>
                 </button>
               </div>
             </div>

@@ -8,7 +8,7 @@ import { toHexColor } from '../../../../core/utils';
 })
 export class HexColorPipe implements PipeTransform {
 
-  transform(value: number): string {
+  transform(value: number): string | null {
     return toHexColor(value);
   }
 

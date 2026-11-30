@@ -1,10 +1,10 @@
 import { inject } from '@angular/core';
-import { AuthService } from '../services';
+import { AppStartupService, AuthService } from '../services';
 
 export function appInitializer(): Promise<boolean> {
-  document.documentElement.setAttribute('data-theme', 'kamplex');
+  const startup = inject(AppStartupService).run();
   const authService = inject(AuthService);
-  return new Promise<boolean>(resolve => {
+  const auth = new Promise<boolean>(resolve => {
     const authenticated = document.cookie.indexOf('authenticated=true') > -1;
     if (authenticated) {
       // Attempt to refresh token on app start up to auto authenticate
@@ -13,4 +13,5 @@ export function appInitializer(): Promise<boolean> {
       resolve(true);
     }
   });
+  return Promise.all([auth, startup]).then(() => true);
 }

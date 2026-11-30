@@ -1,16 +1,16 @@
 <ng-container *transloco="let t; loadingTpl: loadingSpinner">
-  <input #inputSearchPlaylists class="w-full" id="search" type="text" size="sm" aria-label="Search playlists"
-    [placeholder]="t('media.playlists.search')" snInputText>
+  <input #inputSearchPlaylists class="w-full" id="search" type="text" size="sm"
+    [attr.aria-label]="t('media.playlists.search')" [placeholder]="t('media.playlists.search')" snInputText>
   @if (loadingPlaylist) {
     <ng-container *ngTemplateOutlet="loadingSpinner"></ng-container>
   } @else {
     @if (!playlistsToAdd?.length) {
-      <p class="text-gray-400 font-medium my-4 text-center">{{
+      <p class="text-fg-muted font-medium my-4 text-center">{{
         t('media.playlists.noPlaylists') }}
       </p>
     } @else {
       @for (playlist of playlistsToAdd; track playlist) {
-        <sn-checkbox [disabled]="loadingPlaylistIds.has(playlist._id)" class="flex items-center w-full my-4"
+        <sn-checkbox [disabled]="playlist.loading" class="flex items-center w-full my-4"
           [attr.aria-label]="playlist.name" [checked]="playlist.hasMedia" (checkedChange)="addOrRemoveMedia(playlist)"
           [snClass]="{ label: 'flex flex-1 items-center min-w-0' }">
           <span class="truncate">{{ playlist.name }}</span>
@@ -48,8 +48,8 @@
       </div>
       <div class="flex mt-4">
         <button snButton type="button" class="w-1/2" [disabled]="createPlaylistForm.disabled"
-          (click)="showCreatePlaylistForm = false" color="secondary" variant="text"
-          size="sm">{{ t('media.createPlaylist.cancel') }}</button>
+          (click)="showCreatePlaylistForm = false" color="secondary" variant="text" size="sm">{{
+          t('media.createPlaylist.cancel') }}</button>
         <button snButton type="submit" class="w-1/2" [disabled]="createPlaylistForm.disabled" variant="text"
           size="sm">{{ t('media.createPlaylist.submit') }}</button>
       </div>

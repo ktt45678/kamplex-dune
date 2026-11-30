@@ -1,124 +1,38 @@
 <ng-container *transloco="let t">
-  <div class="my-4 mx-2">
-    <div class="flex">
-      @if (currentUser) {
-        <button snButton icon="add" (click)="showCreatePlaylistDialog()"
-          size="sm">{{ t('media.playlists.create') }}</button>
-      }
-      <sn-select-button [value]="listViewMode" (valueChange)="listViewMode = $any($event)" class="ml-auto">
-        <button snSelectOption [value]="1"><i class="ms ms-grid-view"></i></button>
-        <button snSelectOption [value]="2"><i class="ms ms-list"></i></button>
-      </sn-select-button>
+  @if (isOwnProfile()) {
+    <div class="mb-6 flex justify-end">
+      <button snButton type="button" size="sm" icon="add" (click)="create()">{{ t('users.playlist.create') }}</button>
     </div>
-    @if (loadingPlaylists) {
-      <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 mt-2">
-        @for (s of skeletonArray; track $index) {
-          <div class="px-1.5 py-2">
-            <app-skeleton styleClass="w-full aspect-video rounded-md"></app-skeleton>
-            <app-skeleton styleClass="mt-2 rounded" width="80%" height="0.8rem"></app-skeleton>
+  }
+
+  <div infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!list.hasNextPage()"
+    (scrolled)="list.loadMore()">
+    @if (!user() || list.loading()) {
+      <div class="grid grid-cards-playlist gap-x-4 gap-y-7" aria-hidden="true">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <div>
+            <div class="aspect-video animate-pulse rounded-sm bg-surface-1"></div>
+            <div class="mt-2.5 h-4 w-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+            <div class="mt-1.5 h-3 w-1/3 animate-pulse rounded-sm bg-surface-1"></div>
           </div>
         }
       </div>
+    } @else if (list.error() && !list.items().length) {
+      <app-library-status [error]="true" (retry)="list.reload()"></app-library-status>
+    } @else if (list.isEmpty()) {
+      <app-library-status icon="ms-playlist-play" [heading]="t('users.playlist.empty')"
+        [hint]="isOwnProfile() ? t('users.playlist.emptyHint') : undefined"></app-library-status>
     } @else {
-      @if (playlistList && playlistList.results && playlistList.results.length) {
-        <div class="mt-2" infiniteScroll [infiniteScrollDistance]="2"
-          [infiniteScrollDisabled]="!playlistList.hasNextPage" (scrolled)="onScroll()">
-          @if (listViewMode === 1) {
-            <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 my-2">
-              @for (playlist of playlistList.results; track playlist._id) {
-                <app-playlist-card #playlistCard [playlist]="playlist"
-                  (onAddAllToPlaylist)="showAddAllToPlaylistDialog($event)"
-                  (onPlaylistSettings)="showPlaylistSettingsDialog($event, playlistCard)"
-                  (onDelete)="showDeletePlaylistDialog($event)"></app-playlist-card>
-              }
-            </div>
-          } @else {
-            <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
-              <table snTable [hover]="true" stack="md" class="w-full">
-                <thead>
-                  <tr>
-                    <th class="w-96">{{ t('users.playlistTable.name') }}</th>
-                    <th class="w-40">{{ t('users.playlistTable.itemCount') }}</th>
-                    <th class="w-40">{{ t('users.playlistTable.visibility') }}</th>
-                    <th class="w-36">{{ t('users.playlistTable.createdAt') }}</th>
-                    <th class="w-32"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (playlist of playlistList.results || []; track playlist._id) {
-                    <tr>
-                      <td>
-                        <div class="flex">
-                          <div class="shrink-0 w-24">
-                            <div class="aspect-w-16 aspect-h-9 *:rounded-md">
-                              @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
-                                <img class="object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
-                                  [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl"
-                                  errorImage="assets/images/media-backdrop-sm.png" [alt]="playlist.name">
-                              } @else {
-                                <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
-                                  [alt]="playlist.name">
-                              }
-                            </div>
-                          </div>
-                          <div class="ml-2">
-                            <p class="text-base font-medium line-clamp-2">{{ playlist.name }}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="text-sm">{{ playlist.itemCount | number }}</td>
-                      <td class="text-sm">
-                        @switch (playlist.visibility) {
-                          @case (MediaVisibility.PUBLIC) {
-                            <i class="ms ms-public" [snTooltip]="t('media.visibility.public')"></i>
-                          }
-                          @case (MediaVisibility.UNLISTED) {
-                            <i class="ms ms-link" [snTooltip]="t('media.visibility.unlisted')"></i>
-                          }
-                          @case (MediaVisibility.PRIVATE) {
-                            <i class="ms ms-lock" [snTooltip]="t('media.visibility.private')"></i>
-                          }
-                        }
-                      </td>
-                      <td class="text-sm">{{ playlist.createdAt | dateAlt:'PPpp' }}</td>
-                      <td>
-                        <a [routerLink]="['/playlists', playlist._id]" class="inline-block rounded-full">
-                          <button snButton icon="visibility" shape="pill" size="sm" variant="icon-filled">
-                          </button>
-                        </a>
-                        <button snButton icon="more_vert" [appMenuTriggerFor]="playlistMenu" class="ml-2" shape="pill"
-                          color="secondary" size="sm" variant="icon-filled">
-                        </button>
-                        <ng-template #playlistMenu>
-                          <div appMenu>
-                            <button appMenuItem (click)="showAddAllToPlaylistDialog(playlist)">
-                              <i class="ms ms-playlist-add"></i>
-                              <span>{{ t('media.playlists.addAllToPlaylists') }}</span>
-                            </button>
-                            @if (currentUser && currentUser._id === userId) {
-                              <button appMenuItem (click)="showPlaylistSettingsDialog(playlist)">
-                                <i class="ms ms-settings"></i>
-                                <span>{{ t('media.playlists.settings') }}</span>
-                              </button>
-                              <button appMenuItem (click)="showDeletePlaylistDialog(playlist)">
-                                <i class="ms ms-delete"></i>
-                                <span>{{ t('media.playlists.delete') }}</span>
-                              </button>
-                            }
-                          </div>
-                        </ng-template>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="text-gray-400 text-base italic">{{ t('media.playlists.noPlaylists') }}</p>
+      <div class="grid grid-cards-playlist gap-x-4 gap-y-7">
+        @for (playlist of list.items(); track playlist._id) {
+          <app-playlist-card [playlist]="playlist" [editable]="isOwnProfile()"
+            (addAllToPlaylist)="addAllToPlaylist($event)" (openSettings)="openSettings($event)"
+            (delete)="confirmDelete($event)"></app-playlist-card>
+        }
+      </div>
+      @if (list.loadingMore()) {
+        <app-loading-more></app-loading-more>
       }
     }
   </div>
-
 </ng-container>

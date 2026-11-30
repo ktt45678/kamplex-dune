@@ -9,8 +9,7 @@ import { InputText } from 'ashen-ui/input-text';
 import { Button } from 'ashen-ui/button';
 import { TranslocoService, TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { isEqual } from 'lodash-es';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { finalize, first, take, forkJoin, map, of, takeUntil } from 'rxjs';
+import { finalize, take, forkJoin, map, of, takeUntil } from 'rxjs';
 
 import { Playlist, PlaylistDetails } from '../../../core/models';
 import { DestroyService, PlaylistsService } from '../../../core/services';
@@ -22,12 +21,10 @@ import {
   IMAGE_PREVIEW_SIZE, UPLOAD_PLAYLIST_THUMBNAIL_MIN_HEIGHT, UPLOAD_PLAYLIST_THUMBNAIL_MIN_WIDTH,
   UPLOAD_PLAYLIST_THUMBNAIL_RATIO, UPLOAD_PLAYLIST_THUMBNAIL_SIZE, UPLOAD_PLAYLIST_THUMBNAIL_TYPES
 } from '../../../../environments/config';
-import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { FirstErrorKeyPipe } from '../../pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { FirstErrorKeyPipe } from '../../pipes/validation-pipe';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
-import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
+import { DisabledControlDirective, FormHandlerDirective, DragDropFileDirective } from '../../directives/form-directive';
+import { ImageSrcDirective } from '../../directives/image-src';
 
 interface UpdatePlaylistForm {
   name: FormControl<string>;
@@ -40,9 +37,12 @@ interface UpdatePlaylistForm {
   selector: 'app-playlist-settings',
   templateUrl: './playlist-settings.component.html',
   styleUrls: ['./playlist-settings.component.scss'],
-  imports: [TranslocoDirective, DragDropFileDirective, Button, LazyLoadImageModule, NgClass, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RadioGroup, Radio, ProgressSpinner, FirstErrorKeyPipe, ThumbhashUrlPipe, NgTemplateOutlet, DialogFooter],
+  imports: [TranslocoDirective, DragDropFileDirective, Button, ImageSrcDirective, NgClass, ReactiveFormsModule,
+    FormHandlerDirective, DisabledControlDirective, InputText, FormField, FormFieldError, Textarea, RadioGroup, Radio,
+    ProgressSpinner, FirstErrorKeyPipe, NgTemplateOutlet, DialogFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
+    PlaylistsService,
     DestroyService,
     {
       provide: TRANSLOCO_SCOPE,
@@ -64,7 +64,8 @@ export class PlaylistSettingsComponent implements OnInit {
   private data = inject<Playlist>(SN_DIALOG_DATA);
 
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
-    private translocoService: TranslocoService, private dialogService: DialogService, private playlistService: PlaylistsService, private destroyService: DestroyService) {
+    private translocoService: TranslocoService, private dialogService: DialogService,
+    private playlistService: PlaylistsService, private destroyService: DestroyService) {
     this.updatePlaylistForm = new FormGroup<UpdatePlaylistForm>({
       name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }),
       description: new FormControl(null, { validators: Validators.maxLength(2000) }),
@@ -193,8 +194,7 @@ export class PlaylistSettingsComponent implements OnInit {
         if (removeThumbnailResult) {
           this.playlist = {
             ...this.playlist!,
-            thumbnailUrl: undefined, thumbnailThumbnailUrl: undefined, smallThumbnailUrl: undefined, fullThumbnailUrl: undefined,
-            thumbnailColor: undefined, thumbnailPlaceholder: undefined
+            thumbnailUrl: undefined, thumbnailThumbnailUrl: undefined, thumbnail: undefined
           };
         }
         this.dialogRef.close(this.playlist);

@@ -1,5 +1,8 @@
 export const SITE_NAME = 'KamPlex';
-export const SITE_THEME_COLOR = '#1976d2';
+export const SITE_THEME_COLOR = '#111111';
+export const IMAGE_PROXY_URL = 'https://wsrv.nl';
+export const IMAGE_WIDTHS = [120, 250, 360, 480, 640, 800, 1080, 1280, 1600, 1920];
+export const IMAGE_FALLBACK_WIDTH = 640;
 export const IMAGE_PREVIEW_SIZE = 8388608; // 8MiB
 export const IMAGE_PREVIEW_MIMES = ['image/jpeg', 'image/png'];
 export const UPLOAD_POSTER_SIZE = 3145728; // 3MiB
@@ -49,3 +52,4 @@ export const HTTP_CACHE_TTL = 300000;
 export const SUBTITLE_FONT_LIST_URL = 'https://cdn.jsdelivr.net/gh/kamplex-site/subtitle-fonts@master';
 export const SUBTITLE_FONT_LIST_FILE = 'fonts.min.json';
 export const SUBTITLE_FALLBACK_FONT = 'noto sans jp';
+export const GENRE_PALETTE = ['#c4572f', '#b07a3a', '#c9a23a', '#5c8f3e', '#2f8f86', '#3f7fa6', '#4b5fc4', '#8a5bd1', '#9c3f5a', '#d0487a'];

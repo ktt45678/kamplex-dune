@@ -8,11 +8,9 @@ import { takeUntil } from 'rxjs';
 
 import { UserDetails } from '../../../../core/models';
 import { DestroyService, UsersService } from '../../../../core/services';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { AutofocusDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 
 interface UpdateUsernameForm {
   username: FormControl<string>;
@@ -24,7 +22,8 @@ interface UpdateUsernameForm {
   selector: 'app-update-username',
   templateUrl: './update-username.component.html',
   styleUrls: ['./update-username.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, InputText, FormField, FormFieldError, Button, FirstErrorKeyPipe, DialogFooter],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective,
+    InputText, FormField, FormFieldError, Button, FirstErrorKeyPipe, DialogFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -37,8 +36,14 @@ export class UpdateUsernameComponent {
   constructor(private ref: ChangeDetectorRef, private usersService: UsersService,
     private destroyService: DestroyService) {
     this.updateUsernameForm = new FormGroup<UpdateUsernameForm>({
-      username: new FormControl(this.data.username || '', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(32)] }),
-      currentPassword: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(128)] })
+      username: new FormControl(this.data.username || '', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(3), Validators.maxLength(32)]
+      }),
+      currentPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(128)]
+      })
     });
   }
 

@@ -1,0 +1,217 @@
+<ng-container *transloco="let t">
+  @let week = days();
+  @let currentRange = range();
+  @let loading = schedule.isLoading() && !schedule.hasValue();
+
+  <div class="kp-container flex flex-wrap items-center gap-x-4 gap-y-3">
+    <div class="flex items-center gap-1">
+      <button snButton type="button" variant="icon-text" color="secondary" shape="pill" icon="chevron_left"
+        [disabled]="weekOffset() <= -weeksBack" [attr.aria-label]="t('home.schedule.prevWeekAriaLabel')"
+        (click)="goToWeek(weekOffset() - 1)"></button>
+      <span class="min-w-36 text-center font-semibold tabular-nums" aria-live="polite">{{
+        t('home.schedule.range', { from: currentRange.from, to: currentRange.to }) }}
+      </span>
+      <button snButton type="button" variant="icon-text" color="secondary" shape="pill" icon="chevron_right"
+        [disabled]="weekOffset() >= weeksAhead" [attr.aria-label]="t('home.schedule.nextWeek')"
+        (click)="goToWeek(weekOffset() + 1)"></button>
+      @if (weekOffset() !== 0) {
+        <button snButton type="button" variant="text" color="secondary" size="sm" shape="pill" (click)="goToWeek(0)">{{
+          t('home.schedule.thisWeek') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div #stripSentinel class="mt-4 h-px" aria-hidden="true"></div>
+  <nav #strip class="sticky top-header z-5 transition-colors duration-240 ease-kp"
+    [class]="stuck() ? 'bg-canvas/80 backdrop-blur-xl backdrop-saturate-150' : ''"
+    [attr.aria-label]="t('home.schedule.daysAriaLabel')">
+    <div class="kp-container py-2.5">
+      <div class="grid grid-cols-7 gap-0.5 rounded-lg bg-white/6 p-1 sm:gap-1.5">
+        @for (day of week; track day.key) {
+          <button type="button" (click)="jumpTo(day.key)" [attr.aria-current]="currentDay() === day.key"
+            [attr.aria-label]="t('home.schedule.dayAriaLabel', { date: day.fullDate, count: day.count })"
+            class="flex flex-col items-center gap-0.5 rounded-md px-1 py-1.5 transition-colors duration-160 sm:py-2"
+            [class]="currentDay() === day.key ? 'bg-surface-3 text-fg' : 'text-fg-muted hover:bg-white/6 hover:text-fg'">
+            <span class="text-xs" [class.text-tint-text]="day.isToday">{{
+              day.isToday ? t('home.schedule.today') : day.weekdayShort }}</span>
+            <span class="text-lg leading-tight font-bold tabular-nums" [class.text-tint-text]="day.isToday">{{
+              day.dayOfMonth }}</span>
+            <span class="flex h-1.5 gap-0.5" aria-hidden="true">
+              @for (dot of day.dots; track dot) {
+                <i class="size-1.5 rounded-full" [class]="day.isToday ? 'bg-tint-text' : 'bg-fg-subtle'"></i>
+              }
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  </nav>
+
+  <div class="kp-container grid gap-x-12 xl:grid-cols-home">
+    <div class="min-w-0" [attr.aria-busy]="schedule.isLoading()">
+      @if (schedule.error()) {
+        <div class="mt-7 flex flex-wrap items-center gap-3 rounded-xl bg-surface-1 px-4 py-3 text-2sm">
+          <span class="text-fg-muted">{{ t('home.schedule.loadError') }}</span>
+          <button snButton type="button" size="sm" shape="pill" color="secondary" icon="refresh" class="ml-auto"
+            (click)="schedule.reload()">{{ t('home.schedule.retry') }}</button>
+        </div>
+      }
+      @for (day of week; track day.key) {
+        <section #dayGroup [attr.data-day]="day.key" class="mt-6 pt-6 first:mt-7 first:pt-0"
+          [attr.aria-labelledby]="'schedule-' + day.key">
+          <h2 [id]="'schedule-' + day.key" class="mb-2 flex items-baseline gap-2.5 text-lg font-semibold">
+            <span [class.text-tint-text]="day.isToday">{{
+              day.relative ? t('home.schedule.' + day.relative) : day.weekday }}</span>
+            <small class="text-2sm font-normal text-fg-subtle">{{ day.subtitle }}</small>
+          </h2>
+          @if (loading) {
+            <ul class="grid gap-0.5" aria-hidden="true">
+              @for (i of skeleton; track i) {
+                <li class="grid grid-cols-schedule items-center gap-3 py-2 sm:gap-3.5 sm:px-2">
+                  <span class="aspect-2/3 animate-pulse rounded-sm bg-surface-2"></span>
+                  <span class="grid gap-1.5">
+                    <span class="h-4 w-40 animate-pulse rounded-xs bg-surface-2"></span>
+                    <span class="h-3 w-28 animate-pulse rounded-xs bg-surface-1"></span>
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else if (day.rows.length) {
+            <ul class="grid gap-0.5">
+              @for (row of day.rows; track row.key) {
+                @let s = row.show;
+                <li class="group relative grid grid-cols-schedule items-center gap-3 rounded-md py-2 transition-colors
+                  duration-160 sm:gap-3.5 sm:px-2" [class.hover:bg-surface-1]="s.media" [class.bg-tint-fade]="s.media"
+                  [style.--tint]="s.tint">
+                  <span class="aspect-2/3 overflow-hidden rounded-sm bg-surface-2">
+                    <img class="size-full object-cover" [appImageSrc]="s.poster ?? 'assets/images/media-poster-sm.png'"
+                      displayWidth="64" [alt]="s.title" errorImage="assets/images/media-poster-error-sm.png">
+                  </span>
+                  <span class="min-w-0">
+                    <span class="flex items-center gap-2 font-medium">
+                      @if (s.media) {
+                        <a class="truncate transition-colors group-hover:text-tint-text after:absolute after:inset-0
+                          after:rounded-md" [routerLink]="['/details', s.media._id]">{{ s.title }}</a>
+                      } @else {
+                        <span class="truncate">{{ s.title }}</span>
+                      }
+                      @if (row.premiere) {
+                        <span class="shrink-0 rounded-xs bg-accent px-1.5 py-0.5 text-2xs font-bold text-on-accent
+                          uppercase">{{ t('home.schedule.premiere') }}</span>
+                      } @else if (row.finale) {
+                        <span
+                          class="shrink-0 rounded-xs bg-surface-4 px-1.5 py-0.5 text-2xs font-bold text-fg uppercase">{{
+                          t('home.schedule.finale') }}</span>
+                      }
+                      @if (row.watching) {
+                        <span class="chip h-5 shrink-0 bg-tint-soft px-1.5 text-2xs text-tint-text max-2xs:hidden">{{
+                          t('home.schedule.watching') }}</span>
+                      } @else if (s.media) {
+                        <span class="chip h-5 shrink-0 bg-tint-soft px-1.5 text-2xs text-tint-text max-2xs:hidden">{{
+                          t('home.schedule.onKamPlex') }}</span>
+                      }
+                    </span>
+                    <span class="mt-0.5 block truncate text-2sm text-fg-muted">
+                      @if (row.firstEp != null) {
+                        <b class="font-semibold text-tint-text">
+                          @if (row.lastEp !== row.firstEp) {
+                            {{ t('home.schedule.episodeRange', { from: row.firstEp, to: row.lastEp }) }}
+                          } @else {
+                            {{ t('home.schedule.episode', { number: row.firstEp }) }}
+                          }
+                        </b>
+                        {{ row.episodeName }}
+                      } @else {
+                        <b class="font-semibold text-tint-text">{{
+                          t(row.releaseType === 3 ? 'home.schedule.theatrical' : row.releaseType === 4 ? 'home.schedule.digital' : 'home.schedule.moviePremiere') }}
+                        </b>
+                      }
+                    </span>
+                    <span class="mt-1 flex min-w-0 items-center gap-2">
+                      <app-format-tag [format]="s.format"></app-format-tag>
+                      <span class="dot-sep min-w-0 truncate text-xs text-fg-subtle">
+                        @if (row.time) {
+                          <span>{{ row.time }}</span>
+                        }
+                        @if (s.genres.length) {
+                          <span>{{ s.genres[0] }}</span>
+                        }
+                        @if (s.runtime) {
+                          <span>{{ t('home.schedule.minutes', { count: s.runtime }) }}</span>
+                        }
+                      </span>
+                      <app-source-links class="shrink-0" [links]="s.links"></app-source-links>
+                    </span>
+                  </span>
+                  @if (row.watch && s.media) {
+                    <a class="relative z-1 inline-flex h-8 items-center gap-1 rounded-full bg-tint-soft px-3 text-2sm
+                      font-semibold text-tint-text transition-opacity duration-160 hover:opacity-80 max-sm:px-2"
+                      [routerLink]="['/watch', s.media._id]" [queryParams]="row.watch === 'movie' ? null : row.watch"
+                      [attr.aria-label]="t('home.schedule.watchTitleAriaLabel', { title: s.title })">
+                      <i class="ms ms-play-arrow ms-fill ms-icon-sm" aria-hidden="true"></i>
+                      <span class="max-sm:hidden">{{ t('home.schedule.watch') }}</span>
+                    </a>
+                  } @else if (!row.aired) {
+                    <span class="grid size-8 place-items-center text-fg-subtle" [snTooltip]="t('home.schedule.notOut')">
+                      <i class="ms ms-schedule ms-icon-sm" aria-hidden="true"></i>
+                      <span class="sr-only">{{ t('home.schedule.notOut') }}</span>
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+            @if (day.hidden) {
+              <button snButton type="button" variant="text" color="secondary" size="sm" shape="pill" icon="expand_more"
+                class="mt-1" [loading]="day.loading" (click)="loadDay(day.key, day.date)">{{
+                t('home.schedule.showMore', { count: day.hidden }) }}</button>
+            }
+          } @else if (!schedule.error()) {
+            <p class="px-2 py-3 text-2sm text-fg-subtle">{{
+              t(mine() || filters().type !== 'all' || filters().ready ? 'home.schedule.emptyFiltered' : 'home.schedule.empty') }}</p>
+          }
+        </section>
+      }
+      @if (weekOffset() < weeksAhead) {
+        @let next = nextWeek();
+        <div class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-surface-1 px-4 py-3">
+          <p class="min-w-0 text-2sm font-semibold">{{
+            t('home.schedule.weekEnd.heading', { from: next.from, to: next.to }) }}</p>
+          <button snButton type="button" size="sm" shape="pill" color="secondary" icon="arrow_forward"
+            iconPosition="end" class="ml-auto" (click)="nextWeekFromEnd()">{{ t('home.schedule.nextWeek') }}</button>
+        </div>
+      }
+    </div>
+
+    <aside class="mt-12 min-w-0 xl:mt-7" [attr.aria-label]="t('home.schedule.sideAriaLabel')">
+      <div class="flex flex-col gap-10">
+        <section aria-labelledby="schedule-stats" class="rounded-xl bg-surface-1 p-4">
+          <h2 id="schedule-stats" class="eyebrow">{{ t('home.schedule.stats.heading') }}</h2>
+          @let s = stats();
+          <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
+            @for (stat of [['episodes', s.episodes], ['shows', s.shows], ['premieres', s.premieres]]; track stat[0]) {
+              <div class="flex flex-col-reverse">
+                <dt class="text-xs text-fg-subtle">{{ t('home.schedule.stats.' + stat[0]) }}</dt>
+                <dd class="font-display text-2xl font-bold">{{ loading ? '-' : stat[1] }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        @if (premiereList().length) {
+          <section aria-labelledby="schedule-premieres">
+            <app-section-head headingId="schedule-premieres" [heading]="t('home.schedule.premieres.heading')"
+              [subtitle]="t('home.schedule.premieres.subtitle')" [compact]="true"
+              [link]="'/schedule/' + filters().lane + '/upcoming'"
+              [linkLabel]="t('home.schedule.premieres.all')"></app-section-head>
+            <ol>
+              @for (item of premiereList(); track item.show.id) {
+                <li><app-soon-row [show]="item.show" [date]="item.date" [days]="item.days"></app-soon-row></li>
+              }
+            </ol>
+          </section>
+        }
+      </div>
+    </aside>
+  </div>
+</ng-container>

@@ -5,14 +5,13 @@ import { Button } from 'ashen-ui/button';
 import { InputText } from 'ashen-ui/input-text';
 import { ProgressSpinner } from 'ashen-ui/progress-spinner';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { ExtMediaEpisode, ExtMediaInfo, ExtMediaSuggestions } from '../../../../core/models';
 import { MediaService } from '../../../../core/services';
 import { ExtMediaProvider } from '../../../../core/enums';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 
 interface FindExtMediaForm {
   query: FormControl<string>;
@@ -23,7 +22,8 @@ interface FindExtMediaForm {
   selector: 'app-add-ext-streams',
   templateUrl: './add-ext-streams.component.html',
   styleUrls: ['./add-ext-streams.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputText, DisabledControlDirective, Button, LazyLoadImageModule, ProgressSpinner, NgTemplateOutlet],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, InputText, DisabledControlDirective, Button,
+    ImageSrcDirective, ProgressSpinner, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddExtStreamsComponent implements OnInit {
@@ -50,7 +50,7 @@ export class AddExtStreamsComponent implements OnInit {
     if (this.findExtMediaForm.invalid) return;
     this.loadingMediaList = true;
     const formValue = this.findExtMediaForm.getRawValue();
-    this.mediaService.findExtMediaSuggestions(formValue.query).subscribe({
+    this.mediaService.findExtMediaSuggestions(formValue.query, 8).subscribe({
       next: suggestions => {
         this.extMediaResults = suggestions;
         suggestions.forEach(provider => {

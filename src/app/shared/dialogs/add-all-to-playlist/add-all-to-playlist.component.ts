@@ -4,7 +4,6 @@ import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ProgressSpinner } from 'ashen-ui/progress-spinner';
 import { SnDialogRef, SN_DIALOG_DATA } from 'ashen-ui/dialog';
 import { Button } from 'ashen-ui/button';
-import { RadioGroup, Radio } from 'ashen-ui/radio-group';
 import { InputText } from 'ashen-ui/input-text';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxjs';
@@ -12,8 +11,7 @@ import { debounceTime, distinctUntilChanged, fromEvent, Subscription } from 'rxj
 import { MediaVisibility } from '../../../core/enums';
 import { Playlist, PlaylistToAdd } from '../../../core/models';
 import { PlaylistsService } from '../../../core/services';
-import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
+import { FormHandlerDirective } from '../../directives/form-directive';
 
 interface AddAllItemsForm {
   playlistId: FormControl<string | null>;
@@ -25,11 +23,12 @@ interface AddAllItemsForm {
   selector: 'app-add-all-to-playlist',
   templateUrl: './add-all-to-playlist.component.html',
   styleUrls: ['./add-all-to-playlist.component.scss'],
-  imports: [TranslocoDirective, InputText, ReactiveFormsModule, FormHandlerDirective, RadioGroup, Radio, DisabledControlDirective, Button, ProgressSpinner, NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoDirective, InputText, ReactiveFormsModule, FormHandlerDirective, Button, ProgressSpinner,
+    NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [PlaylistsService]
 })
 export class AddAllToPlaylistComponent implements OnInit, OnDestroy {
-  // Listen to input search keyup event with viewchild setter
   @ViewChild('inputSearchPlaylists') set listenToInputSearch(input: ElementRef<HTMLInputElement>) {
     this.inputSearchSub?.unsubscribe();
     if (!input) return;

@@ -1,0 +1,55 @@
+<ng-container *transloco="let t">
+  @if (queue.playlist(); as playlist) {
+    <section class="overflow-hidden rounded-lg bg-surface-1" [attr.aria-label]="playlist.name">
+      <div class="flex items-center gap-2 border-b border-white/6 py-2 pl-4 pr-2">
+        <div class="min-w-0 flex-1">
+          <a class="block truncate font-semibold text-fg hover:text-tint-text"
+            [routerLink]="['/playlists', playlist._id]">{{ playlist.name }}</a>
+          <p class="text-xs text-fg-subtle tabular-nums">{{
+            t('media.watch.episodeOf', { index: queue.currentEntry()?.number, total: queue.total() }) }}</p>
+        </div>
+        <button type="button" snButton variant="icon-text" color="secondary" size="sm" shape="pill" icon="skip_previous"
+          [disabled]="!queue.previous()" [attr.aria-label]="t('media.playlists.previousTitle')"
+          [snTooltip]="t('media.playlists.previousTitle')" (click)="onPlayPrevious()"></button>
+        <button type="button" snButton variant="icon-text" color="secondary" size="sm" shape="pill" icon="skip_next"
+          [disabled]="!queue.next()" [attr.aria-label]="t('media.playlists.nextTitle')"
+          [snTooltip]="t('media.playlists.nextTitle')" (click)="onPlayNext()"></button>
+      </div>
+      <ol #list class="sn-scrollbar flex max-h-episodes flex-col gap-0.5 overflow-y-auto p-1.5 [overflow-anchor:none]"
+        infiniteScroll [scrollWindow]="false" [infiniteScrollDistance]="1" [infiniteScrollUpDistance]="1"
+        (scrolled)="queue.loadNext()" (scrolledUp)="queue.loadPrevious()">
+        @for (entry of queue.entries(); track entry.id) {
+          @let title = entry.media;
+          @let isCurrent = entry === queue.currentEntry();
+          <li #row>
+            <a class="flex items-center gap-3 rounded-md px-2 py-2 transition-colors duration-160"
+              [class]="isCurrent ? 'bg-surface-2' : 'hover:bg-surface-2'" [routerLink]="['/watch', title._id]"
+              [queryParams]="{ list: playlist._id }" [attr.aria-current]="isCurrent ? 'true' : null">
+              <span class="grid w-6 shrink-0 place-items-center text-2sm tabular-nums"
+                [class]="isCurrent ? 'text-tint-text' : 'text-fg-subtle'">
+                @if (isCurrent) {
+                  <i class="ms ms-equalizer ms-icon-sm" [attr.aria-label]="t('media.watch.nowPlaying')"></i>
+                } @else {
+                  {{ entry.number }}
+                }
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-2sm font-semibold"
+                  [class]="isCurrent ? 'text-tint-text' : 'text-fg'">{{ title.title }}</span>
+                <span class="mt-0.5 block dot-sep truncate text-xs text-fg-subtle">
+                  <span>{{ title.type === MediaType.MOVIE ? t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</span>
+                  @if (title.releaseDate.year) {
+                    <span>{{ title.releaseDate.year }}</span>
+                  }
+                  @if (title.type === MediaType.MOVIE && title.runtime) {
+                    <span>{{ title.runtime * 1000 | time:{ format: ['hours', 'minutes'], display: 'short' } }}</span>
+                  }
+                </span>
+              </span>
+            </a>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</ng-container>

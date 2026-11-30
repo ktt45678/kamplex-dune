@@ -1,0 +1,100 @@
+<ng-container *transloco="let t">
+  <h2 class="text-xl font-bold text-fg">{{ t('users.settings.connections') }}</h2>
+
+  @if (loading()) {
+    <div class="mt-6 space-y-3" aria-hidden="true">
+      @for (row of [1, 2, 3]; track row) {
+        <div class="h-20 animate-pulse rounded-xl bg-surface-1"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <app-error-state (retry)="load()"></app-error-state>
+  } @else if (!groups().length) {
+    <div class="mt-6 rounded-xl bg-surface-1 p-6 text-center">
+      <i class="ms ms-link-off ms-icon-2xl text-fg-subtle" aria-hidden="true"></i>
+      <p class="mt-2 text-fg-muted">{{ t('users.connections.none') }}</p>
+    </div>
+  } @else {
+    <div class="mt-6 space-y-3">
+      @for (group of groups(); track group.provider) {
+        <section class="rounded-xl bg-surface-1 p-4" [attr.aria-label]="names[group.provider]">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div class="min-w-0 flex-1 basis-48">
+              <h3 class="font-semibold text-fg">{{ names[group.provider] }}</h3>
+              <p class="text-2sm text-fg-muted">{{
+                group.sync ? t('users.connections.trackerHint') : t('users.connections.socialHint') }}</p>
+            </div>
+            @if (group.enabled) {
+              <button snButton type="button" size="sm" icon="add_link"
+                [color]="group.connections.length ? 'secondary' : 'primary'"
+                [disabled]="busyProvider() === group.provider" (click)="connect(group.provider)">{{
+                group.connections.length ? t('users.connections.connectAnother') : t('users.connections.connect') }}</button>
+            }
+          </div>
+
+          @for (connection of group.connections; track connection._id) {
+            <div class="mt-4 border-t border-white/6 pt-4">
+              <div class="flex flex-wrap items-center gap-3">
+                @if (connection.avatarUrl) {
+                  <img class="size-10 shrink-0 rounded-full bg-surface-2 object-cover"
+                    [appImageSrc]="connection.avatarUrl" alt="">
+                } @else {
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-fg-muted"
+                    aria-hidden="true">
+                    <i class="ms ms-person"></i>
+                  </span>
+                }
+                <div class="min-w-0 flex-1 basis-40">
+                  <p class="truncate font-semibold text-fg">{{ connection.username }}</p>
+                  <p class="text-xs text-fg-subtle">
+                    @if (connection.status === connectionStatus.EXPIRED) {
+                      <span class="text-sn-warning">{{ t('users.connections.expired') }}</span>
+                    } @else if (connection.lastError) {
+                      <span class="text-sn-danger">{{
+                        t('users.connections.syncFailed', { error: connection.lastError }) }}</span>
+                    } @else if (connection.lastSyncAt) {
+                      {{ t('users.connections.lastSync', { date: connection.lastSyncAt | distanceDate }) }}
+                    } @else {
+                      {{ t('users.connections.connectedOn', { date: connection.createdAt | distanceDate }) }}
+                    }
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  @if (connection.status === connectionStatus.EXPIRED && group.enabled) {
+                    <button snButton type="button" size="sm" (click)="connect(group.provider)">{{
+                      t('users.connections.reconnect') }}</button>
+                  } @else if (group.sync) {
+                    <button snButton type="button" color="secondary" size="sm" icon="sync"
+                      [disabled]="syncing() === connection._id" (click)="sync(connection)">{{
+                      t('users.connections.syncNow') }}</button>
+                  }
+                  <button snButton type="button" variant="text" color="secondary" size="sm"
+                    (click)="confirmDisconnect(connection)">{{ t('users.connections.disconnect') }}</button>
+                </div>
+              </div>
+
+              <div class="mt-3 space-y-2">
+                <sn-toggle class="w-full flex-row-reverse justify-between" [checked]="connection.showOnProfile"
+                  (checkedChange)="update(connection, { showOnProfile: $event })">{{
+                  t('users.connections.showOnProfile') }}</sn-toggle>
+                @if (connection.sync; as sync) {
+                  <sn-toggle class="w-full flex-row-reverse justify-between" [checked]="sync.enabled"
+                    (checkedChange)="update(connection, { enabled: $event })">{{
+                    t('users.connections.syncEnabled') }}</sn-toggle>
+                  @if (sync.enabled) {
+                    <sn-toggle class="w-full flex-row-reverse justify-between" [checked]="sync.rewatches"
+                      (checkedChange)="update(connection, { rewatches: $event })">{{
+                      t('users.connections.syncRewatches') }}</sn-toggle>
+                    <sn-toggle class="w-full flex-row-reverse justify-between" [checked]="sync.removals"
+                      (checkedChange)="update(connection, { removals: $event })">{{
+                      t('users.connections.syncRemovals') }}</sn-toggle>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  }
+</ng-container>

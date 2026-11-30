@@ -1,47 +1,35 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Button } from 'ashen-ui/button';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { Tooltip } from 'ashen-ui/tooltip';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntil } from 'rxjs';
 
-import { Media, RatingDetails, UserDetails } from '../../../../core/models';
-import { AuthService, DestroyService } from '../../../../core/services';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { RelativeDatePipe } from '../../../../shared/pipes/date-time-pipe/relative-date/relative-date.pipe';
-import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
-import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
-import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
+import { Media, RatingDetails } from '../../../../core/models';
+import { DistanceDatePipe } from '../../../../shared/pipes/date-time-pipe';
+import { MenuItemDirective, MenuDirective, MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 
 @Component({
   standalone: true,
-  selector: 'app-rating-card [rating]',
+  selector: 'app-rating-card',
   templateUrl: './rating-card.component.html',
   styleUrls: ['./rating-card.component.scss'],
-  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, RelativeDatePipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [Tooltip, TranslocoDirective, RouterLink, ImageSrcDirective, Button, MenuTriggerDirective, MenuDirective,
+    MenuItemDirective, DistanceDatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'group/rating relative block min-w-0' }
 })
-export class RatingCardComponent implements OnInit {
-  @Input() rating!: RatingDetails;
-  @Output() onAddToPlaylist = new EventEmitter<Media>();
-  @Output() onDelete = new EventEmitter<RatingDetails>();
-  userId: string | null = null;
-  currentUser!: UserDetails | null;
+export class RatingCardComponent {
+  readonly rating = input.required<RatingDetails>();
+  readonly editable = input(false);
+  readonly addToPlaylist = output<Media>();
+  readonly delete = output<RatingDetails>();
 
-  menuOpen = false;
+  onAddToPlaylist(media: Media): void {
+    this.addToPlaylist.emit(media);
+  }
 
-  constructor(public ref: ChangeDetectorRef, private route: ActivatedRoute,
-    private authService: AuthService, private destroyService: DestroyService) { }
-
-  ngOnInit(): void {
-    this.route.parent?.paramMap.pipe(takeUntil(this.destroyService)).subscribe(params => {
-      this.userId = params.get('id');
-      this.ref.markForCheck();
-    });
-    this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe(user => {
-      this.currentUser = user;
-      this.ref.markForCheck();
-    });
+  onDelete(rating: RatingDetails): void {
+    this.delete.emit(rating);
   }
 }

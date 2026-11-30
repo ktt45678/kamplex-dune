@@ -3,7 +3,7 @@ import { NgClass } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Button } from 'ashen-ui/button';
 
-import { DragDropFileDirective } from '../../directives/form-directive/drap-drop-file/drag-drop-file.directive';
+import { DragDropFileDirective } from '../../directives/form-directive';
 
 @Component({
   standalone: true,

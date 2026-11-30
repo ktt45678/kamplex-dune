@@ -1,0 +1,169 @@
+<ng-container *transloco="let t">
+  @let info = seasonInfo();
+
+  <div class="kp-container">
+    <!-- Mobile dropdown -->
+    <sn-select class="w-full sm:hidden" [value]="'' + offset()" (valueChange)="setSeason($event)"
+      [ariaLabel]="t('home.schedule.seasonPickerAriaLabel')">
+      @for (choice of choices; track choice.value) {
+        <sn-list-option [value]="choice.value">{{
+          t('home.schedule.seasons.' + choice.name, { year: choice.year }) }}</sn-list-option>
+      }
+    </sn-select>
+    <div class="max-sm:hidden">
+      <sn-select-button class="w-max" [value]="'' + offset()" (valueChange)="setSeason($event)"
+        [attr.aria-label]="t('home.schedule.seasonPickerAriaLabel')">
+        @for (choice of choices; track choice.value) {
+          <button snSelectOption [value]="choice.value">
+            <i class="ms ms-icon-sm" [class]="'ms-' + choice.icon" aria-hidden="true"></i>
+            {{ t('home.schedule.seasons.' + choice.name, { year: choice.year }) }}
+            @if (choice.now) {
+              <span class="size-1.5 rounded-full bg-tint-text"
+                [attr.aria-label]="t('home.schedule.nowAiringAriaLabel')"></span>
+            }
+          </button>
+        }
+      </sn-select-button>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <h2 class="font-display text-2xl font-bold" aria-live="polite">{{
+        t('home.schedule.seasons.' + info.name, { year: info.year }) }}</h2>
+      <span class="text-2sm text-fg-subtle">{{
+        t('home.schedule.seasonMonths', { from: info.from, to: info.to }) }}</span>
+      @if (chart.hasValue()) {
+        <span class="ml-auto text-2sm text-fg-subtle">{{ t('home.schedule.titles', { count: total() }) }}</span>
+      }
+    </div>
+
+    @if (chart.error()) {
+      <div class="mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-surface-1 px-4 py-3 text-2sm">
+        <span class="text-fg-muted">{{ t('home.schedule.loadError') }}</span>
+        <button snButton type="button" size="sm" shape="pill" color="secondary" icon="refresh" class="ml-auto"
+          (click)="chart.reload()">{{ t('home.schedule.retry') }}</button>
+      </div>
+    } @else if (chart.isLoading() && !chart.hasValue()) {
+      <ul class="mt-8 grid grid-cards-update gap-3" aria-hidden="true">
+        @for (i of skeleton; track i) {
+          <li class="grid grid-cols-season gap-3.5 rounded-lg bg-surface-1 p-3">
+            <span class="aspect-2/3 animate-pulse rounded-md bg-surface-2"></span>
+            <span class="grid content-start gap-2">
+              <span class="h-4 w-4/5 animate-pulse rounded-xs bg-surface-2"></span>
+              <span class="h-3 w-1/2 animate-pulse rounded-xs bg-surface-2"></span>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+
+    @for (group of groups(); track group.id) {
+      <section class="mt-8" [attr.aria-labelledby]="'season-' + group.id">
+        <h3 [id]="'season-' + group.id" class="mb-3 flex items-center gap-2 text-lg font-semibold">
+          <i class="ms ms-icon-sm text-fg-subtle" [class]="'ms-' + group.icon" aria-hidden="true"></i>
+          {{ t('home.schedule.groups.' + group.key) }}
+          <span class="text-xs font-normal text-fg-subtle">{{ group.count }}</span>
+        </h3>
+        @if (group.cards.length) {
+          <ul class="grid grid-cards-update gap-3">
+            @for (card of group.cards; track card.id) {
+              @let s = card.show;
+              <li class="group relative grid min-w-0 grid-cols-season gap-3.5 rounded-lg bg-surface-1 p-3
+                transition-colors duration-160" [class.hover:bg-surface-2]="s.media" [class.bg-tint-fade]="s.media"
+                [style.--tint]="s.tint">
+                <span class="aspect-2/3 self-start overflow-hidden rounded-md bg-surface-2">
+                  <img class="size-full object-cover" [appImageSrc]="s.poster ?? 'assets/images/media-poster-sm.png'"
+                    displayWidth="96" [alt]="s.title" errorImage="assets/images/media-poster-error-sm.png">
+                </span>
+                <span class="flex min-w-0 flex-col">
+                  @if (s.media) {
+                    <a class="line-clamp-2 leading-snug font-semibold transition-colors group-hover:text-tint-text
+                      after:absolute after:inset-0 after:rounded-lg" [routerLink]="['/details', s.media._id]">{{
+                      s.title }}</a>
+                  } @else {
+                    <span class="line-clamp-2 leading-snug font-semibold">{{ s.title }}</span>
+                  }
+                  @if (s.originalTitle && s.originalTitle !== s.title) {
+                    <span class="truncate text-xs text-fg-subtle">{{ s.originalTitle }}</span>
+                  }
+                  @if (card.premiere) {
+                    <span class="mt-2 text-2sm font-semibold text-tint-text">
+                      <app-release-when [release]="card.premiere"></app-release-when>
+                    </span>
+                  }
+                  @if (card.slot) {
+                    <span class="text-xs text-fg-muted">{{ t('home.schedule.weekly', { days: card.slot }) }}</span>
+                  }
+                  <span class="mt-2 flex min-w-0 items-center gap-2">
+                    <app-format-tag [format]="s.format"></app-format-tag>
+                    <span class="dot-sep min-w-0 truncate text-xs text-fg-subtle">
+                      @if (s.studio) {
+                        <span>{{ s.studio }}</span>
+                      }
+                      @if (s.episodes) {
+                        <span>{{ t('home.schedule.episodes', { count: s.episodes }) }}</span>
+                      } @else if (s.runtime && s.type === 'movie') {
+                        <span>{{ t('home.schedule.minutes', { count: s.runtime }) }}</span>
+                      }
+                    </span>
+                  </span>
+                  @if (s.genres.length) {
+                    <span class="mt-2 flex flex-wrap gap-1">
+                      @for (genre of s.genres; track genre) {
+                        <span class="chip h-5 bg-surface-3 px-1.5 text-2xs text-fg-muted">{{ genre }}</span>
+                      }
+                    </span>
+                  }
+                  @if (s.overview) {
+                    <span class="mt-2 line-clamp-3 text-2sm text-fg-muted">{{ s.overview }}</span>
+                  }
+                  <span class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-3">
+                    @switch (card.status) {
+                      @case ('airing') {
+                        @if (card.latest) {
+                          <span class="text-xs font-semibold text-tint-text">{{
+                            s.episodes ? t('home.schedule.progress', { latest: card.latest, total: s.episodes }) : t('home.schedule.progressOpen', { latest: card.latest }) }}
+                          </span>
+                        }
+                      }
+                      @case ('ended') {
+                        <span class="text-xs text-fg-subtle">{{ t('home.schedule.ended') }}</span>
+                      }
+                      @case ('hiatus') {
+                        <span class="text-xs text-fg-subtle">{{ t('home.schedule.hiatus') }}</span>
+                      }
+                      @case ('cancelled') {
+                        <span class="text-xs text-fg-subtle">{{ t('home.schedule.cancelled') }}</span>
+                      }
+                      @default {
+                        @if (card.countdown) {
+                          <span class="text-xs font-semibold text-tint-text">{{
+                            t(card.countdown.key, card.countdown.params) }}</span>
+                        }
+                      }
+                    }
+                    @if (s.media) {
+                      <span class="chip h-5 bg-tint-soft px-1.5 text-2xs text-tint-text">{{
+                        t('home.schedule.onKamPlex') }}</span>
+                    }
+                    <app-source-links class="ml-auto" [links]="s.links"></app-source-links>
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+          @if (group.hidden) {
+            <button snButton type="button" variant="text" color="secondary" size="sm" shape="pill" icon="expand_more"
+              class="mt-2" [loading]="group.loading" (click)="loadMore(group.id, group.nextPageToken!)">{{
+              t('home.schedule.showMore', { count: group.hidden }) }}
+            </button>
+          }
+        } @else {
+          <p class="py-3 text-2sm text-fg-subtle">{{
+            t(filters().ready ? 'home.schedule.emptyFiltered' : 'home.schedule.seasonEmpty') }}</p>
+        }
+      </section>
+    }
+
+    <p class="mt-10 max-w-prose text-xs leading-relaxed text-fg-subtle">{{ t('home.schedule.seasonNote') }}</p>
+  </div>
+</ng-container>

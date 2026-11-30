@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; loadingTpl: loadingSpinner">
   <div class="fixed right-10 top-14 md:top-10 z-50">
     <button type="button" role="button" snButton icon="close" class="ml-auto" (click)="closeDialog()" variant="outlined"
-      size="lg" shape="pill" iconOnly color="secondary" aria-label="Close dialog">
+      size="lg" shape="pill" iconOnly color="secondary" [attr.aria-label]="t('admin.aria.closeDialog')">
     </button>
   </div>
   @if (media) {
@@ -10,7 +10,7 @@
         panelStyleClass="max-w-8xl mx-auto my-8" contentStyleClass="ml-8 mr-8 md:mr-24 md:ml-0">
         <!--General info-->
         <ng-template appTabPanel [label]="t('admin.configureMedia.general')" id="general">
-          <p class="text-white font-bold text-2xl">{{ t('admin.configureMedia.general') }}</p>
+          <p class="text-fg font-bold text-2xl">{{ t('admin.configureMedia.general') }}</p>
           <div class="mt-4 mb-24">
             <form id="update-media-form" [formGroup]="updateMediaForm" formHandler
               (ngSubmit)="onUpdateMediaFormSubmit()">
@@ -255,7 +255,7 @@
                 </div>
               </div>
               <div class="divider my-8"></div>
-              <h3 class="text-white text-xl font-semibold mb-4">{{ t('admin.updateMedia.scanner') }}</h3>
+              <h3 class="text-fg text-xl font-semibold mb-4">{{ t('admin.updateMedia.scanner') }}</h3>
               <div formGroupName="externalIds" class="flex flex-wrap">
                 <div class="w-full sm:w-1/4">
                   <label for="external-ids-tmdb" class="inline-block text-base font-medium mb-1.5">{{
@@ -311,10 +311,10 @@
             </form>
           </div>
           <ng-template appPanelToast tabId="general"
-            styleClass="bg-neutral-850/80 bottom-4 left-2 right-2 sm:left-8 sm:right-8 md:right-34 rounded-md z-[101]"
+            styleClass="bg-surface-2/80 bottom-4 left-2 right-2 sm:left-8 sm:right-8 md:right-34 rounded-md z-overlay"
             [visible]="updateMediaFormChanged">
             <div class="flex flex-wrap gap-y-2 mx-4 my-2 items-center">
-              <p class="text-white font-medium max-sm:w-full">{{ t('admin.configureMedia.unsavedChanges') }}</p>
+              <p class="text-fg font-medium max-sm:w-full">{{ t('admin.configureMedia.unsavedChanges') }}</p>
               <div class="flex flex-wrap items-center gap-y-2 min-h-10 ml-auto whitespace-nowrap max-sm:w-full">
                 <div [formGroup]="updateMediaForm" class="flex items-center mr-4">
                   <sn-toggle formControlName="updateTimestamp" class="flex-row-reverse gap-2">{{
@@ -322,10 +322,10 @@
                 </div>
                 <div class="flex gap-1 ml-auto">
                   <button snButton type="button" (click)="onUpdateMediaFormReset()"
-                    [disabled]="updateMediaForm.disabled" variant="text" color="secondary"
-                    size="sm">{{ t('admin.updateMedia.cancel') }}</button>
+                    [disabled]="updateMediaForm.disabled" variant="text" color="secondary">{{
+                    t('admin.updateMedia.cancel') }}</button>
                   <button snButton type="submit" form="update-media-form" [disabled]="updateMediaForm.disabled"
-                    color="success" size="sm">{{ t('admin.updateMedia.submit') }}</button>
+                    color="success">{{ t('admin.updateMedia.submit') }}</button>
                 </div>
               </div>
             </div>
@@ -333,15 +333,14 @@
         </ng-template>
         <!--Images-->
         <ng-template appTabPanel [label]="t('admin.configureMedia.images')">
-          <p class="text-white font-bold text-2xl">{{ t('admin.configureMedia.images') }}</p>
+          <p class="text-fg font-bold text-2xl">{{ t('admin.configureMedia.images') }}</p>
           <div class="flex flex-wrap mt-3">
             <div class="w-full md:w-1/4">
-              <p class="text-white text-base font-medium text-center">{{ t('admin.media.poster') }}</p>
+              <p class="text-fg text-base font-medium text-center">{{ t('admin.media.poster') }}</p>
               <div class="aspect-w-2 aspect-h-3 rounded-xl overflow-hidden mt-2">
                 @if (!posterPreviewName) {
                   @if (media.thumbnailPosterUrl) {
-                    <img class="object-cover rounded-xl" [lazyLoad]="media.thumbnailPosterUrl"
-                      [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
+                    <img class="object-cover rounded-xl" [appImageSrc]="media.poster" sizes="240px" [alt]="media.title"
                       errorImage="assets/images/media-poster-error-md.png">
                   } @else {
                     <img class="object-cover rounded-xl" src="assets/images/media-poster-md.png" loading="lazy"
@@ -358,8 +357,8 @@
                 <div class="mx-auto">
                   @if (!posterPreviewName) {
                     <input #inputUploadPoster hidden="true" type="file" id="file-upload-poster"
-                      onclick="this.value = null" (change)="onInputPosterChange($event)" accept=".jpg, .jpeg, .png"
-                      aria-label="Upload a poster" />
+                      onclick="this.value = null" (change)="onInputPosterChange($event)"
+                      accept=".jpg, .jpeg, .png, .avif" [attr.aria-label]="t('admin.aria.choosePoster')" />
                     <button snButton type="button" icon="upload" (click)="inputUploadPoster.click()" shape="pill"
                       size="lg" iconOnly variant="text">
                     </button>
@@ -368,24 +367,24 @@
                     </button>
                   } @else {
                     <!--Save and cancel poster upload-->
-                    <button snButton type="button" (click)="onUpdatePosterSubmit()" [disabled]="isUpdatingPoster"
-                      size="sm">{{ t('admin.configureMedia.saveImage') }}</button>
+                    <button snButton type="button" (click)="onUpdatePosterSubmit()" [disabled]="isUpdatingPoster">{{
+                      t('admin.configureMedia.saveImage') }}</button>
                     <button snButton type="button" class="ml-1" (click)="onUpdatePosterCancel()"
-                      [disabled]="isUpdatingPoster" size="sm" color="secondary"
-                      variant="text">{{ t('admin.configureMedia.cancelUploadImage') }}</button>
+                      [disabled]="isUpdatingPoster" color="secondary" variant="text">{{
+                      t('admin.configureMedia.cancelUploadImage') }}</button>
                   }
                 </div>
               </div>
             </div>
             <div class="w-full md:w-3/4 md:pl-4">
-              <p class="text-white text-base font-medium text-center">{{
+              <p class="text-fg text-base font-medium text-center">{{
               t('admin.media.backdrop') }}</p>
               <div class="aspect-w-16 aspect-h-9 rounded-xl overflow-hidden mt-2">
                 @if (!backdropPreviewName) {
                   @if (media.thumbnailBackdropUrl) {
-                    <img class="object-cover rounded-xl" [lazyLoad]="media.thumbnailBackdropUrl"
-                      [defaultImage]="media.backdropPlaceholder | thumbhashUrl" placeholderStyleClass="rounded-xl"
-                      [alt]="media.title" errorImage="assets/images/media-backdrotext-invalid-md.png">
+                    <img class="object-cover rounded-xl" [appImageSrc]="media.backdrop"
+                      sizes="(min-width: 768px) 480px, 90vw" [alt]="media.title"
+                      errorImage="assets/images/media-backdrop-error-md.png">
                   } @else {
                     <img class="object-cover rounded-xl" src="assets/images/media-backdrop-md.png" loading="lazy"
                       [alt]="media.title">
@@ -401,8 +400,8 @@
                 <div class="mx-auto">
                   @if (!backdropPreviewName) {
                     <input #inputUploadBackdrop hidden="true" type="file" id="file-upload-backdrop"
-                      onclick="this.value = null" (change)="onInputBackdropChange($event)" accept=".jpg, .jpeg, .png"
-                      aria-label="Upload a backdrop" />
+                      onclick="this.value = null" (change)="onInputBackdropChange($event)"
+                      accept=".jpg, .jpeg, .png, .avif" [attr.aria-label]="t('admin.aria.chooseBackdrop')" />
                     <button snButton type="button" icon="upload" (click)="inputUploadBackdrop.click()" shape="pill"
                       size="lg" iconOnly variant="text">
                     </button>
@@ -411,27 +410,32 @@
                     </button>
                   } @else {
                     <!--Save and cancel backdrop upload-->
-                    <button snButton type="button" (click)="onUpdateBackdropSubmit()" [disabled]="isUpdatingBackdrop"
-                      size="sm">{{ t('admin.configureMedia.saveImage') }}</button>
+                    <button snButton type="button" (click)="onUpdateBackdropSubmit()" [disabled]="isUpdatingBackdrop">{{
+                      t('admin.configureMedia.saveImage') }}</button>
                     <button snButton type="button" class="ml-1" (click)="onUpdateBackdropCancel()"
-                      [disabled]="isUpdatingBackdrop" size="sm" color="secondary"
-                      variant="text">{{ t('admin.configureMedia.cancelUploadImage') }}</button>
+                      [disabled]="isUpdatingBackdrop" color="secondary" variant="text">{{
+                      t('admin.configureMedia.cancelUploadImage') }}</button>
                   }
                 </div>
               </div>
             </div>
           </div>
+          @if (media.type === MediaType.MOVIE) {
+            <p class="mt-10 text-fg font-bold text-2xl">{{ t('admin.stills.title') }}</p>
+            <app-still-picker [mediaId]="media._id" [currentUrl]="media.movie.stillUrl"
+              [currentPlaceholder]="media.movie.still?.placeholder"></app-still-picker>
+          }
         </ng-template>
         <!--Videos-->
         <!--Separator-->
         <ng-template appTabPanel [label]="t('admin.configureMedia.videos')" [separator]="true">
-          <p class="text-white font-bold text-2xl">{{ t('admin.configureMedia.videos') }}</p>
+          <p class="text-fg font-bold text-2xl">{{ t('admin.configureMedia.videos') }}</p>
           <div class="text-right my-3">
-            <button snButton type="button" role="dialog"
-              (click)="showAddVideoDialog()">{{ t('admin.configureMedia.addVideo') }}</button>
+            <button snButton type="button" role="dialog" (click)="showAddVideoDialog()">{{
+              t('admin.configureMedia.addVideo') }}</button>
           </div>
           @if (media.videos.length) {
-            <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
+            <div class="bg-surface-1 p-4 rounded-md overflow-x-auto">
               <table snTable class="w-full" [hover]="true">
                 <thead>
                   <tr>
@@ -444,9 +448,8 @@
                   @for (video of media.videos; track video._id; let rowIndex = $index) {
                     <tr>
                       <td class="w-64">
-                        <div
-                          class="aspect-w-16 aspect-h-9 overflow-hidden rounded-md cursor-pointer hover:brightness-75 transition-all duration-200"
-                          (click)="viewVideo(rowIndex)">
+                        <div class="aspect-w-16 aspect-h-9 overflow-hidden rounded-md cursor-pointer hover:brightness-75
+                          transition-all duration-200" (click)="viewVideo(rowIndex)">
                           <img [src]="youtubeThumbnailUrl + video.key + '/hqdefault.jpg'" [alt]="video.key || ''"
                             class="object-cover" />
                           <div class="flex justify-center items-center">
@@ -458,7 +461,7 @@
                         @if (video.name) {
                           <p class="text-lg font-semibold">{{ video.name }}</p>
                         } @else {
-                          <p class="text-gray-400 text-lg font-semibold italic">{{ t('media.video.untitled')
+                          <p class="text-fg-muted text-lg font-semibold italic">{{ t('media.video.untitled')
                         }}</p>
                         }
                       </td>
@@ -487,7 +490,7 @@
               </sn-dialog>
             }
           } @else {
-            <p class="text-gray-400 text-base italic">
+            <p class="text-fg-muted text-base italic">
               {{ t('media.details.noVideos') }}
             </p>
           }
@@ -495,18 +498,18 @@
         <!--Subtitles-->
         @if (media.type === MediaType.MOVIE) {
           <ng-template appTabPanel [label]="t('admin.configureMedia.subtitles')">
-            <p class="text-white font-bold text-2xl">{{ t('admin.configureMedia.subtitles')
+            <p class="text-fg font-bold text-2xl">{{ t('admin.configureMedia.subtitles')
             }}</p>
             <div class="my-3">
               <app-file-upload #subtitleFileUpload
                 accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz, .vtt.br, .srt.br, .ass.br"
                 [label]="t('admin.configureMedia.addSubtitle')" [desciption]="t('admin.configureMedia.addSubtitleDesc')"
-                [showFilename]="false" styleClass="max-w-xl h-40 mx-auto" ariaLabel="Choose a subtitle to upload"
+                [showFilename]="false" styleClass="max-w-xl h-40 mx-auto" [ariaLabel]="t('admin.aria.chooseSubtitle')"
                 (fileChange)="showAddSubtitleDialog($event)">
               </app-file-upload>
             </div>
             @if (media.movie.subtitles.length) {
-              <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
+              <div class="bg-surface-1 p-4 rounded-md overflow-x-auto">
                 <table snTable class="w-full" [hover]="true">
                   <thead>
                     <tr>
@@ -529,21 +532,21 @@
                 </table>
               </div>
             } @else {
-              <p class="text-gray-400 text-base italic">
+              <p class="text-fg-muted text-base italic">
                 {{ t('admin.configureMedia.noSubtitles') }}
               </p>
             }
           </ng-template>
           <!--Source-->
           <ng-template appTabPanel [label]="t('admin.configureMedia.source')">
-            <p class="text-white font-bold text-2xl">{{ t('admin.configureMedia.source')
+            <p class="text-fg font-bold text-2xl">{{ t('admin.configureMedia.source')
             }}</p>
             <p class="text-base font-medium mt-3 mb-2">{{ t('admin.configureMedia.addMovieSourceLabel') }}</p>
             @switch (media.movie.status) {
               @case (MediaSourceStatus.PENDING) {
                 <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" [label]="t('admin.addMediaSource.chooseFile')"
                   [disabled]="isUploadingSource" [desciption]="t('admin.configureMedia.addMovieSourceDescription')"
-                  styleClass="max-w-xl h-40 mx-auto" ariaLabel="Upload movie source"
+                  styleClass="max-w-xl h-40 mx-auto" [ariaLabel]="t('admin.aria.uploadMovieSource')"
                   (fileChange)="uploadSource($event)">
                 </app-file-upload>
               }
@@ -591,8 +594,8 @@
             </ng-template>
             <ng-template #sourcePreviewButton>
               @if (!showMoviePlayer) {
-                <button snButton type="button" (click)="showSourcePreview()"
-                  color="secondary">{{ t('admin.configureMedia.previewSource') }}</button>
+                <button snButton type="button" (click)="showSourcePreview()" color="secondary">{{
+                  t('admin.configureMedia.previewSource') }}</button>
               }
             </ng-template>
             <ng-template #sourcePreview>
@@ -602,14 +605,14 @@
         } @else {
           <!--Episodes-->
           <ng-template appTabPanel [label]="t('admin.configureMedia.episodes')">
-            <p class="text-white font-bold text-2xl">{{ t('admin.configureMedia.episodes')
+            <p class="text-fg font-bold text-2xl">{{ t('admin.configureMedia.episodes')
             }}</p>
             <div class="text-right my-3">
-              <button snButton type="button" role="dialog"
-                (click)="showCreateEpisodeDialog()">{{ t('admin.configureMedia.addEpisode') }}</button>
+              <button snButton type="button" role="dialog" (click)="showCreateEpisodeDialog()">{{
+                t('admin.configureMedia.addEpisode') }}</button>
             </div>
             @if (episodes && episodes.length) {
-              <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
+              <div class="bg-surface-1 p-4 rounded-md overflow-x-auto">
                 <table snTable class="w-full" [hover]="true">
                   <thead>
                     <tr>
@@ -630,9 +633,8 @@
                             <div class="w-24 shrink-0">
                               <div class="aspect-w-16 aspect-h-9 rounded-md overflow-hidden">
                                 @if (episode.thumbnailStillUrl) {
-                                  <img class="object-cover" [lazyLoad]="episode.thumbnailStillUrl"
-                                    [defaultImage]="episode.stillPlaceholder | thumbhashUrl" [alt]="episode.name"
-                                    errorImage="assets/images/episode-image-error-md.png">
+                                  <img class="object-cover" [appImageSrc]="episode.still" sizes="200px"
+                                    [alt]="episode.name" errorImage="assets/images/episode-image-error-md.png">
                                 } @else {
                                   <img class="rounded-md" src="assets/images/episode-image-md.png" loading="lazy"
                                     [alt]="episode.name">
@@ -667,7 +669,7 @@
                             shape="pill" color="info" size="sm" variant="icon-filled">
                           </button>
                           <button snButton icon="more_horiz" [snMenuTriggerFor]="episodeMenu"
-                            (click)="currentMenuEpisode = episode" shape="pill" color="secondary" size="sm"
+                            (click)="currentMenuEpisode.set(episode)" shape="pill" color="secondary" size="sm"
                             variant="icon-filled">
                           </button>
                         </td>
@@ -677,7 +679,7 @@
                 </table>
               </div>
             } @else {
-              <p class="text-gray-400 text-base italic">
+              <p class="text-fg-muted text-base italic">
                 {{ t('admin.configureMedia.noEpisodes') }}
               </p>
             }
@@ -689,17 +691,19 @@
     <ng-container *ngTemplateOutlet="loadingSpinner"></ng-container>
   }
   <sn-menu #episodeMenu>
-    @if (currentMenuEpisode) {
-      <button snMenuItem (click)="showAddSubtitleDialog(undefined, currentMenuEpisode)">
-        <i class="ms ms-subtitles"></i><span>{{ t('admin.configureMedia.addSubtitle') }}</span>
+    @if (currentMenuEpisode(); as menuEpisode) {
+      <button snMenuItem (click)="showAddSubtitleDialog(undefined, menuEpisode)">
+        <i class="ms ms-subtitles"></i>
+        <span>{{ t('admin.configureMedia.addSubtitle') }}</span>
       </button>
-      <button snMenuItem [disabled]="isEpisodeUploadDisabled(currentMenuEpisode)"
-        (click)="showAddSourceDialog(currentMenuEpisode)">
-        <i class="ms ms-upload"></i><span>{{ t('admin.configureMedia.addSource') }}</span>
+      <button snMenuItem [disabled]="episodeUploadDisabled()" (click)="showAddSourceDialog(menuEpisode)">
+        <i class="ms ms-upload"></i>
+        <span>{{ t('admin.configureMedia.addSource') }}</span>
       </button>
       <sn-menu-separator></sn-menu-separator>
-      <button snMenuItem (click)="showDeleteEpisodeDialog(currentMenuEpisode)">
-        <i class="ms ms-delete"></i><span>{{ t('admin.configureMedia.deleteEpisode') }}</span>
+      <button snMenuItem (click)="showDeleteEpisodeDialog(menuEpisode)">
+        <i class="ms ms-delete"></i>
+        <span>{{ t('admin.configureMedia.deleteEpisode') }}</span>
       </button>
     }
   </sn-menu>

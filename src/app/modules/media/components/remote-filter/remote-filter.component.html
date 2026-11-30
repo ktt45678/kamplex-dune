@@ -1,0 +1,22 @@
+<section [attr.aria-labelledby]="compact() ? null : headingId">
+  @if (!compact()) {
+    <h3 [id]="headingId" class="mb-2.5 text-sm font-semibold text-fg">{{ labels().heading }}</h3>
+  }
+  <sn-autocomplete class="block" [singleLine]="compact()" multiple unique checkmark completeOnFocus showEmptyMessage
+    optionLabel="name" [keepPlaceholder]="!compact()" [maxSelectedLabels]="0" [values]="values()"
+    (valuesChange)="setValues($event)" [suggestions]="suggestions()" [compareWith]="compareById" [hasMore]="hasMore()"
+    (complete)="search($event.query)" (loadMore)="loadMore()" [placeholder]="labels().placeholder"
+    [ariaLabel]="labels().ariaLabel" [emptyMessage]="labels().empty">
+    <ng-template snAutoCompleteSummary let-values>
+      {{ values.length === 1 ? values[0].name : summary() }}
+    </ng-template>
+  </sn-autocomplete>
+  @if (!compact() && values().length) {
+    <div class="mt-2.5 flex flex-wrap gap-2">
+      @for (chip of chips(); track chip.item._id) {
+        <sn-chip [label]="chip.item.name" removable [removeAriaLabel]="chip.removeLabel"
+          (removed)="remove(chip.item._id)"></sn-chip>
+      }
+    </div>
+  }
+</section>

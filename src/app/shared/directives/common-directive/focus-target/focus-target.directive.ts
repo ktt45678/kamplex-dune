@@ -1,8 +1,8 @@
 import { Directive, HostListener, Input } from '@angular/core';
 
 @Directive({
-    selector: '[focusTarget]',
-    standalone: true
+  selector: '[focusTarget]',
+  standalone: true
 })
 export class FocusTargetDirective {
   @Input() focusTarget: string | HTMLElement | null = 'none';
@@ -16,7 +16,7 @@ export class FocusTargetDirective {
     if (this.focusTarget === 'none')
       return;
     if (this.focusTarget instanceof HTMLElement && 'focus' in this.focusTarget)
-      this.focusTarget.focus({ preventScroll: true });
+      this.focusTarget.focus({ preventScroll: true, focusVisible: false });
   }
 
 }

@@ -1,78 +1,190 @@
 <ng-container *transloco="let t">
-  <div class="px-3 pt-3 bg-neutral-800 rounded-t">
-    <span class="relative flex items-center w-full">
-      <i class="ms ms-search absolute left-4 pointer-events-none"></i>
-      <input #inputSearch type="text" class="w-full pl-12" [placeholder]="t('homeHeader.searchPlaceholder')" snInputText
-        autofocus />
-    </span>
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-white/6 px-4 py-2">
+    <i class="ms ms-search ms-icon-md text-fg-subtle" aria-hidden="true"></i>
+    @for (filter of filters(); track filter.key + filter.value) {
+      <span class="flex items-center gap-1 rounded-xs bg-surface-3 py-0.5 pr-0.5 pl-2 text-xs font-semibold text-fg">
+        <span class="text-fg-subtle">{{ filter.key }}:</span>{{ filter.label }}
+        <button type="button" class="grid size-5 place-items-center rounded-xs text-fg-subtle transition-colors
+          hover:bg-surface-4 hover:text-fg"
+          [attr.aria-label]="t('search.removeFilterAriaLabel', { filter: filter.label })"
+          (click)="removeFilter(filter)">
+          <i class="ms ms-close ms-icon-xs" aria-hidden="true"></i>
+        </button>
+      </span>
+    }
+    <input #inputSearch type="search"
+      class="h-10 min-w-40 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-subtle"
+      [placeholder]="filters().length ? '' : t('search.placeholder')" [attr.aria-label]="t('homeHeader.search')"
+      role="combobox" aria-controls="search-results" aria-autocomplete="list" [attr.aria-expanded]="optionCount() > 0"
+      [attr.aria-activedescendant]="selectedIndex() > -1 ? 'search-result-' + selectedIndex() : null"
+      autocomplete="off" />
   </div>
-  <div class="my-3 px-3! py-0!">
-    @if (!searchResults(); as searchResults) {
-      <div class="w-4/5 mx-auto text-center py-8">
-        <p>{{ t('search.noRecentSearches') }}</p>
-      </div>
-    } @else if (!searchResults()!.length) {
-      <div class="w-4/5 mx-auto text-center py-8">
-        <p>{{ t('search.noResultsFound') }}</p>
-      </div>
-    } @else {
-      <div>
-        @for (media of searchResults(); track media._id; let first = $first; let i = $index) {
-          <a #searchMediaResult
-            class="group flex rounded bg-neutral-875 hover:bg-neutral-850 focus-visible:shadow-focus-box transition-colors duration-200"
-            [ngClass]="{ 'mt-2': !first }" tabindex="0" [routerLink]="['/details', media._id]"
-            (mousemove)="selectedIndex.set(i)">
-            <div class="w-14">
-              <div class="aspect-w-2 aspect-h-3 rounded-xs overflow-hidden">
-                @if (media.smallPosterUrl) {
-                  <img class="object-cover" [lazyLoad]="media.smallPosterUrl"
-                    [defaultImage]="media.posterPlaceholder | thumbhashUrl" [alt]="media.title"
-                    errorImage="assets/images/media-poster-sm.png">
-                } @else {
-                  <img class="object-cover" src="assets/images/media-poster-sm.png" loading="lazy" [alt]="media.title">
-                }
-              </div>
-            </div>
-            <div class="text-white flex-1 m-2 text-sm">
-              <p class="font-bold whitespace-normal line-clamp-2">{{ media.title }}</p>
-              <p class="text-gray-400 text-xs font-bold mt-1">{{ media.type === MediaType.MOVIE ?
-                    t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</p>
-              <div class="flex items-center text-xs text-gray-400 mt-1">
-                <span class="ms ms-calendar-today ms-icon-xs mr-1.5"></span>
-                <p class="font-bold mr-2">{{ media.releaseDate.year }}</p>
-                <span class="ms ms-schedule ms-icon-xs mr-1.5"></span>
-                <p class="font-bold mr-2">{{ media.runtime * 1000 | time:{ display:'short' }
-                      }}</p>
-              </div>
-            </div>
-            @if (selectedIndex() === i) {
-              <span class="ms ms-subdirectory-arrow-left self-center mr-3 opacity-75">
-              </span>
+
+  <div class="max-h-dialog overflow-y-auto p-2">
+    @switch (mode()) {
+      @case ('idle') {
+        <h2 id="search-options-label" class="eyebrow px-2 pt-1 pb-2">{{ t('search.options') }}</h2>
+        <ul id="search-results" role="listbox" aria-labelledby="search-options-label">
+          @for (prefix of prefixes; track prefix.key; let i = $index) {
+            <li #searchOption role="option" [id]="'search-result-' + i" [attr.aria-selected]="selectedIndex() === i"
+              class="rounded-md transition-colors duration-160"
+              [class]="selectedIndex() === i ? 'bg-surface-3' : 'hover:bg-surface-2'"
+              (mousemove)="selectedIndex.set(i)">
+              <button type="button" tabindex="-1" class="flex w-full items-center gap-3 px-2 py-2 text-left text-2sm"
+                (click)="usePrefix(prefix.key)">
+                <i class="ms ms-icon-md text-fg-subtle" [class]="prefix.icon" aria-hidden="true"></i>
+                <span class="font-semibold text-fg">{{ prefix.key }}:</span>
+                <span class="truncate text-fg-subtle">{{ t('search.prefix.' + prefix.key) }}</span>
+              </button>
+            </li>
+          }
+          @if (recentSearches().length) {
+            <li role="presentation" class="flex items-center justify-between px-2 pt-3 pb-2">
+              <h2 class="eyebrow">{{ t('search.recent') }}</h2>
+              <button type="button"
+                class="rounded-xs px-1.5 py-0.5 text-xs font-semibold text-fg-muted transition-colors hover:text-fg"
+                (click)="clearRecentSearches()">{{ t('search.clearRecent') }}</button>
+            </li>
+            @for (recent of recentSearches(); track recent; let i = $index) {
+              @let option = i + prefixes.length;
+              <li #searchOption role="option" [id]="'search-result-' + option"
+                [attr.aria-selected]="selectedIndex() === option"
+                class="flex items-center gap-1 rounded-md pr-1 transition-colors duration-160"
+                [class]="selectedIndex() === option ? 'bg-surface-3' : 'hover:bg-surface-2'"
+                (mousemove)="selectedIndex.set(option)">
+                <button type="button" tabindex="-1"
+                  class="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-2sm text-fg"
+                  (click)="useRecentSearch(recent)">
+                  <i class="ms ms-history ms-icon-md text-fg-subtle" aria-hidden="true"></i>
+                  <span class="truncate">{{ recent }}</span>
+                </button>
+                <button type="button" class="grid size-8 shrink-0 place-items-center rounded-full text-fg-subtle
+                  transition-colors hover:bg-surface-4 hover:text-fg"
+                  [attr.aria-label]="t('search.removeRecentAriaLabel', { query: recent })"
+                  (click)="removeRecentSearch(recent)">
+                  <i class="ms ms-close" aria-hidden="true"></i>
+                </button>
+              </li>
             }
-          </a>
+          }
+        </ul>
+      }
+      @case ('suggest') {
+        @if (suggestions(); as options) {
+          @if (options.length) {
+            <ul id="search-results" role="listbox" [attr.aria-label]="t('search.options')">
+              @for (option of options; track option.value; let i = $index) {
+                <li #searchOption role="option" [id]="'search-result-' + i" [attr.aria-selected]="selectedIndex() === i"
+                  class="rounded-md transition-colors duration-160"
+                  [class]="selectedIndex() === i ? 'bg-surface-3' : 'hover:bg-surface-2'"
+                  (mousemove)="selectedIndex.set(i)">
+                  <button type="button" tabindex="-1"
+                    class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-2sm text-fg"
+                    (click)="chooseSuggestion(option)">
+                    <span class="text-fg-subtle">{{ activeToken()?.key }}:</span>
+                    <span class="truncate font-semibold">{{ option.label }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="px-4 py-10 text-center text-2sm text-fg-subtle">{{ t('search.noOptions') }}</p>
+          }
+        } @else {
+          @for (row of skeletonRows; track row) {
+            <div class="mx-3 my-3.5 h-4 w-1/2 animate-pulse rounded-xs bg-surface-2" aria-hidden="true"></div>
+          }
         }
-      </div>
+      }
+      @default {
+        @if (prefixMatches().length) {
+          <ul class="mb-1" role="listbox" [attr.aria-label]="t('search.options')">
+            @for (prefix of prefixMatches(); track prefix.key; let i = $index) {
+              <li #searchOption role="option" [id]="'search-result-' + i" [attr.aria-selected]="selectedIndex() === i"
+                class="rounded-md transition-colors duration-160"
+                [class]="selectedIndex() === i ? 'bg-surface-3' : 'hover:bg-surface-2'"
+                (mousemove)="selectedIndex.set(i)">
+                <button type="button" tabindex="-1" class="flex w-full items-center gap-3 px-2 py-2 text-left text-2sm"
+                  (click)="completePrefix(prefix.key)">
+                  <i class="ms ms-icon-md text-fg-subtle" [class]="prefix.icon" aria-hidden="true"></i>
+                  <span class="font-semibold text-fg">{{ prefix.key }}:</span>
+                  <span class="truncate text-fg-subtle">{{ t('search.prefix.' + prefix.key) }}</span>
+                  <kbd class="kbd ml-auto" [class.invisible]="i !== 0 && selectedIndex() !== i">Tab</kbd>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @if (searchResults(); as results) {
+          @if (results.length) {
+            <ul id="search-results" role="listbox" [attr.aria-label]="t('homeHeader.search')">
+              @for (media of results; track media._id; let r = $index) {
+                @let i = r + prefixMatches().length;
+                <li role="option" [id]="'search-result-' + i" [attr.aria-selected]="selectedIndex() === i">
+                  <a #searchOption
+                    class="grid grid-cols-search items-center gap-3 rounded-md p-2 transition-colors duration-160"
+                    [class]="selectedIndex() === i ? 'bg-surface-3' : 'hover:bg-surface-2'" tabindex="-1"
+                    [routerLink]="['/details', media._id]" (click)="saveQuery()" (mousemove)="selectedIndex.set(i)">
+                    <span class="block aspect-2/3 overflow-hidden rounded-xs bg-surface-2">
+                      @if (media.poster) {
+                        <img class="size-full object-cover" [appImageSrc]="media.poster" displayWidth="48" alt=""
+                          errorImage="assets/images/media-poster-error-sm.png">
+                      } @else {
+                        <img class="size-full object-cover" src="assets/images/media-poster-sm.png" loading="lazy"
+                          alt="">
+                      }
+                    </span>
+                    <span class="min-w-0">
+                      <span class="line-clamp-1 font-semibold text-fg">{{ media.title }}</span>
+                      <span class="mt-0.5 block dot-sep text-xs text-fg-subtle">
+                        <span>{{ media.type === MediaType.MOVIE ? t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</span>
+                        @if (media.releaseDate.year) {
+                          <span>{{ media.releaseDate.year }}</span>
+                        }
+                        @if (media.runtime) {
+                          <span>{{ media.runtime * 1000 | time:{ display: 'short' } }}</span>
+                        }
+                      </span>
+                    </span>
+                    <i class="ms ms-subdirectory-arrow-left text-fg-subtle"
+                      [class.invisible]="selectedIndex() !== i"></i>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="px-4 py-10 text-center text-2sm text-fg-subtle">{{ t('search.noResultsFound') }}</p>
+          }
+          <a class="mt-1 flex items-center gap-3 rounded-md px-3 py-2.5 text-2sm font-semibold text-link
+            hover:bg-surface-2" routerLink="/browse" [queryParams]="browseParams()" (click)="saveQuery()">
+            <i class="ms ms-manage-search ms-icon-md" aria-hidden="true"></i>
+            {{ query() ? t('search.seeAll', { query: query() }) : t('search.seeAllFiltered') }}
+          </a>
+        } @else {
+          @for (row of skeletonRows; track row) {
+            <div class="grid grid-cols-search items-center gap-3 p-2">
+              <div class="aspect-2/3 animate-pulse rounded-xs bg-surface-2"></div>
+              <div class="flex flex-col gap-2">
+                <div class="h-4 w-2/3 animate-pulse rounded-xs bg-surface-2"></div>
+                <div class="h-3 w-1/3 animate-pulse rounded-xs bg-surface-2"></div>
+              </div>
+            </div>
+          }
+        }
+      }
     }
   </div>
-  <div class="p-4! bg-neutral-850!">
-    <div class="flex items-center text-xs leading-3">
-      <div class="flex">
-        <div class="border p-0.5 rounded">Enter</div>
-        <span class="ml-2 leading-[17.6px]">{{ t('search.select') }}</span>
-      </div>
-      <div class="flex ml-4">
-        <div class="border rounded">
-          <span class="ms ms-arrow-upward-alt text-sm leading-3.5"></span>
-        </div>
-        <div class="border rounded ml-0.5">
-          <span class="ms ms-arrow-downward-alt text-sm leading-3.5"></span>
-        </div>
-        <span class="ml-2 leading-[17.6px]">{{ t('search.navigate') }}</span>
-      </div>
-      <div class="flex ml-4">
-        <div class="border p-0.5 rounded">ESC</div>
-        <span class="ml-2 leading-[17.6px]">{{ t('search.close') }}</span>
-      </div>
-    </div>
+
+  <div class="flex items-center gap-4 border-t border-white/6 px-4 py-3 text-xs text-fg-subtle max-sm:hidden">
+    <span class="flex items-center gap-1.5"><kbd class="kbd">Enter</kbd>{{ t('search.select') }}</span>
+    <span class="flex items-center gap-1.5">
+      <kbd class="kbd">
+        <i class="ms ms-arrow-upward-alt ms-icon-xs"></i>
+      </kbd>
+      <kbd class="kbd">
+        <i class="ms ms-arrow-downward-alt ms-icon-xs"></i>
+      </kbd>{{ t('search.navigate') }}
+    </span>
+    <span class="flex items-center gap-1.5"><kbd class="kbd">Esc</kbd>{{ t('search.close') }}</span>
   </div>
 </ng-container>

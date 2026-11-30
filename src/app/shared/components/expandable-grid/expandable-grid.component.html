@@ -1,0 +1,33 @@
+<ng-container *transloco="let t">
+  <div #grid [class]="gridClass()" [attr.aria-busy]="loading()">
+    @if (items()) {
+      @for (item of visibleItems(); track $index) {
+        <ng-container *ngTemplateOutlet="itemTemplate(); context: { $implicit: item }"></ng-container>
+      }
+    }
+    @for (item of skeletons(); track item) {
+      <ng-container *ngTemplateOutlet="skeletonTemplate()"></ng-container>
+    }
+  </div>
+  @if (items() && (canShowMore() || canShowLess() || showAllLink())) {
+    <div class="mt-3 flex items-center justify-end gap-1 text-2sm font-medium text-fg-subtle">
+      @if (canShowLess()) {
+        <button type="button" class="inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 transition-colors
+          hover:bg-white/6 hover:text-fg" (click)="showLess()">{{ t('grid.showLess') }}<i
+            class="ms ms-expand-less ms-icon-sm"></i>
+        </button>
+      }
+      @if (canShowMore()) {
+        <button type="button" class="inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 transition-colors
+          hover:bg-white/6 hover:text-fg" [disabled]="loading()" (click)="showMore()">{{ t('grid.showMore') }}<i
+            class="ms ms-expand-more ms-icon-sm"></i>
+        </button>
+      } @else if (showAllLink()) {
+        <a class="inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 transition-colors hover:bg-white/6
+          hover:text-fg" [routerLink]="allLink()" [queryParams]="allParams()">{{ allLabel() || t('grid.seeAll') }}<i
+            class="ms ms-arrow-forward ms-icon-sm"></i>
+        </a>
+      }
+    </div>
+  }
+</ng-container>

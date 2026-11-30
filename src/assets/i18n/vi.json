@@ -18,33 +18,553 @@
     "emailValue": "support@kamplex.tk",
     "phone": "Điện thoại",
     "phoneValue": "0123456789",
-    "copyright": "2021 Kam Corp © All Rights not Reserved"
+    "copyright": "2021 Kam Corp © All Rights not Reserved",
+    "donate": "Ủng hộ",
+    "linksAriaLabel": "Liên kết"
   },
   "homeHeader": {
     "home": "Trang chủ",
+    "schedule": "Lịch chiếu",
     "movies": "Phim lẻ",
     "tvShows": "Phim bộ",
+    "topRated": "Đánh giá cao",
     "signIn": "Đăng nhập",
-    "signUp": "Đăng ký"
+    "signUp": "Đăng ký",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tìm kiếm",
+    "profile": "Hồ sơ",
+    "adminPanel": "Trang quản trị",
+    "settings": "Cài đặt",
+    "signOut": "Đăng xuất",
+    "mainNavAriaLabel": "Điều hướng chính",
+    "browse": "Khám phá",
+    "library": "Thư viện",
+    "accountMenuAriaLabel": "Menu tài khoản",
+    "history": "Lịch sử xem",
+    "playlists": "Danh sách phát"
+  },
+  "errorState": {
+    "title": "Đã xảy ra lỗi",
+    "hint": "Không thể tải trang này. Hãy kiểm tra kết nối và thử lại.",
+    "retry": "Thử lại",
+    "notFoundTitle": "Không tìm thấy trang",
+    "notFoundHint": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+    "home": "Về trang chủ",
+    "browse": "Duyệt phim"
+  },
+  "search": {
+    "options": "Tùy chọn tìm kiếm",
+    "noOptions": "Không có kết quả phù hợp",
+    "seeAllFiltered": "Xem tất cả kết quả",
+    "removeFilterAriaLabel": "Xóa bộ lọc {{ filter }}",
+    "prefix": {
+      "type": "Phim lẻ hoặc phim bộ",
+      "genre": "Lọc theo thể loại",
+      "tag": "Lọc theo thẻ",
+      "studio": "Lọc theo hãng phim",
+      "producer": "Lọc theo nhà sản xuất",
+      "year": "Năm phát hành",
+      "language": "Ngôn ngữ gốc"
+    },
+    "noResultsFound": "Không tìm thấy kết quả",
+    "select": "Chọn",
+    "navigate": "Di chuyển",
+    "close": "Đóng",
+    "placeholder": "Tìm phim lẻ và phim bộ",
+    "hint": "Nhập tên phim để tìm kiếm",
+    "seeAll": "Xem tất cả kết quả cho \"{{ query }}\"",
+    "recent": "Tìm kiếm gần đây",
+    "clearRecent": "Xóa tất cả",
+    "removeRecentAriaLabel": "Xóa \"{{ query }}\" khỏi tìm kiếm gần đây"
   },
   "validationErrors": {
-    "general": {
+    "auth": {
+      "username": {
+        "required": "Vui lòng nhập tên người dùng",
+        "minlength": "Tên người dùng phải có ít nhất 3 ký tự",
+        "maxlength": "Tên người dùng không được dài quá 32 ký tự"
+      },
       "email": {
-        "required": "Địa chỉ email là bắt buộc",
-        "email": "Địa chỉ email phải hợp lệ"
+        "required": "Vui lòng nhập email",
+        "email": "Email không hợp lệ"
       },
       "password": {
-        "required": "Mật khẩu là bắt buộc"
+        "required": "Vui lòng nhập mật khẩu",
+        "minlength": "Mật khẩu phải có ít nhất 8 ký tự",
+        "maxlength": "Mật khẩu không được dài quá 128 ký tự",
+        "pattern": "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số"
+      },
+      "birthdate": {
+        "required": "Vui lòng nhập ngày sinh",
+        "validShortDate": "Ngày sinh không hợp lệ",
+        "shortDateBefore": "Ngày sinh phải trước ngày hôm nay"
       }
     },
     "signIn": {
       "email": {
-        "required": "{{ validationErrors.general.email.required }}",
-        "email": "{{ validationErrors.general.email.email }}"
+        "required": "{{ validationErrors.auth.email.required }}",
+        "email": "{{ validationErrors.auth.email.email }}"
       },
       "password": {
-        "required": "{{ validationErrors.general.password.required }}"
+        "required": "{{ validationErrors.auth.password.required }}",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}"
+      }
+    },
+    "signUp": {
+      "username": {
+        "required": "{{ validationErrors.auth.username.required }}",
+        "maxlength": "{{ validationErrors.auth.username.maxlength }}",
+        "minlength": "{{ validationErrors.auth.username.minlength }}"
+      },
+      "email": {
+        "required": "{{ validationErrors.auth.email.required }}",
+        "email": "{{ validationErrors.auth.email.email }}"
+      },
+      "password": {
+        "required": "{{ validationErrors.auth.password.required }}",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}",
+        "minlength": "{{ validationErrors.auth.password.minlength }}",
+        "pattern": "{{ validationErrors.auth.password.pattern }}"
+      },
+      "birthdate": {
+        "required": "{{ validationErrors.auth.birthdate.required }}",
+        "validShortDate": "{{ validationErrors.auth.birthdate.validShortDate }}",
+        "shortDateBefore": "{{ validationErrors.auth.birthdate.shortDateBefore }}"
+      }
+    },
+    "forgotPassword": {
+      "email": {
+        "required": "{{ validationErrors.auth.email.required }}",
+        "email": "{{ validationErrors.auth.email.email }}"
+      }
+    },
+    "resetPassword": {
+      "password": {
+        "required": "{{ validationErrors.auth.password.required }}",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}",
+        "minlength": "{{ validationErrors.auth.password.minlength }}",
+        "pattern": "{{ validationErrors.auth.password.pattern }}"
+      }
+    },
+    "createGenre": {
+      "name": {
+        "required": "Vui lòng nhập tên",
+        "maxlength": "Tên không được dài quá 32 ký tự"
+      }
+    },
+    "updateGenre": {
+      "name": {
+        "maxlength": "{{ validationErrors.createGenre.name.maxlength }}"
+      }
+    },
+    "createProduction": {
+      "name": {
+        "required": "Vui lòng nhập tên",
+        "maxlength": "Tên không được dài quá 150 ký tự"
+      }
+    },
+    "updateProduction": {
+      "name": {
+        "required": "{{ validationErrors.createProduction.name.required }}",
+        "maxlength": "{{ validationErrors.createProduction.name.maxlength }}"
+      }
+    },
+    "createMedia": {
+      "title": {
+        "required": "Vui lòng nhập tên phim",
+        "maxlength": "Tên phim không được dài quá 500 ký tự"
+      },
+      "originalTitle": {
+        "maxlength": "Tên gốc không được dài quá 500 ký tự"
+      },
+      "overview": {
+        "required": "Vui lòng nhập nội dung",
+        "minlength": "Nội dung phải có ít nhất 10 ký tự",
+        "maxlength": "Nội dung không được dài quá 2000 ký tự"
+      },
+      "runtime": {
+        "required": "Vui lòng nhập thời lượng",
+        "max": "Thời lượng không được lớn hơn 10000",
+        "min": "Thời lượng không được âm"
+      },
+      "releaseDate": {
+        "required": "Vui lòng nhập ngày phát hành",
+        "validShortDate": "Ngày phát hành không hợp lệ"
+      },
+      "lastAirDate": {
+        "validShortDate": "Ngày phát sóng cuối không hợp lệ"
+      },
+      "externalIds.tmdb": {
+        "min": "ID TMDb không được âm",
+        "maxlength": "ID TMDb không được dài quá 10 ký tự"
+      },
+      "externalIds.imdb": {
+        "maxlength": "ID IMDb không được dài quá 10 ký tự"
+      },
+      "externalIds.aniList": {
+        "min": "ID AniList không được âm",
+        "maxlength": "ID AniList không được dài quá 10 ký tự"
+      },
+      "externalIds.mal": {
+        "min": "ID MyAnimeList không được âm",
+        "maxlength": "ID MyAnimeList không được dài quá 10 ký tự"
+      }
+    },
+    "updateMedia": {
+      "title": {
+        "required": "{{ validationErrors.createMedia.title.required }}",
+        "maxlength": "{{ validationErrors.createMedia.title.maxlength }}"
+      },
+      "originalTitle": {
+        "maxlength": "{{ validationErrors.createMedia.originalTitle.maxlength }}"
+      },
+      "overview": {
+        "required": "{{ validationErrors.createMedia.overview.required }}",
+        "minlength": "{{ validationErrors.createMedia.overview.minlength }}",
+        "maxlength": "{{ validationErrors.createMedia.overview.maxlength }}"
+      },
+      "runtime": {
+        "required": "{{ validationErrors.createMedia.runtime.required }}",
+        "max": "{{ validationErrors.createMedia.runtime.max }}",
+        "min": "{{ validationErrors.createMedia.runtime.min }}"
+      },
+      "releaseDate": {
+        "required": "{{ validationErrors.createMedia.releaseDate.required }}",
+        "validShortDate": "{{ validationErrors.createMedia.releaseDate.validShortDate }}"
+      },
+      "lastAirDate": {
+        "validShortDate": "{{ validationErrors.createMedia.lastAirDate.validShortDate }}"
+      },
+      "externalIds.tmdb": {
+        "min": "{{ validationErrors.createMedia.externalIds.tmdb.min }}",
+        "maxlength": "{{ validationErrors.createMedia.externalIds.tmdb.maxlength }}"
+      },
+      "externalIds.imdb": {
+        "maxlength": "{{ validationErrors.createMedia.externalIds.imdb.maxlength }}"
+      },
+      "externalIds.aniList": {
+        "min": "{{ validationErrors.createMedia.externalIds.aniList.min }}",
+        "maxlength": "{{ validationErrors.createMedia.externalIds.aniList.maxlength }}"
+      },
+      "externalIds.mal": {
+        "min": "{{ validationErrors.createMedia.externalIds.mal.min }}",
+        "maxlength": "{{ validationErrors.createMedia.externalIds.mal.maxlength }}"
+      }
+    },
+    "addMediaVideo": {
+      "name": {
+        "maxlength": "Tên không được dài quá 50 ký tự"
+      },
+      "url": {
+        "required": "Vui lòng nhập URL",
+        "maxlength": "URL không được dài quá 1000 ký tự"
+      }
+    },
+    "updateMediaVideo": {
+      "name": {
+        "maxlength": "{{ validationErrors.addMediaVideo.name.maxlength }}"
+      },
+      "url": {
+        "required": "{{ validationErrors.addMediaVideo.url.required }}",
+        "maxlength": "{{ validationErrors.addMediaVideo.url.maxlength }}"
+      }
+    },
+    "addMediaSubtitle": {
+      "language": {
+        "required": "Vui lòng chọn ngôn ngữ phụ đề"
+      },
+      "file": {
+        "required": "Vui lòng chọn tệp",
+        "maxFileSize": "Kích thước tệp tối đa là 500KB",
+        "fileExtension": "Tệp phụ đề không hợp lệ"
+      }
+    },
+    "addMediaSource": {
+      "file": {
+        "required": "Vui lòng chọn tệp",
+        "maxFileSize": "Kích thước tệp tối đa là 40GB",
+        "fileExtension": "Tệp phải có định dạng .mp4, .mkv, .webm hoặc .m2ts"
+      }
+    },
+    "createEpisode": {
+      "episodeNumber": {
+        "required": "Vui lòng nhập số tập",
+        "min": "Số tập không được âm",
+        "max": "Số tập không được lớn hơn 10000"
+      },
+      "name": {
+        "required": "Vui lòng nhập tên",
+        "maxlength": "Tên không được dài quá 500 ký tự"
+      },
+      "overview": {
+        "minlength": "Nội dung phải có ít nhất 10 ký tự",
+        "maxlength": "Nội dung không được dài quá 2000 ký tự"
+      },
+      "runtime": {
+        "required": "Vui lòng nhập thời lượng",
+        "min": "Thời lượng không được âm",
+        "max": "Thời lượng không được lớn hơn 10000"
+      },
+      "airDate": {
+        "required": "Vui lòng nhập ngày phát sóng",
+        "validShortDate": "Ngày phát sóng không hợp lệ"
+      }
+    },
+    "updateEpisode": {
+      "episodeNumber": {
+        "required": "{{ validationErrors.createEpisode.episodeNumber.required }}",
+        "min": "{{ validationErrors.createEpisode.episodeNumber.min }}",
+        "max": "{{ validationErrors.createEpisode.episodeNumber.max }}"
+      },
+      "name": {
+        "required": "{{ validationErrors.createEpisode.name.required }}",
+        "maxlength": "{{ validationErrors.createEpisode.name.maxlength }}"
+      },
+      "overview": {
+        "minlength": "{{ validationErrors.createEpisode.overview.minlength }}",
+        "maxlength": "{{ validationErrors.createEpisode.overview.maxlength }}"
+      },
+      "runtime": {
+        "required": "{{ validationErrors.createEpisode.runtime.required }}",
+        "min": "{{ validationErrors.createEpisode.runtime.min }}",
+        "max": "{{ validationErrors.createEpisode.runtime.max }}"
+      },
+      "airDate": {
+        "required": "{{ validationErrors.createEpisode.airDate.required }}",
+        "validShortDate": "{{ validationErrors.createEpisode.airDate.validShortDate }}"
+      }
+    },
+    "createPlaylist": {
+      "name": {
+        "required": "Vui lòng nhập tên danh sách phát",
+        "maxlength": "Tên không được dài quá 100 ký tự"
+      },
+      "description": {
+        "maxlength": "Mô tả không được dài quá 2000 ký tự"
+      }
+    },
+    "updatePlaylist": {
+      "name": {
+        "required": "{{ validationErrors.createPlaylist.name.required }}",
+        "maxlength": "{{ validationErrors.createPlaylist.name.maxlength }}"
+      },
+      "description": {
+        "maxlength": "{{ validationErrors.createPlaylist.description.maxlength }}"
+      }
+    },
+    "updateUsername": {
+      "username": {
+        "required": "{{ validationErrors.auth.username.required }}",
+        "maxlength": "{{ validationErrors.auth.username.maxlength }}",
+        "minlength": "{{ validationErrors.auth.username.minlength }}"
+      },
+      "currentPassword": {
+        "required": "{{ validationErrors.auth.password.required }}",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}"
+      }
+    },
+    "updateEmail": {
+      "email": {
+        "required": "{{ validationErrors.auth.email.required }}",
+        "email": "{{ validationErrors.auth.email.email }}"
+      },
+      "currentPassword": {
+        "required": "{{ validationErrors.auth.password.required }}",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}"
+      }
+    },
+    "updateBirthdate": {
+      "birthdate": {
+        "required": "{{ validationErrors.auth.birthdate.required }}",
+        "validShortDate": "{{ validationErrors.auth.birthdate.validShortDate }}",
+        "shortDateBefore": "{{ validationErrors.auth.birthdate.shortDateBefore }}"
+      }
+    },
+    "updatePassword": {
+      "currentPassword": {
+        "required": "{{ validationErrors.auth.password.required }}",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}"
+      },
+      "password": {
+        "required": "Vui lòng nhập mật khẩu mới",
+        "maxlength": "{{ validationErrors.auth.password.maxlength }}",
+        "minlength": "{{ validationErrors.auth.password.minlength }}",
+        "pattern": "{{ validationErrors.auth.password.pattern }}"
+      },
+      "confirmPassword": {
+        "required": "Vui lòng xác nhận mật khẩu",
+        "controlMatches": "Mật khẩu xác nhận phải trùng với mật khẩu mới"
+      }
+    },
+    "updateProfile": {
+      "nickname": {
+        "maxlength": "Biệt danh không được dài quá 32 ký tự"
+      },
+      "about": {
+        "maxlength": "Phần giới thiệu không được dài quá 3000 ký tự"
+      }
+    },
+    "roleEditor": {
+      "name": {
+        "required": "Vui lòng nhập tên",
+        "maxlength": "Tên không được dài quá 100 ký tự"
+      }
+    },
+    "userEditor": {
+      "username": {
+        "required": "Vui lòng nhập tên người dùng",
+        "minlength": "Tên người dùng phải có ít nhất 3 ký tự",
+        "maxlength": "Tên người dùng không được dài quá 32 ký tự"
+      },
+      "nickname": {
+        "maxlength": "Tên hiển thị không được dài quá 32 ký tự"
+      },
+      "email": {
+        "required": "Vui lòng nhập email",
+        "email": "Email không hợp lệ"
+      }
+    },
+    "storageEditor": {
+      "name": {
+        "required": "Vui lòng nhập tên",
+        "maxlength": "Tên không được dài quá 100 ký tự"
+      },
+      "publicUrl": {
+        "required": "Vui lòng nhập địa chỉ",
+        "pattern": "Nhập địa chỉ bắt đầu bằng http:// hoặc https://"
+      },
+      "folder": {
+        "maxlength": "Không được dài quá 1024 ký tự"
+      },
+      "key": {
+        "required": "Vui lòng nhập khóa này",
+        "maxlength": "Không được dài quá 4096 ký tự"
       }
     }
+  },
+  "errorMessagesHeader": "Đã xảy ra lỗi",
+  "errorMessages": {
+    "previewImageTooLarge": "Tệp quá lớn, nên dùng tệp từ 8MB trở xuống",
+    "uploadPosterTooLarge": "Tệp quá lớn, nên dùng tệp từ 3MB trở xuống",
+    "uploadPosterUnsuported": "Định dạng tệp không được hỗ trợ. Chỉ nhận JPEG hoặc PNG",
+    "uploadBackdropTooLarge": "{{ errorMessages.uploadPosterTooLarge }}",
+    "uploadBackdropUnsuported": "{{ errorMessages.uploadPosterUnsuported }}",
+    "uploadStillTooLarge": "{{ errorMessages.uploadPosterTooLarge }}",
+    "uploadStillUnsuported": "{{ errorMessages.uploadPosterUnsuported }}",
+    "uploadSubtitleTooLarge": "Tệp quá lớn, nên dùng tệp từ 500KB trở xuống",
+    "uploadPlaylistThumbnailUnsuported": "Định dạng tệp không được hỗ trợ. Chỉ nhận JPEG, PNG hoặc GIF",
+    "uploadPlaylistThumbnailTooLarge": "Tệp quá lớn, nên dùng tệp từ 5MB trở xuống"
+  },
+  "pageTitles": {
+    "home": "Trang chủ",
+    "signIn": "Đăng nhập",
+    "signUp": "Đăng ký",
+    "confirmEmail": "Xác nhận email",
+    "forgotPassword": "Quên mật khẩu",
+    "resetPassword": "Đặt lại mật khẩu",
+    "accountSettings": "Cài đặt tài khoản",
+    "profileSettings": "Cài đặt hồ sơ",
+    "privacySettings": "Cài đặt quyền riêng tư",
+    "connectionsSettings": "Kết nối",
+    "mediaSettings": "Cài đặt phát phim",
+    "subtitleSettings": "Cài đặt phụ đề",
+    "browse": "Duyệt phim",
+    "scheduleAnime": "Lịch chiếu anime",
+    "scheduleTv": "Lịch chiếu phim bộ & phim lẻ",
+    "settings": "Cài đặt"
+  },
+  "window": {
+    "leaveSite": "Rời khỏi trang? Các thay đổi của bạn có thể chưa được lưu."
+  },
+  "cards": {
+    "episodes": "{ count, plural, other {# tập} }",
+    "tvShow": "Phim bộ",
+    "episodeShort": "T{{ ep }}",
+    "resume": "Xem tiếp",
+    "minutesLeft": "{ minutes, plural, other {Còn # phút} }",
+    "upNext": "Tập tiếp theo",
+    "removedFromContinue": "Đã xóa",
+    "undo": "Khôi phục",
+    "hideNow": "Ẩn ngay bây giờ",
+    "removeFromContinue": "Xóa khỏi danh sách xem tiếp",
+    "new": "Mới",
+    "views": "{ count, plural, =0 {Chưa có lượt xem} other {# lượt xem} }"
+  },
+  "ratingInput": {
+    "ariaLabel": "Đánh giá của bạn",
+    "starAriaValueText": "{count} sao, {score} trên 10"
+  },
+  "shareLink": {
+    "copyAriaLabel": "Sao chép liên kết"
+  },
+  "seo": {
+    "description": "Xem phim lẻ và phim bộ trực tuyến trên KamPlex.",
+    "home": "Xem phim lẻ và phim bộ trực tuyến trên KamPlex. Khám phá phim thịnh hành, tập mới và phim nên xem tiếp.",
+    "list": "Duyệt {{name}} trên KamPlex và xem trực tuyến.",
+    "playlist": "{{name}}, một danh sách phát trên KamPlex.",
+    "profile": "{{name}} trên KamPlex. Xem danh sách phát và đánh giá của họ.",
+    "browse": "Duyệt và tìm mọi phim lẻ, phim bộ trên KamPlex theo thể loại, năm, ngôn ngữ và nhiều tiêu chí khác.",
+    "scheduleAnime": "Lịch tập anime mới theo từng ngày, anime theo mùa và anime sắp ra mắt.",
+    "scheduleTv": "Lịch tập phim bộ mới và phim lẻ ra mắt theo từng ngày, cùng các phim sắp ra mắt."
+  },
+  "grid": {
+    "showMore": "Xem thêm",
+    "showLess": "Thu gọn",
+    "seeAll": "Xem tất cả"
+  },
+  "ui": {
+    "close": "Đóng",
+    "next": "Tiếp",
+    "previous": "Trước",
+    "loading": "Đang tải",
+    "emptyMessage": "Không có kết quả.",
+    "selectPlaceholder": "Chọn…",
+    "selectClear": "Bỏ chọn",
+    "selectMore": "+{{ count }} mục khác",
+    "selectSummary": "Đã chọn {{ count }}",
+    "listboxAriaLabel": "Tùy chọn",
+    "chipRemoveAriaLabel": "Bỏ {{ label }}",
+    "messageCloseAriaLabel": "Đóng thông báo",
+    "toastCloseAriaLabel": "Đóng thông báo",
+    "confirmHeader": "Xác nhận",
+    "confirmAccept": "Đồng ý",
+    "confirmReject": "Hủy",
+    "addTagAriaLabel": "Thêm thẻ",
+    "tableSelectAllAriaLabel": "Chọn tất cả các hàng",
+    "tableSelectRowAriaLabel": "Chọn hàng",
+    "tableExpandRowAriaLabel": "Mở hoặc đóng chi tiết hàng",
+    "paginatorAriaLabel": "Phân trang",
+    "paginatorFirstAriaLabel": "Trang đầu",
+    "paginatorPreviousAriaLabel": "Trang trước",
+    "paginatorNextAriaLabel": "Trang sau",
+    "paginatorLastAriaLabel": "Trang cuối",
+    "paginatorJump": "Đến trang",
+    "paginatorRowsPerPage": "Số hàng mỗi trang",
+    "paginatorPageAriaLabel": "Trang {{ page }}",
+    "paginatorReport": "{{ first }}-{{ last }} trong {{ total }}",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn",
+    "carouselAriaLabel": "Băng chuyền",
+    "carouselPreviousAriaLabel": "Mục trước",
+    "carouselNextAriaLabel": "Mục sau",
+    "carouselSlideAriaLabel": "Mục {{ index }} trong {{ total }}",
+    "carouselGotoAriaLabel": "Đến mục {{ index }}",
+    "avatarMore": "{{ count }} người khác",
+    "datePickerPlaceholder": "Chọn ngày",
+    "datePickerAriaLabel": "Chọn ngày",
+    "datePickerChooseMonth": "Chọn tháng",
+    "datePickerChooseYear": "Chọn năm",
+    "colorPickerOpenAriaLabel": "Mở bảng chọn màu",
+    "colorAreaAriaLabel": "Độ bão hòa và độ sáng",
+    "colorAreaAriaValueText": "Độ bão hòa {{ saturation }}%, độ sáng {{ brightness }}%",
+    "colorHue": "Sắc độ",
+    "colorAlpha": "Độ trong suốt",
+    "colorBrightness": "Độ sáng",
+    "colorSaturation": "Độ bão hòa",
+    "colorEyeDropper": "Lấy màu từ màn hình",
+    "colorHex": "Mã màu",
+    "colorRed": "Đỏ",
+    "colorGreen": "Xanh lá",
+    "colorBlue": "Xanh dương"
   }
 }

@@ -1,50 +1,50 @@
-import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, ChangeDetectorRef, ViewChild, signal } from '@angular/core';
-import { Location, NgClass, DecimalPipe } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Location, DecimalPipe } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { DialogService } from 'ashen-ui/dialog';
-import { Tag } from 'ashen-ui/tag';
 import { Button } from 'ashen-ui/button';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { Subscription, combineLatest, filter, first, interval, map, of, switchMap, takeUntil, timer } from 'rxjs';
+import { Observable, Subscription, catchError, combineLatest, filter, first, interval, map, of, switchMap, takeUntil, timer } from 'rxjs';
 
 import { UpdateWatchTimeDto } from '../../../../core/dto/history';
-import { AuthService, MediaService, HistoryService, RatingsService, DestroyService } from '../../../../core/services';
+import { AuthService, MediaService, HistoryService, PlaylistsService, RatingsService, DestroyService } from '../../../../core/services';
 import { CursorPaginated, Media, MediaDetails, MediaStream, Rating, TVEpisode, UserDetails } from '../../../../core/models';
 import { VideoPlayerComponent } from '../../../../shared/components/video-player';
-import { StarRatingComponent } from '../../../../shared/components/star-rating';
 import { AddToPlaylistComponent } from '../../../../shared/dialogs/add-to-playlist';
 import { ShareMediaLinkComponent, SharingOption } from '../../../../shared/dialogs/share-media-link';
 import { MediaBreakpoints, MediaType } from '../../../../core/enums';
-import { toHexColor } from '../../../../core/utils';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { ShortDatePipe } from '../../../../shared/pipes/date-time-pipe/short-date/short-date.pipe';
-import { MediaListComponent } from '../../../../shared/components/media-list/media-list.component';
-import { EpisodeListComponent } from '../../../../shared/components/episode-list/episode-list.component';
-import { CollectionMediaListComponent } from '../../components/collection-media-list/collection-media-list.component';
-import { TemplateForDirective } from '../../../../shared/directives/common-directive/template-for/template-for.directive';
-import { ExpansionPanelComponent } from '../../../../shared/components/expansion-panel/expansion-panel.component';
-import { SITE_NAME, SITE_THEME_COLOR } from '../../../../../environments/config';
+import { MediaSeoService } from '../../services/media-seo.service';
+import { findResumeState, ResumeState, toHexColor } from '../../../../core/utils';
+import { ShortDatePipe, TimePipe } from '../../../../shared/pipes/date-time-pipe';
+import { MediaListComponent } from '../../../../shared/components/media-list';
+import { EpisodeRowComponent } from '../../../../shared/components/episode-row';
+import { RatingInputComponent } from '../../../../shared/components/rating-input';
+import { PosterCardComponent } from '../../../../shared/components/poster-card';
+import { SectionHeadComponent } from '../../../../shared/components/section-head';
+import { PlaylistQueueComponent } from '../../components/playlist-queue/playlist-queue.component';
+import { SelectButton, SelectOption } from 'ashen-ui/select-button';
+import { PlaylistQueueService } from '../../services/playlist-queue.service';
+import { ErrorStateComponent } from '../../../../shared/components/error-state';
+import { isNotFoundError } from '../../../../core/utils/http-error';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
+import { withoutErrorToast } from '../../../../core/tokens';
 
 @Component({
   standalone: true,
   selector: 'app-watch',
   templateUrl: './watch.component.html',
-  styleUrls: ['./watch.component.scss'],
-  imports: [TranslocoDirective, NgClass, VideoPlayerComponent, Button, StarRatingComponent, LazyLoadImageModule, Tag, RouterLink, ExpansionPanelComponent, TemplateForDirective, CollectionMediaListComponent, EpisodeListComponent, MediaListComponent, DecimalPipe, ShortDatePipe, ThumbhashUrlPipe],
+  styleUrl: './watch.component.scss',
+  imports: [ErrorStateComponent, TranslocoDirective, VideoPlayerComponent, Button, ImageSrcDirective, RouterLink,
+    EpisodeRowComponent, RatingInputComponent, PosterCardComponent, SectionHeadComponent, MediaListComponent,
+    PlaylistQueueComponent, SelectButton, SelectOption, DecimalPipe, ShortDatePipe, TimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [HistoryService, RatingsService, DestroyService]
+  providers: [HistoryService, RatingsService, DestroyService, PlaylistsService, PlaylistQueueService]
 })
 export class WatchComponent implements OnInit, OnDestroy {
   @ViewChild('videoPlayer') videoPlayer?: VideoPlayerComponent;
-  @ViewChild('starRating') set _starRating(value: StarRatingComponent) {
-    this.starRating = value;
-    if (!this.userRating()) return;
-    this.starRating.setRating(this.userRating()!.score / 2);
-  };
-  starRating?: StarRatingComponent;
+  private readonly injector = inject(Injector);
+  private readonly episodeList = viewChild<ElementRef<HTMLElement>>('episodeList');
   MediaType = MediaType;
   loading = signal(false);
   loadingMoreRelatedMedia = signal(false);
@@ -59,22 +59,34 @@ export class WatchComponent implements OnInit, OnDestroy {
   ratingAverage = signal(0);
   ratingScore = signal(0);
   ratingCount = signal(0);
-  showMoreDetails = signal(false);
+  readonly tint = computed(() => {
+    const media = this.media();
+    return media ? toHexColor(media.backdrop?.color ?? media.poster?.color) : undefined;
+  });
   autoNext = signal(false);
   canFitWindow = signal(true);
   fitWindow = signal(false);
   loadingRating = signal(false);
+  episodeIndex = signal(-1);
   prevEpIndex = signal(-1);
   nextEpIndex = signal(-1);
+  readonly queue = inject(PlaylistQueueService);
+  readonly listId = this.queue.listId;
+  readonly panel = signal<'queue' | 'episodes'>('queue');
+  readonly canRequestNext = computed(() => this.nextEpIndex() > -1 || !!this.queue.next());
+  readonly canRequestPrevious = computed(() => this.prevEpIndex() > -1 || !!this.queue.previous());
   relatedMediaLimit: number = 20;
   watchTimeUpdateSub?: Subscription;
   serverWatchTimeUpdateSub?: Subscription;
 
-  constructor(private ref: ChangeDetectorRef, private title: Title, private meta: Meta, private location: Location,
-    private breakpointObserver: BreakpointObserver, private dialogService: DialogService, private authService: AuthService,
-    private mediaService: MediaService, private historyService: HistoryService, private ratingsService: RatingsService,
-    private route: ActivatedRoute, private router: Router, private translocoService: TranslocoService,
-    private destroyService: DestroyService) { }
+  readonly watchError = signal<'error' | 'not-found' | null>(null);
+  private watchSub?: Subscription;
+
+  constructor(private ref: ChangeDetectorRef, private mediaSeo: MediaSeoService, private location: Location,
+    private breakpointObserver: BreakpointObserver, private dialogService: DialogService,
+    private authService: AuthService, private mediaService: MediaService, private historyService: HistoryService,
+    private ratingsService: RatingsService, private route: ActivatedRoute, readonly router: Router,
+    private translocoService: TranslocoService, private destroyService: DestroyService) { }
 
   ngOnInit(): void {
     this.initWatch();
@@ -90,25 +102,53 @@ export class WatchComponent implements OnInit, OnDestroy {
     });
   }
 
+  retryWatch(): void {
+    this.watchError.set(null);
+    this.initWatch();
+  }
+
+  private showWatchError(error: unknown): void {
+    this.watchError.set(isNotFoundError(error) ? 'not-found' : 'error');
+    this.loading.set(false);
+    this.ref.markForCheck();
+  }
+
   initWatch(): void {
-    combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
-      map(([params, queryParams]) => ({ id: params.get('id'), epNumber: queryParams.get('ep'), time: Number(queryParams.get('t')) })),
-      filter((params): params is { id: string, epNumber: string | null, time: number } => params.id !== null),
+    this.watchSub?.unsubscribe();
+    this.watchSub = combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
+      map(([params, queryParams]) => ({
+        id: params.get('id'),
+        epNumber: queryParams.get('ep'),
+        time: Number(queryParams.get('t')),
+        list: queryParams.get('list')
+      })),
+      filter((params): params is { id: string, epNumber: string | null, time: number,
+        list: string | null } => params.id !== null),
       switchMap(params => {
         // Unset current source and start loading
+        this.watchError.set(null);
         this.streams.set(undefined);
         this.initPlayTime.set(params.time);
         this.loading.set(true);
         this.ref.markForCheck();
         if (params.id === this.media()?._id) return of(this.media()!).pipe(map(media => ({ media, params })));
         const mediaId = params.id.split('-')[0];
-        return this.mediaService.findOne(mediaId, { appendToResponse: 'inCollections' }).pipe(map(media => ({ media, params })));
+        return this.mediaService.findOne(mediaId, { appendToResponse: 'inCollections' }, withoutErrorToast())
+          .pipe(map(media => ({ media, params })));
       }),
+      switchMap(({ media, params }) => this.findQueueStart(media, params).pipe(map(start => ({
+        media,
+        params,
+        start
+      })))),
       takeUntil(this.destroyService)
     ).subscribe({
-      next: ({ media, params }) => {
-        if (this.media()?._id !== media._id)
+      next: ({ media, params, start }) => {
+        if (this.media()?._id !== media._id) {
+          this.userRating.set(undefined);
           this.findMediaRating(media);
+        }
+        start?.time && this.initPlayTime.set(start.time);
         // Assign media
         this.media.set(media);
         this.ratingCount.set(media.ratingCount);
@@ -119,17 +159,28 @@ export class WatchComponent implements OnInit, OnDestroy {
         // Start watching
         if (media.type === MediaType.MOVIE) {
           const replacedUrlParams = new URLSearchParams({ ...this.route.snapshot.queryParams }).toString();
-          this.location.replaceState('/watch/' + media._id + '-' + media.slug.substring(0, 100), replacedUrlParams);
+          // Keep the router's history state to restore the scroll position on Back
+          this.location.replaceState('/watch/' + media._id + '-' + media.slug.substring(0, 100), replacedUrlParams,
+            this.location.getState());
+          this.episodes.set(undefined);
+          this.findPrevAndNextEpisodes([], 0);
           this.watchMovie(media);
         } else if (media.type === MediaType.TV) {
-          if (!media.tv.episodes.length) return;
+          if (!media.tv.episodes.length) {
+            this.loading.set(false);
+            return;
+          }
           this.episodes.set(media.tv.episodes);
           // Play first episode by default
           if (!params.epNumber) {
-            const ep = media.tv.episodes[0].epNumber;
-            const replacedUrlParams = new URLSearchParams({ ...this.route.snapshot.queryParams, ep: ep.toString() }).toString();
-            this.location.replaceState('/watch/' + media._id + '-' + media.slug.substring(0, 100), replacedUrlParams);
+            const ep = start?.epNumber ?? media.tv.episodes[0].epNumber;
+            const replacedUrlParams = new URLSearchParams({ ...this.route.snapshot.queryParams,
+              ep: ep.toString() }).toString();
+            this.location.replaceState('/watch/' + media._id + '-' + media.slug.substring(0, 100), replacedUrlParams,
+              this.location.getState());
             this.watchTVEpisode(media, ep);
+            this.loading.set(false);
+            this.ref.markForCheck();
             return;
           }
           this.watchTVEpisode(media, params.epNumber);
@@ -137,11 +188,17 @@ export class WatchComponent implements OnInit, OnDestroy {
         this.loading.set(false);
         this.ref.markForCheck();
       },
-      error: () => {
-        this.loading.set(false);
-        this.ref.markForCheck();
-      }
+      error: error => this.showWatchError(error)
     });
+  }
+
+  private findQueueStart(media: MediaDetails,
+    params: { epNumber: string | null, time: number, list: string | null }): Observable<ResumeState | undefined> {
+    if (!params.list || params.epNumber || params.time || !this.authService.currentUser) return of(undefined);
+    return this.historyService.findMediaProgress(media._id).pipe(
+      map(progress => findResumeState(media, progress.episodes ?? (progress.progress ? [progress.progress] : []))),
+      catchError(() => of(undefined))
+    );
   }
 
   initWatchTimeUpdater(): void {
@@ -184,11 +241,13 @@ export class WatchComponent implements OnInit, OnDestroy {
   }
 
   watchMovie(media: MediaDetails): void {
-    this.title.setTitle(`${media.title} - ${SITE_NAME}`);
-    this.setMediaMeta(media);
-    this.mediaService.findMovieStreams(media._id).subscribe(movieStreams => {
-      this.streams.set(movieStreams);
-      this.ref.markForCheck();
+    this.mediaSeo.setWatch(media, media.title);
+    this.mediaService.findMovieStreams(media._id, {}, withoutErrorToast()).subscribe({
+      next: movieStreams => {
+        this.streams.set(movieStreams);
+        this.ref.markForCheck();
+      },
+      error: error => this.showWatchError(error)
     });
   }
 
@@ -196,53 +255,73 @@ export class WatchComponent implements OnInit, OnDestroy {
     epNumber = Number(epNumber);
     if (this.media() && media._id === this.media()!._id && this.streams()?.episode
       && this.streams()!.episode!.epNumber === epNumber) return;
+    const ep = epNumber;
     this.translocoService.selectTranslation('media').pipe(first()).subscribe(t => {
-      this.title.setTitle(`${media.title} ${t['episode.episodePrefix']} ${epNumber} - ${SITE_NAME}`);
+      this.mediaSeo.setWatch(media, `${media.title} ${t['episode.episodePrefix']} ${ep}`, ep);
     });
-    this.setMediaMeta(media);
     this.findPrevAndNextEpisodes(media.tv.episodes, epNumber);
-    this.mediaService.findTVStreams(media._id, epNumber).subscribe(episodeStreams => {
-      this.streams.set(episodeStreams);
-      this.ref.markForCheck();
+    this.mediaService.findTVStreams(media._id, epNumber, {}, withoutErrorToast()).subscribe({
+      next: episodeStreams => {
+        this.streams.set(episodeStreams);
+        this.ref.markForCheck();
+        this.scrollCurrentEpisodeIntoView();
+      },
+      error: error => this.showWatchError(error)
     });
   }
 
   findPrevAndNextEpisodes(episodes: TVEpisode[], epNumber: number): void {
-    this.prevEpIndex.set(episodes.findIndex(e => e.epNumber === epNumber - 1));
-    this.nextEpIndex.set(episodes.findIndex(e => e.epNumber === epNumber + 1));
+    // Neighbours by list position: episode numbers can have gaps
+    const index = episodes.findIndex(e => e.epNumber === epNumber);
+    this.episodeIndex.set(index);
+    this.prevEpIndex.set(index > 0 ? index - 1 : -1);
+    this.nextEpIndex.set(index > -1 && index < episodes.length - 1 ? index + 1 : -1);
+  }
+
+  private scrollCurrentEpisodeIntoView(): void {
+    afterNextRender(() => {
+      const list = this.episodeList()?.nativeElement;
+      const current = list?.querySelector<HTMLElement>('[aria-current]');
+      if (!list || !current) return;
+      list.scrollTop = current.offsetTop - list.offsetTop - list.clientHeight / 2 + current.clientHeight / 2;
+    }, { injector: this.injector });
   }
 
   changeEpisode(episodeIndex: number): void {
     if (!this.episodes()) return;
     const ep = this.episodes()![episodeIndex].epNumber;
-    this.router.navigate([], { queryParams: { ep } });
+    const list = this.listId();
+    this.router.navigate([], { queryParams: list ? { ep, list } : { ep } });
+  }
+
+  private playTitle(media: Media | undefined): void {
+    media && this.router.navigate(['/watch', media._id], { queryParams: { list: this.listId() } });
+  }
+
+  playQueuePrevious(): void {
+    this.playTitle(this.queue.previous());
+  }
+
+  playQueueNext(): void {
+    this.playTitle(this.queue.next());
+  }
+
+  requestNext(): void {
+    this.nextEpIndex() > -1 ? this.changeEpisode(this.nextEpIndex()) : this.playQueueNext();
+  }
+
+  requestPrevious(): void {
+    this.prevEpIndex() > -1 ? this.changeEpisode(this.prevEpIndex()) : this.playQueuePrevious();
   }
 
   toggleFitWindow(event: boolean): void {
     this.fitWindow.set(event);
   }
 
-  setMediaMeta(media: MediaDetails): void {
-    this.meta.updateTag({ name: 'description', content: media.overview });
-    this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
-    this.meta.updateTag({ property: 'og:title', content: media.title });
-    this.meta.updateTag({ property: 'og:description', content: media.overview });
-    media.posterColor && this.meta.updateTag({ name: 'theme-color', content: toHexColor(media.posterColor) });
-    if (media.posterUrl) {
-      this.meta.updateTag({ property: 'og:image', content: media.posterUrl });
-      this.meta.updateTag({ property: 'og:image:url', content: media.posterUrl });
-      this.meta.updateTag({ property: 'og:image:secure_url', content: media.posterUrl });
-      this.meta.updateTag({ property: 'og:image:width', content: '500' });
-      this.meta.updateTag({ property: 'og:image:height', content: '750' });
-      this.meta.updateTag({ property: 'og:image:type', content: 'image/jpeg' });
-      this.meta.updateTag({ property: 'og:image:alt', content: media.title });
-    }
-  }
-
   showAddToPlaylistDialog() {
     if (!this.media()) return;
     if (!this.authService.currentUser) {
-      this.router.navigate(['/sign-in'], { queryParams: { continue: `/details/${this.media()!._id}` } });
+      this.router.navigate(['/sign-in'], { queryParams: { continue: this.router.url } });
       return;
     }
     this.dialogService.open(AddToPlaylistComponent, {
@@ -278,19 +357,15 @@ export class WatchComponent implements OnInit, OnDestroy {
       next: (rating) => {
         if (!rating) return;
         this.userRating.set(rating);
-        this.starRating?.setRating(rating.score / 2);
         this.ref.markForCheck();
       }
     });
   }
 
-  onRating(ratingScore: number | null): void {
-    if (!this.media()) return;
+  onRating(score: number): void {
+    if (!this.media() || this.loadingRating()) return;
     this.loadingRating.set(true);
-    this.ratingsService.create({
-      media: this.media()!._id,
-      score: ratingScore !== null ? ratingScore * 2 : null
-    }).subscribe({
+    this.ratingsService.create({ media: this.media()!._id, score }).subscribe({
       next: (rating) => {
         // Update client side rating
         let score = rating.score;
@@ -359,24 +434,8 @@ export class WatchComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleShowMoreDetails(): void {
-    this.showMoreDetails.update(value => !value);
-  }
-
   ngOnDestroy(): void {
-    this.title.setTitle(SITE_NAME);
-    this.meta.removeTag('name="description"');
-    this.meta.removeTag('property="og:site_name"');
-    this.meta.removeTag('property="og:title"');
-    this.meta.removeTag('property="og:description"');
-    this.meta.removeTag('property="og:image"');
-    this.meta.removeTag('property="og:image:url"');
-    this.meta.removeTag('property="og:image:secure_url"');
-    this.meta.removeTag('property="og:image:width"');
-    this.meta.removeTag('property="og:image:height"');
-    this.meta.removeTag('property="og:image:type"');
-    this.meta.removeTag('property="og:image:alt"');
-    this.meta.updateTag({ name: 'theme-color', content: SITE_THEME_COLOR });
+    this.mediaSeo.resetThemeColor();
     this.currentUser() && this.updateWatchTimeToServer();
     this.watchTimeUpdateSub?.unsubscribe();
     this.serverWatchTimeUpdateSub?.unsubscribe();

@@ -1,0 +1,112 @@
+<ng-container *transloco="let t">
+  @if (current(); as m) {
+    <section class="spot relative overflow-hidden md:flex md:items-end" [style.--tint]="tint()"
+      aria-roledescription="carousel" [attr.aria-label]="t('home.spotlight.ariaLabel')" (mouseenter)="paused.set(true)"
+      (mouseleave)="paused.set(false)" (focusin)="paused.set(true)" (focusout)="onFocusOut($event)"
+      (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+      <div class="spot-bg relative aspect-4/3 md:absolute md:inset-y-0 md:right-0 md:left-1/5 md:aspect-auto">
+        @for (media of [m]; track media._id) {
+          @if (media.backdrop) {
+            <img class="absolute inset-0 size-full object-cover" animate.enter="spot-fade-in"
+              [appImageSrc]="media.backdrop" sizes="100vw" priority alt=""
+              errorImage="assets/images/media-backdrop-error-md.png">
+          }
+        }
+      </div>
+      <div class="kp-container relative z-1 -mt-28 pb-5 md:mt-0 md:flex md:items-end md:gap-8 md:pt-32 md:pb-10">
+        <div class="max-w-160 min-w-0" aria-live="polite">
+          <div class="eyebrow mb-3.5 flex items-center gap-1.5">
+            <i class="ms ms-new-releases ms-fill ms-icon-sm"></i>{{ t('home.spotlight.kicker') }}
+          </div>
+          <h1 class="display-title line-clamp-2 text-4xl md:text-5xl">{{ m.title }}</h1>
+          <p class="mt-4 dot-sep flex flex-wrap items-center font-medium text-fg">
+            @if (m.ratingAverage) {
+              <span class="inline-flex items-center gap-1 font-semibold">
+                <i class="ms ms-star ms-fill ms-icon-sm text-rating"></i>{{ m.ratingAverage | number:'1.1-1' }}
+              </span>
+            }
+            @if (m.releaseDate.year) {
+              <span>{{ m.releaseDate.year }}</span>
+            }
+            @if (m.type === MediaType.MOVIE) {
+              @if (m.runtime) {
+                <span>{{ m.runtime * 1000 | time:{ format: ['hours', 'minutes'], display: 'short' } }}</span>
+              }
+            } @else if (m.tv.episodeCount) {
+              <span>{{ t('cards.episodes', { count: m.tv.episodeCount }) }}</span>
+            }
+            @if (genres().length) {
+              <span>
+                @for (genre of genres(); track genre._id; let last = $last) {
+                  <a class="hover:underline" routerLink="/browse" [queryParams]="{ genres: genre._id }">{{
+                    genre.name }}</a>@if (!last) {, }
+                }
+              </span>
+            }
+          </p>
+          <p class="mt-3 line-clamp-2 max-w-prose text-fg-muted md:line-clamp-3 md:text-base">{{ m.overview }}</p>
+          <div class="mt-7 flex gap-2">
+            <a snButton size="lg" shape="pill" icon="play_arrow" class="max-md:flex-1"
+              [routerLink]="['/watch', m._id]">{{ t('media.actions.play') }}</a>
+            <a snButton size="lg" shape="pill" variant="raised" color="secondary" icon="info"
+              class="glass-soft max-md:flex-1" [routerLink]="['/details', m._id]">{{ t('media.actions.details') }}</a>
+            <button snButton type="button" size="lg" shape="pill" variant="icon-filled" color="secondary"
+              icon="playlist_add" class="glass-soft" [attr.aria-label]="t('media.playlists.addToPlaylists')"
+              (click)="showAddToPlaylistDialog(m)"></button>
+          </div>
+        </div>
+        @if (items().length > 1) {
+          <div class="ml-auto hidden xl:block">
+            <div class="spot-rail relative overflow-hidden mask-x-from-90% before:pointer-events-none before:absolute
+              before:inset-y-0 before:left-0 before:z-1 before:w-8 before:backdrop-blur-xl before:mask-r-from-0
+              after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-1 after:w-8
+              after:backdrop-blur-xl after:mask-l-from-0" [style.--rail-count]="railCount()" role="tablist"
+              [attr.aria-label]="t('home.spotlight.pickerAriaLabel')">
+              <sn-carousel [activeIndex]="railStart()" [options]="railOptions()">
+                @for (tile of railRows(); track tile.key; let t = $index) {
+                  <sn-carousel-item>
+                    <button type="button" role="tab" class="group/pick focus-ring-inside block w-full rounded-sm"
+                      [attr.aria-selected]="t === activeTile()" [attr.aria-label]="tile.media.title"
+                      [attr.tabindex]="tile.inRail ? null : -1" [attr.aria-hidden]="tile.inRail ? null : true"
+                      (click)="select(tile.index)">
+                      <span class="relative block aspect-2/3 overflow-hidden rounded-sm bg-surface-2">
+                        <img class="size-full object-cover brightness-50 transition-[filter] duration-240 ease-kp
+                          group-hover/pick:brightness-75 group-aria-selected/pick:brightness-100"
+                          [appImageSrc]="tile.media.poster ?? 'assets/images/media-poster-sm.png'" displayWidth="80"
+                          alt="" errorImage="assets/images/media-poster-error-sm.png">
+                        @if (t === activeTile()) {
+                          <span class="absolute inset-x-0 bottom-0 h-1 bg-white/15" aria-hidden="true">
+                            <span #timer class="block h-full w-0 bg-fg"></span>
+                          </span>
+                        }
+                      </span>
+                    </button>
+                  </sn-carousel-item>
+                }
+              </sn-carousel>
+            </div>
+            <div class="mt-3">
+              <ng-container *ngTemplateOutlet="dotsTpl"></ng-container>
+            </div>
+          </div>
+        }
+      </div>
+      @if (items().length > 1) {
+        <div class="relative pb-4 md:hidden">
+          <ng-container *ngTemplateOutlet="dotsTpl"></ng-container>
+        </div>
+      }
+      <ng-template #dotsTpl>
+        <div class="flex justify-center gap-1.5">
+          @for (dot of dots(); track $index) {
+            <button type="button" class="h-1.5 rounded-full transition-all duration-240 ease-kp"
+              [class]="dot.active ? 'w-5 bg-tint-text' : 'w-1.5 bg-white/25'" [attr.aria-label]="dot.title"
+              [attr.aria-current]="dot.active" (click)="select(dot.index)"></button>
+          }
+        </div>
+      </ng-template>
+    </section>
+  } @else if (loading()) {
+    <div class="relative aspect-4/3 animate-pulse bg-surface-1 md:aspect-auto spot-skeleton"></div>
+  }
+</ng-container>

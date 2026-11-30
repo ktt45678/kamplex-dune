@@ -1,1 +1,8 @@
-{}
+{
+  "imageEditor": {
+    "header": "Chỉnh sửa ảnh",
+    "skip": "Bỏ qua",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận"
+  }
+}

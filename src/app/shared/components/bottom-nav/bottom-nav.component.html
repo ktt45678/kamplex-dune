@@ -1,0 +1,42 @@
+<ng-container *transloco="let t">
+  <nav class="fixed inset-x-0 bottom-0 z-40 grid h-tabbar grid-cols-4 bg-canvas/90 pb-safe backdrop-blur-xl md:hidden"
+    [attr.aria-label]="t('homeHeader.mainNavAriaLabel')">
+    <a routerLink="/" routerLinkActive #home="routerLinkActive" [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page" class="tab-item">
+      <span class="tab-pill" [class.bg-surface-3]="home.isActive">
+        <i class="ms ms-home" [class.ms-fill]="home.isActive"></i>
+      </span>
+      <span>{{ t('homeHeader.home') }}</span>
+    </a>
+    <a routerLink="/schedule" routerLinkActive #schedule="routerLinkActive" ariaCurrentWhenActive="page"
+      class="tab-item">
+      <span class="tab-pill" [class.bg-surface-3]="schedule.isActive">
+        <i class="ms ms-calendar-month" [class.ms-fill]="schedule.isActive"></i>
+      </span>
+      <span>{{ t('homeHeader.schedule') }}</span>
+    </a>
+    <a routerLink="/browse" routerLinkActive #browse="routerLinkActive" ariaCurrentWhenActive="page" class="tab-item">
+      <span class="tab-pill" [class.bg-surface-3]="browse.isActive">
+        <i class="ms ms-explore" [class.ms-fill]="browse.isActive"></i>
+      </span>
+      {{ t('homeHeader.browse') }}
+    </a>
+    @if (user(); as u) {
+      <a [routerLink]="['/users', u._id, 'history']" routerLinkActive #library="routerLinkActive"
+        ariaCurrentWhenActive="page" class="tab-item">
+        <span class="tab-pill" [class.bg-surface-3]="library.isActive">
+          <i class="ms ms-video-library" [class.ms-fill]="library.isActive"></i>
+        </span>
+        <span>{{ t('homeHeader.library') }}</span>
+      </a>
+    } @else {
+      <a routerLink="/sign-in" routerLinkActive #signIn="routerLinkActive" ariaCurrentWhenActive="page"
+        class="tab-item">
+        <span class="tab-pill" [class.bg-surface-3]="signIn.isActive">
+          <i class="ms ms-person" [class.ms-fill]="signIn.isActive"></i>
+        </span>
+        <span>{{ t('homeHeader.signIn') }}</span>
+      </a>
+    }
+  </nav>
+</ng-container>

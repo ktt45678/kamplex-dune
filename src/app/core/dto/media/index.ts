@@ -7,7 +7,6 @@ export * from './dropdown-option.dto';
 export * from './find-media-stream.dto';
 export * from './find-one-media.dto';
 export * from './find-tv-episodes.dto';
-export * from './media-filter-options.dto';
 export * from './offset-page-media.dto';
 export * from './paginate-media.dto';
 export * from './update-media-video.dto';

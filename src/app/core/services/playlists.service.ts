@@ -1,10 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map } from 'rxjs';
 
-import { AddPlaylistItemDto, CreatePlaylistDto, CursorPagePlaylistsDto, CursorPagePlaylistItemsDto, FindAddToPlaylistDto, UpdatePlaylistDto, DeletePlaylistItemDto, AddAllPlaylistItemsDto } from '../dto/playlists';
+import { AddPlaylistItemDto, CreatePlaylistDto, CursorPagePlaylistsDto, CursorPagePlaylistItemsDto, FindAddToPlaylistDto, UpdatePlaylistDto, DeletePlaylistItemDto, AddAllPlaylistItemsDto, UpdatePlaylistItemDto } from '../dto/playlists';
 import { CursorPagePlaylistItems, CursorPaginated, Playlist, PlaylistDetails, PlaylistToAdd } from '../models';
-import { getImageName } from '../utils';
 
 @Injectable()
 export class PlaylistsService {
@@ -15,7 +14,7 @@ export class PlaylistsService {
     return this.http.post<PlaylistDetails>('playlists', createPlaylistDto);
   }
 
-  findPage(cursorPageHistoryDto?: CursorPagePlaylistsDto) {
+  findPage(cursorPageHistoryDto?: CursorPagePlaylistsDto, context?: HttpContext) {
     const params: { [key: string]: any } = {};
     if (cursorPageHistoryDto) {
       const { pageToken, limit, sort, author } = cursorPageHistoryDto;
@@ -24,11 +23,11 @@ export class PlaylistsService {
       sort && (params['sort'] = sort);
       author && (params['author'] = author);
     }
-    return this.http.get<CursorPaginated<Playlist>>('playlists', { params });
+    return this.http.get<CursorPaginated<Playlist>>('playlists', { params, context });
   }
 
-  findOne(id: string) {
-    return this.http.get<PlaylistDetails>(`playlists/${id}`);
+  findOne(id: string, context?: HttpContext) {
+    return this.http.get<PlaylistDetails>(`playlists/${id}`, { context });
   }
 
   update(id: string, updatePlaylistDto: UpdatePlaylistDto) {
@@ -63,15 +62,16 @@ export class PlaylistsService {
     return this.http.post(`playlists/${id}/all_items`, addAllPlaylistItemsDto);
   }
 
-  findPageItems(id: string, cursorPagePlaylistItemsDto: CursorPagePlaylistItemsDto) {
+  findPageItems(id: string, cursorPagePlaylistItemsDto: CursorPagePlaylistItemsDto, context?: HttpContext) {
     const params: { [key: string]: any } = {};
     if (cursorPagePlaylistItemsDto) {
-      const { pageToken, limit, sort } = cursorPagePlaylistItemsDto;
+      const { pageToken, limit, sort, mediaId } = cursorPagePlaylistItemsDto;
       pageToken && (params['pageToken'] = pageToken);
       limit && (params['limit'] = limit);
       sort && (params['sort'] = sort);
+      mediaId && (params['mediaId'] = mediaId);
     }
-    return this.http.get<CursorPagePlaylistItems>(`playlists/${id}/items`, { params }).pipe(map(data => {
+    return this.http.get<CursorPagePlaylistItems>(`playlists/${id}/items`, { params, context }).pipe(map(data => {
       data.results.forEach(result => {
         const mapMedia = data.mediaList.find(m => m._id === <string><unknown>result.media);
         if (mapMedia)
@@ -80,6 +80,10 @@ export class PlaylistsService {
       data.mediaList = [];
       return data;
     }));
+  }
+
+  reorderItem(id: string, itemId: string, updatePlaylistItemDto: UpdatePlaylistItemDto) {
+    return this.http.patch<void>(`playlists/${id}/items/${itemId}`, updatePlaylistItemDto);
   }
 
   removePlaylistItem(id: string, deletePlaylistItemDto: DeletePlaylistItemDto) {

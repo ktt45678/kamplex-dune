@@ -1,16 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map } from 'rxjs';
 
 import { CursorPageHistoryDto, FindWatchTimeDto, UpdateHistoryDto, UpdateWatchTimeDto } from '../dto/history';
-import { CursorPageHistory, History, HistoryWatchTime } from '../models';
+import { CursorPageHistory, History, HistoryWatchTime, Media, MediaProgress } from '../models';
 import { StorageKey } from '../enums';
 
 @Injectable()
 export class HistoryService {
   constructor(private http: HttpClient) { }
 
-  findPage(cursorPageHistoryDto?: CursorPageHistoryDto) {
+  findPage(cursorPageHistoryDto?: CursorPageHistoryDto, context?: HttpContext) {
     const params: { [key: string]: any } = {};
     if (cursorPageHistoryDto) {
       const { pageToken, limit, startDate, endDate, mediaIds, mediaType, mediaOriginalLanguage, mediaYear, mediaAdult, mediaGenres } = cursorPageHistoryDto;
@@ -25,15 +25,11 @@ export class HistoryService {
       mediaAdult && (params['mediaAdult'] = mediaAdult);
       mediaGenres && (params['mediaGenres'] = mediaGenres);
     }
-    return this.http.get<CursorPageHistory>('history', { params }).pipe(map(data => {
-      data.results.forEach(result => {
-        const mapMedia = data.mediaList.find(m => m._id === <string><unknown>result.media);
-        if (mapMedia)
-          result.media = mapMedia;
-      });
-      data.mediaList = [];
-      return data;
-    }));
+    return this.http.get<CursorPageHistory>('history', { params, context }).pipe(map(data => this.attachMedia(data)));
+  }
+
+  findContinue(limit: number) {
+    return this.http.get<ContinueWatching>('history/continue', { params: { limit } }).pipe(map(data => this.attachMedia(data).results));
   }
 
   update(id: string, updateHistoryDto: UpdateHistoryDto) {
@@ -46,14 +42,23 @@ export class HistoryService {
     return this.http.get<HistoryWatchTime>('history/watch_time', { params });
   }
 
+  findMediaProgress(mediaId: string) {
+    return this.http.get<MediaProgress>(`history/media/${mediaId}`);
+  }
+
   updateWatchTime(updateWatchTimeDto: UpdateWatchTimeDto) {
     return this.http.patch<History>('history/watch_time', updateWatchTimeDto);
   }
 
-  remove(id: string, date?: string) {
+  remove(id: string, date?: string, delay?: number) {
     const params: { [key: string]: any } = {};
     date && (params['date'] = date);
+    delay && (params['delay'] = delay);
     return this.http.delete(`history/${id}`, { params });
+  }
+
+  undoRemove(id: string) {
+    return this.http.post(`history/${id}/undo-delete`, null);
   }
 
   updateLocal(updateHistoryDto: UpdateWatchTimeDto) {
@@ -89,4 +94,19 @@ export class HistoryService {
     }
     return historyList;
   }
+
+  private attachMedia<T extends { results: History[], mediaList: Media[] }>(data: T): T {
+    data.results.forEach(result => {
+      const mapMedia = data.mediaList.find(m => m._id === <string><unknown>result.media);
+      if (mapMedia)
+        result.media = mapMedia;
+    });
+    data.mediaList = [];
+    return data;
+  }
+}
+
+interface ContinueWatching {
+  results: History[];
+  mediaList: Media[];
 }

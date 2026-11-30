@@ -1,25 +1,35 @@
 {
   "menu": {
-    "profile": "Profile",
     "history": "History",
     "playlists": "Playlists",
-    "rated": "Rated"
+    "rated": "Rated",
+    "overview": "Overview",
+    "ariaLabel": "Profile sections"
   },
   "profile": {
-    "showsViewedCount": "Movie/Episode viewed",
-    "playlistsCreatedCount": "Playlists created",
     "ratingsCount": "Ratings",
     "memberSince": "Member since",
-    "lastActiveAt": "Last online at",
-    "activity": "Activity"
-  },
-  "activity": {
-    "watching": "Watching",
-    "watched": "Watched",
-    "episodeLink": "episode {{ episode }} of {{ title }}"
+    "joined": "Joined {{ date }}",
+    "edit": "Edit profile",
+    "share": "Share profile",
+    "connectionLinkAriaLabel": "{{ username }} on {{ provider }}",
+    "linkCopied": "Profile link copied",
+    "hoursWatched": "Hours watched",
+    "titlesWatched": "Titles watched",
+    "notFound": "User not found",
+    "notFoundHint": "This profile does not exist or was removed.",
+    "continueWatching": "Continue watching",
+    "seeHistory": "History",
+    "recentlyRated": "Recently rated",
+    "seeAll": "See all",
+    "empty": "Nothing here yet",
+    "emptyOwnHint": "Your ratings and playlists will show up here.",
+    "emptyHint": "This user has not rated anything or made a playlist yet.",
+    "playlistsCount": "Playlists",
+    "about": "About"
   },
   "history": {
-    "emptyHistory": "Nothing was recorded",
+    "emptyHistory": "Nothing watched yet",
     "pauseHistory": "Pause updating",
     "unpauseHistory": "Resume updating",
     "delete": "Remove from history",
@@ -27,53 +37,96 @@
     "deleteYear": "Remove from this year",
     "deleteConfirmationHeader": "Delete History",
     "deleteConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong> from your history on all days? This action cannot be undone.",
-    "deleteDayConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong> from your history on <strong>{{ date }}</strong>? This action cannot be undone."
+    "deleteDayConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong> from your history on <strong>{{ date }}</strong>? This action cannot be undone.",
+    "finished": "Finished",
+    "paused": "Not updating",
+    "optionsAriaLabel": "Options for {{ name }}",
+    "optionsShort": "More options",
+    "private": "Watch history is only visible to its owner",
+    "emptyHint": "Titles you watch will show up here.",
+    "noMatches": "No history matches these filters",
+    "noMatchesHint": "Try a wider date range or clear the filters."
   },
-  "historyTable": {
-    "title": "Title",
-    "progress": "Progress",
-    "pauseOrResume": "Pause",
-    "time": "Time"
+  "connections": {
+    "trackerHint": "Sends what you watch to your list.",
+    "socialHint": "Shows this account on your profile.",
+    "connect": "Connect",
+    "connectAnother": "Add another account",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "disconnectHeader": "Disconnect account",
+    "disconnectMessage": "Disconnect <strong>{{ name }}</strong> from {{ provider }}? Your list on {{ provider }} stays as it is.",
+    "syncNow": "Sync now",
+    "syncStarted": "Sync started. This can take a few minutes.",
+    "showOnProfile": "Show on my profile",
+    "syncEnabled": "Send what I watch",
+    "syncRewatches": "Include rewatches",
+    "syncRemovals": "Also sync removals status",
+    "expired": "Connection expired, please reconnect account",
+    "syncFailed": "Last sync failed: {{ error }}",
+    "lastSync": "Synced {{ date }}",
+    "connectedOn": "Connected {{ date }}",
+    "connected": "{{ provider }} connected",
+    "cancelled": "The account was not connected",
+    "none": "No services can be connected on this server yet.",
+    "loadError": "Could not load your connections",
+    "retry": "Try again"
   },
   "playlist": {
     "deleteConfirmationHeader": "Delete Playlist",
-    "deleteConfirmation": "Are you sure you want to delete <strong>{{ name }}</strong>? This action cannot be undone."
-  },
-  "playlistTable": {
-    "name": "Name",
-    "itemCount": "Items",
-    "visibility": "Visibility",
-    "createdAt": "Created at"
+    "deleteConfirmation": "Are you sure you want to delete <strong>{{ name }}</strong>? This action cannot be undone.",
+    "itemCount": "{ count, plural, =0 {Empty} one {1 item} other {# items} }",
+    "updated": "Updated {{ date }}",
+    "optionsAriaLabel": "Options for {{ name }}",
+    "optionsShort": "More options",
+    "create": "New playlist",
+    "empty": "No playlists yet",
+    "emptyHint": "Make a playlist to group titles you want to watch."
   },
   "rating": {
-    "editMode": "Edit mode (details view)",
     "deleteConfirmationHeader": "Delete Rating",
-    "deleteConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong>? This action cannot be undone."
-  },
-  "ratingTable": {
-    "title": "Title",
-    "score": "Score",
-    "date": "Rated at"
+    "deleteConfirmation": "Are you sure you want to remove <strong>{{ name }}</strong>? This action cannot be undone.",
+    "score": "Rated {{ score }} out of 10",
+    "ratedAt": "Rated {{ date }}",
+    "optionsAriaLabel": "Options for {{ name }}",
+    "optionsShort": "More options",
+    "empty": "No ratings yet",
+    "emptyHint": "Rate a title from its page and it will show up here.",
+    "sort": {
+      "ariaLabel": "Sort ratings",
+      "recent": "Recently rated",
+      "highest": "Highest rated",
+      "lowest": "Lowest rated"
+    }
   },
   "filterHistory": {
-    "toggleButton": "Show/hide filter panel",
-    "range": "Range",
     "startDate": "Start",
     "endDate": "End",
-    "mediaFilters": "Filters",
-    "mediaIds": "Filter by show",
-    "mediaType": "Type",
-    "mediaOriginalLanguage": "Language",
-    "mediaGenres": "Genres",
-    "mediaYear": "Year",
-    "filter": "Filter"
+    "mediaIds": "Filter by title",
+    "mediaTypeAriaLabel": "Type",
+    "movies": "Movies",
+    "tvShows": "TV Shows",
+    "startDateAriaLabel": "From date",
+    "endDateAriaLabel": "To date",
+    "titlesSelected": "{ count, plural, one {1 title} other {# titles} }",
+    "clear": "Clear filters"
   },
   "settings": {
     "myAccount": "My Account",
     "profile": "Profile",
     "privacy": "Privacy",
     "media": "Media",
-    "subtitle": "Subtitle"
+    "subtitle": "Subtitle",
+    "title": "Settings",
+    "general": "General",
+    "unsavedChanges": "You have unsaved changes",
+    "reset": "Reset",
+    "save": "Save changes",
+    "guestTitle": "You're not signed in",
+    "guestHint": "Settings are saved on this device. Sign in to sync them.",
+    "signIn": "Sign in",
+    "connections": "Connections",
+    "saved": "Changes saved"
   },
   "accountSettings": {
     "username": "Username",
@@ -84,19 +137,19 @@
     "editEmail": "{{ users.accountSettings.editUsername }}",
     "editDateOfBirth": "{{ users.accountSettings.editUsername }}",
     "changePassword": "Change password",
-    "accountVerification": "Account verification",
     "verifyEmail": "Verify email",
-    "verifiedEmailStatus": "Your email has been verified",
-    "unverifiedEmailStatus": "Your email is not verified"
+    "verificationSent": "Email sent",
+    "verificationSentSummary": "Verification email sent",
+    "verificationSentDetail": "Open the link in the email sent to {{email}}. You can ask for another one in 2 minutes.",
+    "unverifiedEmailStatus": "Your email is not verified",
+    "notSet": "Not set"
   },
   "profileSettings": {
     "changeAvatar": "Change avatar",
     "removeAvatar": "Remove avatar",
     "changeBanner": "Change banner",
     "removeBanner": "Remove banner",
-    "unsavedChanges": "You have unsaved changes!",
-    "reset": "Reset",
-    "save": "Save changes"
+    "bannerOptionsAriaLabel": "Banner options"
   },
   "updateUsername": {
     "formHeader": "Edit Username",
@@ -122,7 +175,6 @@
     "birthdateDay": "Day",
     "birthdateMonth": "Month",
     "birthdateYear": "Year",
-    "clearBirthdate": "Clear",
     "birthdateNote": "Date of birth will be used to find age appropriate content",
     "cancel": "{{ users.updateUsername.cancel }}",
     "submit": "{{ users.updateUsername.submit }}"
@@ -138,29 +190,27 @@
   "updateProfile": {
     "nickname": "Nickname",
     "about": "About",
-    "aboutPlaceholder": "About user",
-    "submit": "{{ users.updateUsername.submit }}"
+    "aboutPlaceholder": "About user"
   },
   "updatePrivacy": {
     "history": "Who can see your watch history and progress?",
     "rating": "Who can see your rated shows?",
     "playlist": "Default visibility for your playlists",
-    "playlistDescription": "When you create a new playlist, this option will be applied",
-    "submit": "{{ users.updateUsername.submit }}"
+    "playlistDescription": "When you create a new playlist, this option will be applied"
   },
   "mediaSettings": {
     "historyLimit": "Automatically mark a movie/episode as watched at",
     "historyLimitDesc": "Once you've reached this percentage, the movie/episode will be marked as watched in your watch history.",
     "paused": "Pause history",
-    "pauseHistoryDescription": "Pausing history will stop updating your watch history, previous activities will not be affected. Please note that your watch history has nothing to do with movie and tv show recommendations",
+    "pauseHistoryDescription": "New views are not recorded. Your existing history is kept.",
     "enablePrefAudioLang": "Select audio language based on your preferred setting",
     "enablePrefSubtitleLang": "Select subtitle language based on your preferred setting",
     "prefLangDescription": "Adjust the list below to decide which languages will be automatically selected in order of priority",
-    "language": "Language",
     "addLanguage": "Add language",
-    "unsavedChanges": "{{ users.profileSettings.unsavedChanges }}",
-    "reset": "{{ users.profileSettings.reset }}",
-    "save": "{{ users.profileSettings.save }}"
+    "history": "Watch history",
+    "audio": "Audio",
+    "subtitles": "Subtitles",
+    "defaultLanguage": "Default"
   },
   "subtitleSettings": {
     "fontSize": "Font size",
@@ -173,12 +223,29 @@
     "bgAlpha": "Background opacity",
     "winColor": "Window color",
     "winAlpha": "Window opacity",
-    "unsavedChanges": "{{ users.profileSettings.unsavedChanges }}",
-    "reset": "{{ users.profileSettings.reset }}",
-    "save": "{{ users.profileSettings.save }}"
+    "previewAriaLabel": "Subtitle preview",
+    "previewSample": "Example text",
+    "previewPangram": "The quick brown fox jumps over the lazy dog",
+    "previewTop": "Top text",
+    "previewBottom": "Bottom text",
+    "text": "Text",
+    "background": "Background and window"
   },
   "privacy": {
     "everyone": "Everyone",
     "onlyMe": "Only me"
+  },
+  "library": {
+    "loadError": "Could not load this list",
+    "retry": "Try again",
+    "loading": "Loading more"
+  },
+  "generalSettings": {
+    "language": "Language",
+    "search": "Search",
+    "home": "Home page",
+    "hideContinueWatching": "Hide Continue Watching",
+    "saveRecentSearches": "Save recent searches",
+    "clearRecentSearches": "{ count, plural, =0 {Clear recent searches} one {Clear 1 recent search} other {Clear # recent searches} }"
   }
 }

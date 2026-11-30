@@ -4,7 +4,7 @@ import { catchError, retry, throwError, timer } from 'rxjs';
 import { ToastService } from 'ashen-ui/toast';
 
 import { AuthService } from '../services';
-import { CAN_INTERCEPT, RETRY_COUNT } from '../tokens';
+import { CAN_INTERCEPT, RETRY_COUNT, SHOW_ERROR_TOAST } from '../tokens';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
   const zone = inject(NgZone);
@@ -15,6 +15,7 @@ export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
   const retryCount = request.context.get(RETRY_COUNT);
+  const showToast = request.context.get(SHOW_ERROR_TOAST);
   return next(request).pipe(
     retry({
       count: retryCount,
@@ -26,26 +27,17 @@ export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
       }
     }),
     catchError((error: HttpErrorResponse) => {
+      if (error.status === 401 && document.cookie.indexOf('authenticated=true') > -1) {
+        authService.signOut().subscribe().add(() => location.reload());
+      }
+      if (!showToast)
+        return throwError(() => error);
       const severity = 'error';
       const life = 10000;
       if (error.status) {
         const summary = `${error.status} Error`;
         const detail = error.error.message || 'Request failed';
         switch (error.status) {
-          case 401:
-            // Check if the authenticated flag exist in the cookie
-            const authenticated = document.cookie.indexOf('authenticated=true') > -1;
-            if (authenticated) {
-              authService.signOut().subscribe().add(() => {
-                location.reload();
-              });
-            }
-            zone.run(() => toastService.show({ severity, summary, detail, life }));
-            break;
-          //case 404:
-          //  this.router.navigate(['/']);
-          //  zone.run(() => toastService.show({ severity, summary, detail, life }));
-          //  break;
           default:
             zone.run(() => toastService.show({ severity, summary, detail, life }));
             break;

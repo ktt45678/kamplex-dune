@@ -5,8 +5,8 @@ import { Platform } from '@angular/cdk/platform';
 import { ProgressSpinner } from 'ashen-ui/progress-spinner';
 import { patchState } from '@ngrx/signals';
 import { type DeepSignal } from '@ngrx/signals';
-import { isDASHProvider, isHLSProvider, LibASSTextRenderer, VideoQuality } from 'vidstack';
-import type { MediaEndedEvent, MediaPauseRequestEvent, MediaPlayRequestEvent, MediaProviderChangeEvent, MediaProviderSetupEvent, MediaSeekRequestEvent, MediaVolumeChangeEvent, PlayerSrc } from 'vidstack';
+import { isDASHProvider, isHLSProvider, isVideoProvider, LibASSTextRenderer, VideoQuality } from 'vidstack';
+import type { MediaEndedEvent, MediaPauseRequestEvent, MediaPlayRequestEvent, MediaProviderChangeEvent, MediaProviderSetupEvent, MediaSeekRequestEvent, MediaVolumeChangeEvent, PlayerSrc, VideoProvider } from 'vidstack';
 import { MediaPlayerElement, MediaSliderThumbnailElement } from 'vidstack/elements';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
 import { MediaPlayer as DashMediaPlayer } from 'dashjs';
@@ -20,10 +20,10 @@ import type { KPSubtitleTrack, PlayerSettings, PlayerStore, PlayerSupports, Thum
 import { VideoPlayerService } from '../video-player.service';
 import { VideoPlayerStore } from '../video-player.store';
 import { SUBTITLE_FALLBACK_FONT } from '../../../../../environments/config';
-import { ThumbhashUrlPipe } from '../../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SkeletonComponent } from '../../skeleton/skeleton.component';
+import { ThumbhashUrlPipe } from '../../../pipes/placeholder-pipe';
+import { SkeletonComponent } from '../../skeleton';
 import { SettingsIconComponent } from '../icons/settings-icon/settings-icon.component';
-import { SlideMenuTriggerDirective } from '../../slide-menu/slide-menu-trigger/slide-menu-trigger';
+import { SlideMenuTriggerDirective } from '../../slide-menu';
 import { SubtitleIconComponent } from '../icons/subtitle-icon/subtitle-icon.component';
 import { PlayIconComponent } from '../icons/play-icon/play-icon.component';
 import { SkipPreviousIconComponent } from '../icons/skip-previous-icon/skip-previous-icon.component';
@@ -33,7 +33,7 @@ import { FitWindowIconComponent } from '../icons/fit-window-icon/fit-window-icon
 import { FillIconComponent } from '../icons/fill-icon/fill-icon.component';
 import { MuteIconComponent } from '../icons/mute-icon/mute-icon.component';
 import { PlayCircleIconComponent } from '../icons/play-circle-icon/play-circle-icon.component';
-import { FocusTargetDirective } from '../../../directives/common-directive/focus-target/focus-target.directive';
+import { FocusTargetDirective } from '../../../directives/common-directive';
 import { PlayerSettingsMenuComponent } from './player-settings-menu/player-settings-menu.component';
 
 @Component({
@@ -41,7 +41,10 @@ import { PlayerSettingsMenuComponent } from './player-settings-menu/player-setti
   standalone: true,
   templateUrl: './base-video-player.component.html',
   styleUrl: './base-video-player.component.scss',
-  imports: [NgStyle, ProgressSpinner, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass, MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent, SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective, SettingsIconComponent, PlayerSettingsMenuComponent, SkeletonComponent, ThumbhashUrlPipe],
+  imports: [NgStyle, ProgressSpinner, NgTemplateOutlet, FocusTargetDirective, PlayCircleIconComponent, NgClass,
+    MuteIconComponent, FillIconComponent, FitWindowIconComponent, FullscreenIconComponent, SkipNextIconComponent,
+    SkipPreviousIconComponent, PlayIconComponent, SubtitleIconComponent, SlideMenuTriggerDirective,
+    SettingsIconComponent, PlayerSettingsMenuComponent, SkeletonComponent, ThumbhashUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService],
   encapsulation: ViewEncapsulation.None,
@@ -116,7 +119,9 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
     this.breakpointObserver.observe(MediaBreakpoints.SMALL).pipe(takeUntil(this.destroyService)).subscribe(state => {
       const isMobilePlatform = this.platform.ANDROID || this.platform.IOS;
       const isTouchDevice = (('ontouchstart' in window) || (navigator.maxTouchPoints > 0));
-      patchState(this.videoPlayerStore.supportsState, { isMobile: (!state.matches && isTouchDevice) || isMobilePlatform });
+      patchState(this.videoPlayerStore.supportsState, {
+        isMobile: (!state.matches && isTouchDevice) || isMobilePlatform
+      });
     });
   }
 
@@ -195,7 +200,11 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       });
     fromEvent<MediaEndedEvent>(player, 'ended')
       .pipe(takeUntil(this.playerSettings.playerDestroyed()))
-      .subscribe(event => {
+      .subscribe(() => {
+        if (this.isFalseEnd(player)) {
+          this.resumeAfterFalseEnd(player);
+          return;
+        }
         this.onEnded.emit();
         if (this.playerSettings.autoNext() && this.canReqNext())
           this.requestNext.emit();
@@ -208,7 +217,9 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
     }
     // Subscribe to the media store
     const storeDisposeFn = this.subscribeMediaStore();
-    patchState(this.videoPlayerStore.settingsState, (state) => ({ storeDisposeFn: [...state.storeDisposeFn, ...storeDisposeFn] }));
+    patchState(this.videoPlayerStore.settingsState, (state) => ({
+      storeDisposeFn: [...state.storeDisposeFn, ...storeDisposeFn]
+    }));
     // Listen to player destroy event
     fromEvent(player, 'destroy').pipe(first()).subscribe(() => {
       this.playerSettings.playerDestroyed().next();
@@ -255,6 +266,24 @@ export class BaseVideoPlayerComponent implements OnInit, OnDestroy {
       })
     );
     return storeDisposeFn;
+  }
+
+  /**
+   * Vidstack marks the media ended when dash.js finishes its first seek to the start of the first segment before can-play,
+   * because the seekable end still reads 0. The video element itself is near the start then
+   */
+  private isFalseEnd(player: MediaPlayerElement): boolean {
+    const provider = player.provider;
+    const video = isVideoProvider(provider) || isDASHProvider(provider) ||
+      isHLSProvider(provider) ? provider.video : null;
+    return !!video && !video.ended && video.duration - video.currentTime > 1;
+  }
+
+  private resumeAfterFalseEnd(player: MediaPlayerElement): void {
+    const video = (player.provider as VideoProvider).video;
+    // Seeking again after can-play clears the ended state
+    player.currentTime = video.currentTime;
+    player.play().catch(() => undefined);
   }
 
   private handleUserSeekGesture(event: MediaSeekRequestEvent): void {

@@ -1,69 +1,60 @@
 <ng-container *transloco="let t">
-  <p class="text-white font-bold text-2xl">{{ t('users.settings.myAccount') }}</p>
-  <!--svg viewBox="0 0 660 100" style="min-width: 660px; min-height: 100px;">
-  <mask id="uid_404">
-    <rect fill="white" x="0" y="0" width="100%" height="100%"></rect>
-    <circle fill="black" cx="62" cy="122" r="46"></circle>
-  </mask>
-  <foreignObject x="0" y="0" width="100%" height="100%" overflow="visible" mask="url(#uid_404)">
-    <div role="banner" aria-label="User banner" *ngIf="currentUser.bannerUrl"
-      class="h-[100px] bg-cover bg-no-repeat bg-center rounded-md" [lazyLoad]="currentUser.bannerUrl"
-      [ngStyle]="{ 'background-color': currentUser.bannerColor ? (currentUser.bannerColor | rgbColor) : '#2b2b2b' }">
-    </div>
-  </foreignObject>
-</svg-->
+  <h2 class="text-xl font-bold text-fg">{{ t('users.settings.myAccount') }}</h2>
   @if (currentUser) {
-    <div class="text-white mt-4">
-      <p class="font-medium">{{ t('users.accountSettings.username') }}</p>
-      <div class="flex items-center">
-        <p>{{ currentUser.username }}</p>
-        <div class="ml-auto">
-          <button snButton (click)="showUpdateUsernameDialog()" color="secondary"
-            size="sm">{{ t('users.accountSettings.editUsername') }}</button>
+    <dl class="mt-4 divide-y divide-surface-3">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+        <div class="min-w-0 flex-1">
+          <dt class="text-sm font-medium text-fg-muted">{{ t('users.accountSettings.username') }}</dt>
+          <dd class="mt-0.5 truncate font-semibold text-fg">{{ currentUser.username }}</dd>
         </div>
+        <button snButton type="button" (click)="showUpdateUsernameDialog()" color="secondary" size="sm">{{
+          t('users.accountSettings.editUsername') }}</button>
       </div>
-      <div class="divider my-4"></div>
-      <p class="font-medium">{{ t('users.accountSettings.email') }}</p>
-      <div class="flex items-center">
-        <p class="*:align-middle">
-          <span>{{ currentUser.email }}</span>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+        <div class="min-w-0 flex-1">
+          <dt class="text-sm font-medium text-fg-muted">{{ t('users.accountSettings.email') }}</dt>
+          <dd class="mt-0.5 flex items-center gap-2 font-semibold text-fg">
+            <span class="truncate">{{ currentUser.email }}</span>
+            @if (!currentUser.verified) {
+              <i [snTooltip]="t('users.accountSettings.unverifiedEmailStatus')" tabindex="0"
+                [attr.aria-label]="t('users.accountSettings.unverifiedEmailStatus')"
+                class="ms ms-error ms-icon-sm ms-fill text-red-500"></i>
+            }
+          </dd>
+        </div>
+        <div class="flex gap-2">
           @if (!currentUser.verified) {
-            <i [snTooltip]="t('users.accountSettings.unverifiedEmailStatus')"
-              class="ms ms-error ms-icon-sm ms-fill ms-font-bold text-red-500 ml-2"></i>
+            <button snButton type="button" icon="mail" color="secondary" size="sm" [loading]="sendingVerification()"
+              [disabled]="verificationCooldown()" (click)="sendVerificationEmail()">
+              {{ t(verificationCooldown() ? 'users.accountSettings.verificationSent' : 'users.accountSettings.verifyEmail') }}
+            </button>
           }
-        </p>
-        <div class="ml-auto">
-          @if (!currentUser.verified) {
-            <button snButton icon="open_in_new" class="mr-2" color="secondary"
-              size="sm">{{ t('users.accountSettings.verifyEmail') }}</button>
-          }
-          <button snButton (click)="showUpdateEmailDialog()" color="secondary"
-            size="sm">{{ t('users.accountSettings.editEmail') }}</button>
+          <button snButton type="button" (click)="showUpdateEmailDialog()" color="secondary" size="sm">{{
+            t('users.accountSettings.editEmail') }}</button>
         </div>
       </div>
-      <div class="divider my-4"></div>
-      <p class="font-medium">{{ t('users.accountSettings.dateOfBirth') }}</p>
-      <div class="flex items-center">
-        @if (currentUser.birthdate) {
-          <p>{{ currentUser.birthdate | shortDate }}</p>
-        }
-        <div class="ml-auto">
-          <button snButton (click)="showUpdateBirthdateDialog()" color="secondary"
-            size="sm">{{ t('users.accountSettings.editDateOfBirth') }}</button>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+        <div class="min-w-0 flex-1">
+          <dt class="text-sm font-medium text-fg-muted">{{ t('users.accountSettings.dateOfBirth') }}</dt>
+          <dd class="mt-0.5 font-semibold text-fg">
+            @if (currentUser.birthdate) {
+              {{ currentUser.birthdate | shortDate }}
+            } @else {
+              <span class="font-normal text-fg-subtle">{{ t('users.accountSettings.notSet') }}</span>
+            }
+          </dd>
         </div>
+        <button snButton type="button" (click)="showUpdateBirthdateDialog()" color="secondary" size="sm">{{
+          t('users.accountSettings.editDateOfBirth') }}</button>
       </div>
-      <div class="divider my-4"></div>
-      <p class="font-medium">{{ t('users.accountSettings.password') }}</p>
-      <button snButton class="mt-2" (click)="showUpdatePasswordDialog()" color="secondary"
-        size="sm">{{ t('users.accountSettings.changePassword') }}</button>
-      <!-- <div class="divider my-4"></div>
-    <p class="font-medium">{{ t('users.accountSettings.accountVerification') }}</p>
-    <p *ngIf="currentUser.verified; else unverifiedEmail">{{ t('users.accountSettings.verifiedEmailStatus') }}</p>
-    <ng-template #unverifiedEmail>
-      <p>{{ t('users.accountSettings.unverifiedEmailStatus') }}</p>
-      <button snButton
- color="secondary" size="sm">{{ t('users.accountSettings.verifyEmail') }}</button>
-    </ng-template> -->
-    </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+        <div class="min-w-0 flex-1">
+          <dt class="text-sm font-medium text-fg-muted">{{ t('users.accountSettings.password') }}</dt>
+          <dd class="mt-0.5 font-semibold tracking-widest text-fg" aria-hidden="true">••••••••</dd>
+        </div>
+        <button snButton type="button" (click)="showUpdatePasswordDialog()" color="secondary" size="sm">{{
+          t('users.accountSettings.changePassword') }}</button>
+      </div>
+    </dl>
   }
 </ng-container>

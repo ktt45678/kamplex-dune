@@ -1,0 +1,8 @@
+<ng-container *transloco="let t">
+  @let w = when();
+  @if (w.season) {
+    {{ t('home.schedule.seasons.' + w.season, { year: w.year }) }}
+  } @else {
+    {{ w.text ?? t('home.schedule.tba') }}
+  }
+</ng-container>

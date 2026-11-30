@@ -6,39 +6,37 @@
         @if (!dragDropFileEl.isOverDocument && !dragDropFileEl.isOverElement) {
           <div class="sm:mr-2 max-sm:w-full">
             <p class="text-base font-medium mb-2">{{ t('media.playlistSettings.thumbnail') }}</p>
-            <p class="text-gray-400 text-sm mb-4">{{ t('media.playlistSettings.thumbnailRequirements') }}</p>
+            <p class="text-fg-muted text-sm mb-4">{{ t('media.playlistSettings.thumbnailRequirements') }}</p>
             <input #inputUploadThumbnail hidden="true" type="file" id="file-upload-thumbnail"
-              onclick="this.value = null" (change)="onInputThumbnailChange($event)" accept=".jpg, .jpeg, .png, .gif"
-              aria-label="Upload a custom thumbnail" />
+              onclick="this.value = null" (change)="onInputThumbnailChange($event)"
+              accept=".jpg, .jpeg, .png, .gif, .avif" [attr.aria-label]="t('media.playlistSettings.uploadThumbnail')" />
             <button snButton type="button" icon="upload" (click)="inputUploadThumbnail.click()"
               [disabled]="isSubmitting" size="sm">{{ t('media.playlistSettings.uploadThumbnail') }}</button>
             <button snButton type="button" icon="delete" class="ml-2"
               [disabled]="!playlist.thumbnailUrl || isSubmitting" (click)="onRemoveThumbnail()"
-              [disabled]="!playlist.thumbnailUrl || isSubmitting" color="error"
-              size="sm">{{ t('media.playlistSettings.removeThumbnail') }}</button>
+              [disabled]="!playlist.thumbnailUrl || isSubmitting" color="error" size="sm">{{
+              t('media.playlistSettings.removeThumbnail') }}</button>
             @if (thumbnailPreviewName) {
               <button snButton type="button" icon="reset_image" class="max-sm:mt-2 max-sm:block sm:ml-2"
-                (click)="onUpdateThumbnailCancel()" [disabled]="isSubmitting" size="sm" color="none"
-                variant="text">{{ t('media.playlistSettings.resetUploadThumbnail') }}</button>
+                (click)="onUpdateThumbnailCancel()" [disabled]="isSubmitting" size="sm" color="none" variant="text">{{
+                t('media.playlistSettings.resetUploadThumbnail') }}</button>
             }
             @if (willRemoveThumbnail) {
               <button snButton type="button" icon="reset_image" class="max-sm:mt-2 max-sm:block sm:ml-2"
-                (click)="willRemoveThumbnail = false" [disabled]="isSubmitting" size="sm" color="none"
-                variant="text">{{ t('media.playlistSettings.undoRemove') }}</button>
+                (click)="willRemoveThumbnail = false" [disabled]="isSubmitting" size="sm" color="none" variant="text">{{
+                t('media.playlistSettings.undoRemove') }}</button>
             }
           </div>
           <div class="ml-auto sm:w-64 max-sm:w-48 max-sm:mt-2">
             <div class="aspect-w-16 aspect-h-9 rounded-md overflow-hidden">
               @if (!thumbnailPreviewName && !willRemoveThumbnail) {
                 @if (playlist.thumbnailThumbnailUrl) {
-                  <img class="object-cover" [lazyLoad]="playlist.thumbnailThumbnailUrl"
-                    [defaultImage]="playlist.thumbnailPlaceholder | thumbhashUrl" [alt]="playlist.name"
-                    errorImage="assets/images/media-backdrop-md.png">
+                  <img class="object-cover" [appImageSrc]="playlist.thumbnail" sizes="320px" [alt]="playlist.name"
+                    errorImage="assets/images/media-backdrop-error-md.png">
                 } @else {
-                  @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
-                    <img class="object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
-                      [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl" [alt]="playlist.name"
-                      errorImage="assets/images/media-backdrop-md.png">
+                  @if (playlist.thumbnailMedia?.backdrop) {
+                    <img class="object-cover" [appImageSrc]="playlist.thumbnailMedia.backdrop" sizes="320px"
+                      [alt]="playlist.name" errorImage="assets/images/media-backdrop-error-md.png">
                   } @else {
                     <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
                       [alt]="playlist.name">
@@ -50,10 +48,9 @@
                     <img class="object-cover" [src]="thumbnailPreviewUri">
                   }
                 } @else {
-                  @if (playlist.thumbnailMedia && playlist.thumbnailMedia.smallBackdropUrl) {
-                    <img class="object-cover" [lazyLoad]="playlist.thumbnailMedia.smallBackdropUrl"
-                      [defaultImage]="playlist.thumbnailMedia.backdropPlaceholder | thumbhashUrl" [alt]="playlist.name"
-                      errorImage="assets/images/media-backdrop-md.png">
+                  @if (playlist.thumbnailMedia?.backdrop) {
+                    <img class="object-cover" [appImageSrc]="playlist.thumbnailMedia.backdrop" sizes="320px"
+                      [alt]="playlist.name" errorImage="assets/images/media-backdrop-error-md.png">
                   } @else {
                     <img class="object-cover" src="assets/images/media-backdrop-md.png" loading="lazy"
                       [alt]="playlist.name">
@@ -64,8 +61,8 @@
           </div>
         } @else {
           <div class="w-full h-64 relative border-2 border-dashed rounded-md"
-            [ngClass]="{ 'border-gray-400': dragDropFileEl.isOverElement}">
-            <div class="absolute absolute-center text-center">
+            [ngClass]="{ 'border-fg-muted': dragDropFileEl.isOverElement}">
+            <div class="absolute top-1/2 left-1/2 -translate-1/2 text-center">
               <i class="ms ms-place-item text-4xl"></i>
               <p class="text-base font-medium mt-2">{{ t('media.playlistSettings.dragDropThumbnail') }}</p>
             </div>
@@ -103,10 +100,10 @@
     }
   </div>
   <div snDialogFooter>
-    <button snButton type="button" (click)="onCancel()" variant="text" color="secondary"
-      size="sm">{{ t('media.updatePlaylist.cancel') }}</button>
+    <button snButton type="button" (click)="onCancel()" variant="text" color="secondary">{{
+      t('media.updatePlaylist.cancel') }}</button>
     <button snButton type="button" form="update-playlist-form" (click)="onSubmit()" [disabled]="isSubmitting"
-      color="success" size="sm">{{ t('media.updatePlaylist.submit') }}</button>
+      color="success">{{ t('media.updatePlaylist.submit') }}</button>
   </div>
 </ng-container>
 <ng-template #loadingPlaylistTpl>

@@ -1,9 +1,10 @@
 import {
-  MediaPlayerOptions, SubtitleOptions, HistoryOptions, PlaylistOptions, HistoryListOptions, PlaylistListOptions,
+  HomeOptions, MediaPlayerOptions, SubtitleOptions, HistoryOptions, PlaylistOptions, HistoryListOptions, PlaylistListOptions,
   RatingListOptions
 } from './user-settings-options.dto';
 
 export interface UpdateUserSettingsDto {
+  home?: HomeOptions;
   player?: MediaPlayerOptions;
   subtitle?: SubtitleOptions;
   history?: HistoryOptions;

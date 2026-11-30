@@ -1,0 +1,70 @@
+<ng-container *transloco="let t; prefix: 'admin.roles'">
+  <div class="ml-4 flex flex-col gap-4 rounded-md bg-surface-2 p-4 max-md:mr-4">
+    <div class="flex flex-wrap items-start gap-x-6 gap-y-3">
+      <div class="min-w-0 grow basis-72">
+        <h1 class="font-medium">{{ t('title') }}</h1>
+      </div>
+      <button snButton type="button" icon="add" class="max-sm:w-full" (click)="create()">{{ t('create') }}</button>
+    </div>
+
+    @if (roles.error()) {
+      <app-error-state (retry)="roles.reload()"></app-error-state>
+    } @else if (!roles.hasValue()) {
+      <div class="grid place-items-center py-16">
+        <sn-progress-spinner [size]="32" [ariaLabel]="t('loadingAriaLabel')"></sn-progress-spinner>
+      </div>
+    } @else {
+      <ol class="rounded-md bg-surface-1 p-2" [attr.aria-busy]="roles.isLoading()">
+        @for (row of rows(); track row.role._id) {
+          @let role = row.role;
+          @let busy = busyId() === role._id;
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md p-3 hover:bg-surface-2">
+            <span class="w-6 shrink-0 text-right text-sm text-fg-subtle tabular-nums"
+              [attr.aria-label]="t('rankAriaLabel', { position: role.position })">{{ role.position }}</span>
+            <span class="size-3 shrink-0 rounded-full bg-fg-subtle" [style.background-color]="row.color"
+              aria-hidden="true"></span>
+            <div class="min-w-0 grow basis-48">
+              <p class="flex items-center gap-1.5 font-medium">
+                <span class="truncate">{{ role.name }}</span>
+                @if (!row.canEdit) {
+                  <i class="ms ms-lock ms-icon-sm text-fg-subtle" [snTooltip]="t('lockedHint')"
+                    [attr.aria-label]="t('lockedAriaLabel')" role="img"></i>
+                }
+              </p>
+              <p class="mt-0.5 text-sm text-fg-muted">
+                @for (key of row.permissions; track key; let last = $last) {
+                  {{ t('permissionNames.' + key) }}{{ last ? '' : ', ' }}
+                } @empty {
+                  {{ t('noPermissions') }}
+                }
+              </p>
+            </div>
+            <button snButton type="button" variant="text" color="secondary" size="sm" icon="group"
+              (click)="members(row)">{{
+              role.userCount != null ? t('memberCount', { count: role.userCount }) : t('membersButton') }}</button>
+            <div class="flex shrink-0 items-center gap-1">
+              <button snButton type="button" icon="arrow_upward" variant="text" color="secondary" size="sm" shape="pill"
+                iconOnly [disabled]="!row.canMoveUp || !!busyId()" [snTooltip]="t('moveUp')"
+                [attr.aria-label]="t('moveUpRoleAriaLabel', { name: role.name })" (click)="move(role, -1)"></button>
+              <button snButton type="button" icon="arrow_downward" variant="text" color="secondary" size="sm"
+                shape="pill" iconOnly [disabled]="!row.canMoveDown || !!busyId()" [snTooltip]="t('moveDown')"
+                [attr.aria-label]="t('moveDownRoleAriaLabel', { name: role.name })" (click)="move(role, 1)"></button>
+              <button snButton type="button" icon="edit" variant="icon-filled" color="success" size="sm" shape="pill"
+                [disabled]="!row.canEdit" [snTooltip]="t('edit')"
+                [attr.aria-label]="t('editRoleAriaLabel', { name: role.name })" (click)="edit(role)"></button>
+              <button snButton type="button" icon="delete" variant="icon-filled" color="error" size="sm" shape="pill"
+                [disabled]="!row.canEdit || !!busyId()" [loading]="busy" [snTooltip]="t('delete')"
+                [attr.aria-label]="t('deleteRoleAriaLabel', { name: role.name })" (click)="remove(role)"></button>
+            </div>
+          </li>
+        } @empty {
+          <li class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+            <i class="ms ms-shield-person ms-icon-lg text-fg-subtle" aria-hidden="true"></i>
+            <p class="font-medium">{{ t('emptyTitle') }}</p>
+            <p class="max-w-sm text-sm text-fg-muted">{{ t('emptyText') }}</p>
+          </li>
+        }
+      </ol>
+    }
+  </div>
+</ng-container>

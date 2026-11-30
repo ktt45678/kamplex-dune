@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   selector: 'player-fullscreen-icon',
   standalone: true,
   templateUrl: './fullscreen-icon.component.html',
-  styles: [],
+  styleUrl: './fullscreen-icon.component.scss',
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -1,10 +1,10 @@
 <div class="flex flex-wrap" [class]="styleClass">
   <button type="button"
-    class="bg-neutral-875 inline-flex relative w-16 h-12 border border-white/30 rounded hover:border-white/60"
+    class="bg-surface-1 inline-flex relative w-16 h-12 border border-white/30 rounded hover:border-white/60"
     [disabled]="disabled" (click)="setDefaultColor()">
     <i class="ms ms-block ms-icon-xs absolute right-0.5 top-0.5"></i>
     @if (!value) {
-      <i class="ms ms-check absolute absolute-center"></i>
+      <i class="ms ms-check absolute top-1/2 left-1/2 -translate-1/2"></i>
     }
   </button>
 
@@ -16,7 +16,7 @@
     </sn-color-picker>
     <i class="ms ms-colorize ms-icon-xs absolute right-0.5 top-0.5 pointer-events-none"></i>
     @if (value && selectedColorIndex == undefined) {
-      <i class="ms ms-check absolute absolute-center pointer-events-none"></i>
+      <i class="ms ms-check absolute top-1/2 left-1/2 -translate-1/2 pointer-events-none"></i>
     }
   </div>
 
@@ -26,7 +26,7 @@
         [attr.aria-label]="color.label" [ngClass]="{ 'ml-2': !isFirst }" [ngStyle]="{ 'background-color': color.value }"
         (click)="setPresetColor(color, i)">
         @if (i === selectedColorIndex) {
-          <i class="ms ms-check ms-icon-sm absolute absolute-center"></i>
+          <i class="ms ms-check ms-icon-sm absolute top-1/2 left-1/2 -translate-1/2"></i>
         }
       </button>
     }

@@ -1,5 +1,5 @@
 // https://github.com/angular/components/blob/main/src/cdk/menu/menu-trigger.ts
-import { Directive, ElementRef, inject, NgZone, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Directive, ElementRef, inject, NgZone, OnDestroy } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { _getEventTarget } from '@angular/cdk/platform';
 import { CDK_MENU, PARENT_OR_NEW_MENU_STACK_PROVIDER, MENU_AIM, CdkMenuTriggerBase, MENU_TRIGGER, Menu } from '@angular/cdk/menu';
@@ -10,28 +10,28 @@ import { fromEvent, filter, takeUntil, take, delay, asapScheduler } from 'rxjs';
 import { MenuDirective } from '../menu/menu.directive';
 
 @Directive({
-    selector: '[appMenuTriggerFor]',
-    exportAs: 'appMenuTriggerFor',
-    host: {
-        'class': 'cdk-menu-trigger',
-        '[attr.aria-haspopup]': 'menuTemplateRef ? "menu" : null',
-        '[attr.aria-expanded]': 'menuTemplateRef == null ? null : isOpen()',
-        '(focusin)': '_setHasFocus(true)',
-        '(focusout)': '_setHasFocus(false)',
-        '(keydown)': '_toggleOnKeydown($event)',
-        '(click)': 'toggle()',
-    },
-    inputs: [
-        'menuTemplateRef: appMenuTriggerFor',
-        'menuPosition: appMenuPosition',
-        'menuData: appMenuTriggerData',
-    ],
-    outputs: ['opened: cdkMenuOpened', 'closed: cdkMenuClosed'],
-    providers: [
-        { provide: MENU_TRIGGER, useExisting: MenuTriggerDirective },
-        PARENT_OR_NEW_MENU_STACK_PROVIDER,
-    ],
-    standalone: true
+  selector: '[appMenuTriggerFor]',
+  exportAs: 'appMenuTriggerFor',
+  host: {
+    'class': 'cdk-menu-trigger',
+    '[attr.aria-haspopup]': 'menuTemplateRef ? "menu" : null',
+    '[attr.aria-expanded]': 'menuTemplateRef == null ? null : isOpen()',
+    '(focusin)': '_setHasFocus(true)',
+    '(focusout)': '_setHasFocus(false)',
+    '(keydown)': '_toggleOnKeydown($event)',
+    '(click)': 'toggle()',
+  },
+  inputs: [
+    'menuTemplateRef: appMenuTriggerFor',
+    'menuPosition: appMenuPosition',
+    'menuData: appMenuTriggerData',
+  ],
+  outputs: ['opened: cdkMenuOpened', 'closed: cdkMenuClosed'],
+  providers: [
+    { provide: MENU_TRIGGER, useExisting: MenuTriggerDirective },
+    PARENT_OR_NEW_MENU_STACK_PROVIDER,
+  ],
+  standalone: true
 })
 export class MenuTriggerDirective extends CdkMenuTriggerBase implements OnDestroy {
   /** The host element. */
@@ -51,6 +51,8 @@ export class MenuTriggerDirective extends CdkMenuTriggerBase implements OnDestro
 
   /** The directionality of the page. */
   private readonly _directionality = inject(Directionality, { optional: true });
+
+  private readonly _changeDetectorRef = inject(ChangeDetectorRef);
 
   constructor() {
     super();
@@ -103,6 +105,8 @@ export class MenuTriggerDirective extends CdkMenuTriggerBase implements OnDestro
         this.closed.next();
         // Detach overlay
         this.overlayRef!.detach();
+        // aria-expanded needs a manual render: the detach runs after the animation, outside any event
+        this._changeDetectorRef.markForCheck();
       });
     }
     this._closeSiblingTriggers();
@@ -228,7 +232,7 @@ export class MenuTriggerDirective extends CdkMenuTriggerBase implements OnDestro
       // stack
       const isParentMenuBar =
         !this.menuStack.closeSubMenuOf(this._parentMenu) &&
-        this.menuStack.peek() !== this._parentMenu;
+          this.menuStack.peek() !== this._parentMenu;
 
       if (isParentMenuBar) {
         this.menuStack.closeAll();
@@ -261,7 +265,7 @@ export class MenuTriggerDirective extends CdkMenuTriggerBase implements OnDestro
   private _getOverlayPositions(): ConnectedPosition[] {
     return (
       this.menuPosition ??
-      (!this._parentMenu || this._parentMenu.orientation === 'horizontal'
+        (!this._parentMenu || this._parentMenu.orientation === 'horizontal'
         ? STANDARD_DROPDOWN_BELOW_POSITIONS
         : STANDARD_DROPDOWN_ADJACENT_POSITIONS)
     );

@@ -1,122 +1,38 @@
 <ng-container *transloco="let t">
-  <div class="my-4 mx-2">
-    <div class="text-right">
-      @if (currentUser) {
-        <button snButton icon="settings" [appOverlayOrigin]="overlayRatingMenu" #trigger="appOverlayOrigin"
-          (click)="displaySettings = !displaySettings" color="none" size="sm" shape="pill" variant="text" iconOnly>
-        </button>
-      }
-      <sn-select-button class="ml-4" [(ngModel)]="listViewMode">
-        <button snSelectOption [value]="1"><i class="ms ms-grid-view"></i></button>
-        <button snSelectOption [value]="2"><i class="ms ms-list"></i></button>
-      </sn-select-button>
-      <ng-template #overlayRatingMenu #op="appConnectedOverlay" appConnectedOverlay>
-        <div class="flex items-center p-4">
-          <p class="text-white shrink basis-48">{{ t('users.rating.editMode') }}</p>
-          <sn-toggle #switchEditableScore [(ngModel)]="editMode" ariaLabel="Toggle editable score"
-            class="h-7"></sn-toggle>
-        </div>
-      </ng-template>
-    </div>
-    @if (loadingRatings) {
-      <div class="text-white grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 my-2">
-        @for (s of skeletonArray; track $index) {
-          <div class="flex px-1.5 py-2">
-            <div class="shrink-0 w-24">
-              <app-skeleton styleClass="w-full aspect-2/3 rounded-md"></app-skeleton>
-            </div>
-            <div class="mx-4 flex-1">
-              <app-skeleton styleClass="rounded" width="80%" height="0.9rem"></app-skeleton>
-              <app-skeleton styleClass="mt-3 rounded" width="40%" height="1.5rem"></app-skeleton>
-              <app-skeleton styleClass="mt-3 rounded" width="55%" height="0.8rem"></app-skeleton>
-            </div>
+  <div class="controls-sm mb-6 flex items-center">
+    <sn-select-button [(value)]="sort" [attr.aria-label]="t('users.rating.sort.ariaLabel')">
+      <button snSelectOption value="desc(date)">{{ t('users.rating.sort.recent') }}</button>
+      <button snSelectOption value="desc(score)">{{ t('users.rating.sort.highest') }}</button>
+      <button snSelectOption value="asc(score)">{{ t('users.rating.sort.lowest') }}</button>
+    </sn-select-button>
+  </div>
+  <div infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!list.hasNextPage()"
+    (scrolled)="list.loadMore()">
+    @if (!user() || list.loading()) {
+      <div class="grid grid-cards-poster gap-x-4 gap-y-7" aria-hidden="true">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {
+          <div>
+            <div class="aspect-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+            <div class="mt-2.5 h-4 w-3/4 animate-pulse rounded-sm bg-surface-1"></div>
+            <div class="mt-1.5 h-3 w-1/2 animate-pulse rounded-sm bg-surface-1"></div>
           </div>
         }
       </div>
+    } @else if (list.error() && !list.items().length) {
+      <app-library-status [error]="true" (retry)="list.reload()"></app-library-status>
+    } @else if (list.isEmpty()) {
+      <app-library-status icon="ms-star" [heading]="t('users.rating.empty')"
+        [hint]="isOwnProfile() ? t('users.rating.emptyHint') : undefined"></app-library-status>
     } @else {
-      @if (ratingList && ratingList.results && ratingList.results.length) {
-        <div class="mt-2" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!ratingList.hasNextPage"
-          (scrolled)="onScroll()">
-          @if (listViewMode === 1) {
-            <div class="text-white grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 my-2">
-              @for (rating of ratingList.results; track rating._id) {
-                <app-rating-card [rating]="rating" (onAddToPlaylist)="showAddToPlaylistDialog($event)"
-                  (onDelete)="showDeleteRatingDialog($event)"></app-rating-card>
-              }
-            </div>
-          } @else {
-            <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
-              <table snTable [hover]="true" stack="md" class="w-full">
-                <thead>
-                  <tr>
-                    <th class="w-96">{{ t('users.ratingTable.title') }}</th>
-                    <th class="w-40">{{ t('users.ratingTable.score') }}</th>
-                    <th class="w-36">{{ t('users.ratingTable.date') }}</th>
-                    <th class="w-32"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (rating of ratingList.results || []; track rating._id) {
-                    <tr>
-                      <td>
-                        <div class="flex">
-                          <div class="shrink-0">
-                            @if (rating.media.smallPosterUrl) {
-                              <div class="rounded-md overflow-hidden">
-                                <img class="object-cover w-12 h-12" [lazyLoad]="rating.media.smallPosterUrl"
-                                  [defaultImage]="rating.media.posterPlaceholder | thumbhashUrl"
-                                  errorImage="assets/images/media-poster-sm.png" [alt]="rating.media.title">
-                              </div>
-                            } @else {
-                              <img class="object-cover rounded-md" src="assets/images/media-poster-sm.png"
-                                loading="lazy" [alt]="rating.media.title">
-                            }
-                          </div>
-                          <div class="ml-2">
-                            <p class="text-base font-medium line-clamp-2">{{ rating.media.title }}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="text-sm">
-                        <app-star-rating #starRating [maxStars]="5" [initialStars]="rating.score / 2" [size]="2"
-                          [readonly]="!editMode" (ratingOutput)="onRating($event, rating, starRating)">
-                        </app-star-rating>
-                      </td>
-                      <td class="text-sm">{{ rating.date | dateAlt:'PPpp' }}</td>
-                      <td>
-                        <a [routerLink]="['/watch', rating.media._id]" class="inline-block rounded-full">
-                          <button snButton icon="play_arrow" shape="pill" size="sm" variant="icon-filled">
-                          </button>
-                        </a>
-                        <button snButton icon="more_vert" [appMenuTriggerFor]="ratingMenu" class="ml-2" shape="pill"
-                          color="secondary" size="sm" variant="icon-filled">
-                        </button>
-                        <ng-template #ratingMenu>
-                          <div appMenu>
-                            <button appMenuItem (click)="showAddToPlaylistDialog(rating.media)">
-                              <i class="ms ms-playlist-add"></i>
-                              <span>{{ t('media.playlists.addToPlaylist') }}</span>
-                            </button>
-                            @if (currentUser) {
-                              <button appMenuItem (click)="showDeleteRatingDialog(rating)">
-                                <i class="ms ms-delete"></i>
-                                <span>{{ t('media.rating.delete') }}</span>
-                              </button>
-                            }
-                          </div>
-                        </ng-template>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="text-gray-400 text-base italic">{{ t('media.rating.noRatings') }}</p>
+      <div class="grid grid-cards-poster gap-x-4 gap-y-7">
+        @for (rating of list.items(); track rating._id) {
+          <app-rating-card [rating]="rating" [editable]="isOwnProfile()" (addToPlaylist)="addToPlaylist($event)"
+            (delete)="confirmDelete($event)"></app-rating-card>
+        }
+      </div>
+      @if (list.loadingMore()) {
+        <app-loading-more></app-loading-more>
       }
     }
   </div>
-
 </ng-container>

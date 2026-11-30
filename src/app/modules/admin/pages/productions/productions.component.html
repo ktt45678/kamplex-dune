@@ -1,19 +1,22 @@
 <ng-container *transloco="let t">
-  <div class="bg-neutral-850 rounded-md ml-4 p-4 max-md:mr-4">
-    <div class="flex flex-wrap mb-4">
+  <div class="bg-surface-2 rounded-md ml-4 p-4 max-md:mr-4">
+    <div class="field-strong flex flex-wrap mb-4">
       <div class="w-full md:w-auto mr-auto mt-2 md:mt-0">
         <span class="relative flex items-center w-full">
-          <i class="ms ms-search absolute left-4 pointer-events-none"></i>
-          <input snInputText class="w-full pl-12" type="text" size="sm" (input)="onSearch($any($event).target.value)"
-            [placeholder]="t('admin.productions.searchPlaceholder')" />
+          <i class="ms ms-search absolute left-4 z-1 text-fg-muted pointer-events-none" aria-hidden="true"></i>
+          <input snInputText class="w-full pl-12 md:w-80" type="text" size="sm"
+            (input)="onSearch($any($event).target.value)" [placeholder]="t('admin.productions.searchPlaceholder')" />
         </span>
       </div>
       <div class="w-full ml-auto mt-2 md:mt-0 md:w-auto">
-        <button snButton icon="add" class="w-full sm:w-auto"
-          (click)="showCreateProductionDialog()">{{ t('admin.productions.create') }}</button>
+        <button snButton icon="add" class="w-full sm:w-auto" (click)="showCreateProductionDialog()">{{
+          t('admin.productions.create') }}</button>
       </div>
     </div>
-    <div class="bg-neutral-875 p-4 rounded-md">
+    @if (loadFailed) {
+      <app-error-state (retry)="loadProductions()"></app-error-state>
+    }
+    <div class="bg-surface-1 p-4 rounded-md" [class.hidden]="loadFailed">
       <sn-table #tableRef [caption]="t('admin.productions.tableHeader')" [loading]="loadingProductionList"
         [value]="productionList?.results || []" [pageSize]="rowsPerPage"
         [totalRecords]="productionList?.totalResults || 0" selectionMode="multiple" [(selection)]="selectedProductions"

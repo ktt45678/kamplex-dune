@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   selector: 'player-subtitle-icon',
   standalone: true,
   templateUrl: './subtitle-icon.component.html',
-  styles: [],
+  styleUrl: './subtitle-icon.component.scss',
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

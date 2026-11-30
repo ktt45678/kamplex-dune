@@ -1,218 +1,73 @@
 <ng-container *transloco="let t">
-  <div class="my-4 mx-2">
-    <div class="flex items-start">
-      <button snToggleButton type="button" size="sm" class="border-none!" [(selected)]="showFilterForm"
-        [snTooltip]="t('users.filterHistory.toggleButton')">
-        <i [class]="showFilterForm ? 'ms ms-expand-less' : 'ms ms-expand-more'"></i>
-      </button>
-      <sn-select-button [value]="listViewMode" class="ml-auto" (valueChange)="listViewMode = $any($event)">
-        <button snSelectOption [value]="1"><i class="ms ms-grid-view"></i></button>
-        <button snSelectOption [value]="2"><i class="ms ms-list"></i></button>
+  @if (user() && !isOwnProfile()) {
+    <app-library-status icon="ms-lock" [heading]="t('users.history.private')"></app-library-status>
+  } @else {
+    <div class="controls-sm scrollbar-none flex items-center gap-2 *:shrink-0 max-md:-mx-gutter max-md:overflow-x-auto
+      max-md:px-gutter md:flex-wrap">
+      <sn-select-button [(value)]="type" [attr.aria-label]="t('users.filterHistory.mediaTypeAriaLabel')">
+        <button snSelectOption [value]="null">{{ t('media.mediaTypes.all') }}</button>
+        <button snSelectOption [value]="MediaType.MOVIE">{{ t('users.filterHistory.movies') }}</button>
+        <button snSelectOption [value]="MediaType.TV">{{ t('users.filterHistory.tvShows') }}</button>
       </sn-select-button>
+      <sn-date-picker class="w-36" [(value)]="startDate" [maxDate]="endDate() || today"
+        [placeholder]="t('users.filterHistory.startDate')"
+        [ariaLabel]="t('users.filterHistory.startDateAriaLabel')"></sn-date-picker>
+      <sn-date-picker class="w-36" [(value)]="endDate" [minDate]="startDate()" [maxDate]="today"
+        [placeholder]="t('users.filterHistory.endDate')"
+        [ariaLabel]="t('users.filterHistory.endDateAriaLabel')"></sn-date-picker>
+      <sn-autocomplete class="w-56" [(values)]="media" [suggestions]="mediaSuggestions()"
+        (complete)="searchMedia($event.query)" optionLabel="title" [compareWith]="compareById" multiple
+        [maxSelectedLabels]="0" keepPlaceholder [placeholder]="t('users.filterHistory.mediaIds')"
+        [ariaLabel]="t('users.filterHistory.mediaIds')">
+        <ng-template snAutoCompleteSummary let-values>{{
+          t('users.filterHistory.titlesSelected', { count: values.length }) }}</ng-template>
+      </sn-autocomplete>
+      @if (hasFilters()) {
+        <button snButton type="button" variant="text" color="secondary" size="sm" icon="close" (click)="clearFilters()">
+          {{ t('users.filterHistory.clear') }}</button>
+      }
     </div>
-    <div class="flex flex-wrap mt-2">
-      @if (showFilterForm) {
-        <div class="md:sticky md:top-4 w-full md:w-1/4 md:h-fit">
-          <div class="bg-neutral-850 text-white px-4 py-8 rounded-md">
-            <form [formGroup]="filterHistoryForm" formHandler (ngSubmit)="onFilterHistoryFormSubmit()"
-              class="controls-xs">
-              <label for="media-search" class="inline-block text-base font-medium mb-1.5">{{
-              t('users.filterHistory.range') }}</label>
-              <sn-date-picker formControlName="startDate" [maxDate]="maxCalendarDate"
-                [placeholder]="t('users.filterHistory.startDate')" class="block w-full mt-2"></sn-date-picker>
-              <sn-date-picker formControlName="endDate" [maxDate]="maxCalendarDate"
-                [placeholder]="t('users.filterHistory.endDate')" class="block w-full mt-2"></sn-date-picker>
-              <label class="inline-block text-base font-medium mt-2">{{
-              t('users.filterHistory.mediaFilters') }}</label>
-              <sn-autocomplete formControlName="media" [suggestions]="mediaSuggestions"
-                (complete)="loadMediaSuggestions($event.query)" [optionLabel]="'title'" [compareWith]="compareById"
-                [multiple]="true" [unique]="true" [placeholder]="t('users.filterHistory.mediaIds')"
-                [maxSelectedLabels]="0" keepPlaceholder class="w-full mt-2 autocomplete-xs">
-                <ng-template snAutoCompleteSummary let-values>+{{ values.length }}</ng-template>
-              </sn-autocomplete>
-              <div class="flex flex-wrap justify-center mt-2">
-                <sn-radio-group formControlName="mediaType" direction="horizontal" class="gap-x-6">
-                  <sn-radio [value]="null">{{ t('media.mediaTypes.all') }}</sn-radio>
-                  <sn-radio value="movie">{{ t('media.mediaTypes.movie') }}</sn-radio>
-                  <sn-radio value="tv">{{ t('media.mediaTypes.tvShow') }}</sn-radio>
-                </sn-radio-group>
+
+    <div class="mt-6" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!list.hasNextPage()"
+      (scrolled)="list.loadMore()">
+      @if (list.loading()) {
+        <div class="max-w-4xl space-y-2" aria-hidden="true">
+          <div class="mb-3 h-5 w-32 animate-pulse rounded-sm bg-surface-1"></div>
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="grid grid-cols-history items-center gap-x-3 p-1.5 md:gap-x-4">
+              <div class="aspect-video animate-pulse rounded-xs bg-surface-1"></div>
+              <div>
+                <div class="h-4 w-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+                <div class="mt-2 h-3 w-1/3 animate-pulse rounded-sm bg-surface-1"></div>
               </div>
-              <div class="flex flex-wrap mt-4">
-                <div class="w-full lg:w-3/5">
-                  <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="mediaOriginalLanguage" clearable
-                    [placeholder]="t('users.filterHistory.mediaOriginalLanguage')" class="w-full">
-                    @for (snOpt of languages; track $index) {
-                      <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
-                    }
-                  </sn-select>
-                </div>
-                <div class="w-full lg:w-2/5 lg:pl-2 mt-2 lg:mt-0">
-                  <sn-select [snClass]="{ panel: 'max-h-75' }" formControlName="mediaYear" clearable
-                    [placeholder]="t('users.filterHistory.mediaYear')" class="w-full">
-                    @for (snOpt of yearOptions; track $index) {
-                      <sn-list-option [value]="snOpt.value">{{ snOpt.label }}</sn-list-option>
-                    }
-                  </sn-select>
-                </div>
-              </div>
-              <sn-autocomplete formControlName="mediaGenres" [suggestions]="genreSuggestions"
-                (complete)="loadGenreSuggestions($event.query)" [optionLabel]="'name'" [compareWith]="compareById"
-                [multiple]="true" [unique]="true" [placeholder]="t('users.filterHistory.mediaGenres')"
-                [maxSelectedLabels]="0" keepPlaceholder class="w-full mt-2 autocomplete-xs">
-                <ng-template snAutoCompleteSummary let-values>+{{ values.length }}</ng-template>
-              </sn-autocomplete>
-              <button snButton type="submit" icon="filter_list" class="!mt-4 w-full"
-                [disabled]="filterHistoryForm.disabled" size="sm">{{ t('users.filterHistory.filter') }}</button>
-            </form>
-          </div>
+              <span></span>
+            </div>
+          }
+        </div>
+      } @else if (list.error() && !list.items().length) {
+        <app-library-status [error]="true" (retry)="list.reload()"></app-library-status>
+      } @else if (list.isEmpty()) {
+        <app-library-status icon="ms-history"
+          [heading]="hasFilters() ? t('users.history.noMatches') : t('users.history.emptyHistory')"
+          [hint]="hasFilters() ? t('users.history.noMatchesHint') : t('users.history.emptyHint')"></app-library-status>
+      } @else {
+        <div class="max-w-4xl">
+          @for (group of groups(); track group.groupByDate) {
+            <section class="not-first:mt-8">
+              <h2 class="mb-2 px-1.5 text-sm font-bold uppercase tracking-wider text-fg-muted">
+                {{ group.isYear ?group.groupByDate : (group.groupByDate | relativeDate) }}</h2>
+              @for (history of group.historyList; track history._id) {
+                <app-history-card [history]="history" [editable]="isOwnProfile()"
+                  (addToPlaylist)="addToPlaylist($event)" (togglePause)="togglePause($event)"
+                  (remove)="confirmRemove($event)" (removeGroup)="confirmRemove($event, true)"></app-history-card>
+              }
+            </section>
+          }
+          @if (list.loadingMore()) {
+            <app-loading-more></app-loading-more>
+          }
         </div>
       }
-      <div class="w-full" [ngClass]="{ 'md:w-3/4 md:pl-4 md:mt-0': showFilterForm }">
-        @if (loadingHistoryList) {
-          <p class="text-white text-2xl font-semibold">
-            <app-skeleton styleClass="rounded" width="10rem" height="1.75rem"></app-skeleton>
-          </p>
-          <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 my-2">
-            @for (s of skeletonArray; track $index) {
-              <div class="px-1.5 py-2">
-                <app-skeleton styleClass="w-full aspect-2/3 rounded-md"></app-skeleton>
-                <app-skeleton styleClass="mt-2 rounded" width="90%" height="0.8rem"></app-skeleton>
-                <app-skeleton styleClass="mt-2 rounded" width="45%" height="0.8rem"></app-skeleton>
-              </div>
-            }
-          </div>
-        } @else {
-          @if (historyList && historyList.results && historyList.results.length && historyGroupList && historyGroupList.results && historyGroupList.results.length) {
-            <div infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!historyList.hasNextPage"
-              (scrolled)="onScroll()">
-              @if (listViewMode === 1) {
-                @for (historyGroup of historyGroupList.results; track historyGroup.groupByDate + historyGroup.historyList.length; let firstGroup = $first) {
-                  <p class="text-white text-2xl font-semibold" [ngClass]="{ 'mt-8': !firstGroup }">{{
-                  isYearGroup(historyGroup.groupByDate) ? historyGroup.groupByDate : (historyGroup.groupByDate | relativeDate) }}
-                  </p>
-                  @if (!firstGroup) {
-                    <div class="divider my-5"></div>
-                  }
-                  <div class="text-white grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 my-2">
-                    @for (history of historyGroup.historyList; track history._id + history.groupByDate) {
-                      <app-history-card [history]="history" (onAddToPlaylist)="showAddToPlaylistDialog($event)"
-                        (onPauseAndUnpause)="pauseAndUnpauseHistory($event.history, $event.originalEvent)"
-                        (onDelete)="showDeleteHistoryDialog($event)"
-                        (onDeleteDay)="showDeleteHistoryDialog($event, true)"></app-history-card>
-                    }
-                  </div>
-                }
-              } @else {
-                <div class="bg-neutral-875 p-4 rounded-md overflow-x-auto">
-                  <table snTable [hover]="true" stack="md" class="w-full">
-                    <thead>
-                      <tr>
-                        <th class="w-96">{{ t('users.historyTable.title') }}</th>
-                        <th class="w-40">{{ t('users.historyTable.progress') }}</th>
-                        <th class="w-16">{{ t('users.historyTable.pauseOrResume') }}</th>
-                        <th class="w-36">{{ t('users.historyTable.time') }}</th>
-                        <th class="w-32"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (history of historyList.results || []; track history._id + history.groupByDate; let hIdx = $index) {
-                        @if (hIdx === 0 || history.groupByDate !== historyList.results[hIdx - 1].groupByDate) {
-                          <tr>
-                            <td colspan="5">
-                              <span
-                                class="text-lg font-bold">{{ isYearGroup(history.groupByDate) ? history.groupByDate : (history.groupByDate | relativeDate) }}</span>
-                            </td>
-                          </tr>
-                        }
-                        <tr>
-                          <td>
-                            <div class="flex">
-                              <div class="shrink-0">
-                                @if (history.media.smallPosterUrl) {
-                                  <div class="rounded-md overflow-hidden">
-                                    <img class="object-cover w-12 h-12" [lazyLoad]="history.media.smallPosterUrl"
-                                      [defaultImage]="history.media.posterPlaceholder | thumbhashUrl"
-                                      errorImage="assets/images/media-poster-sm.png" [alt]="history.media.title">
-                                  </div>
-                                } @else {
-                                  <img class="object-cover w-12 h-12 rounded-md" src="assets/images/media-poster-sm.png"
-                                    loading="lazy" [alt]="history.media.title">
-                                }
-                              </div>
-                              <div class="ml-2">
-                                <p class="text-base font-medium line-clamp-2">{{ history.media.title }}</p>
-                                @if (history.episode) {
-                                  <p class="text-sm">
-                                    <span>{{ history.episode.epNumber }}</span>
-                                    @if (history.episode.name) {
-                                      <span>. {{ history.episode.name }}</span>
-                                    }
-                                  </p>
-                                }
-                              </div>
-                            </div>
-                          </td>
-                          <td class="text-sm">
-                            <sn-progress-bar [showValue]="false"
-                              [value]="history.time / (history.episode && history.episode.runtime || history.media.runtime) * 100"
-                              [snClass]="{ track: 'h-2 rounded-full' }"></sn-progress-bar>
-                          </td>
-                          <td>
-                            <button snButton [icon]="history.paused ? 'resume' : 'pause'"
-                              (click)="pauseAndUnpauseHistory(history, $event)" shape="pill" color="secondary"
-                              variant="text" size="sm" iconOnly>
-                            </button>
-                          </td>
-                          <td class="text-sm">{{ history.date | dateAlt:'p' }}</td>
-                          <td>
-                            <a [routerLink]="['/watch', history.media._id]" class="inline-block rounded-full"
-                              [queryParams]="{ ep: history.episode?.epNumber, t: history.time }">
-                              <button snButton icon="play_arrow" shape="pill" size="sm" variant="icon-filled">
-                              </button>
-                            </a>
-                            <button snButton icon="more_vert" [appMenuTriggerFor]="historyMenu" class="ml-2"
-                              shape="pill" color="secondary" size="sm" variant="icon-filled">
-                            </button>
-                            <ng-template #historyMenu>
-                              <div appMenu>
-                                <button appMenuItem (click)="showAddToPlaylistDialog(history.media)">
-                                  <i class="ms ms-playlist-add"></i>
-                                  <span>{{ t('media.playlists.addToPlaylist') }}</span>
-                                </button>
-                                @if (currentUser && currentUser._id === userId) {
-                                  <button appMenuItem (click)="pauseAndUnpauseHistory(history, $event)">
-                                    <i class="ms" [ngClass]="history.paused ? 'ms-resume' : 'ms-pause'"></i>
-                                    @if (!history.paused) {
-                                      <span>{{ t('users.history.pauseHistory') }}</span>
-                                    } @else {
-                                      <span>{{ t('users.history.unpauseHistory') }}</span>
-                                    }
-                                  </button>
-                                  <button appMenuItem (click)="showDeleteHistoryDialog(history, true)">
-                                    <i class="ms ms-delete"></i>
-                                    <span>{{ isYearGroup(history.groupByDate) ? t('users.history.deleteYear') : t('users.history.deleteDay') }}</span>
-                                  </button>
-                                  <button appMenuItem (click)="showDeleteHistoryDialog(history)">
-                                    <i class="ms ms-delete"></i>
-                                    <span>{{ t('users.history.delete') }}</span>
-                                  </button>
-                                }
-                              </div>
-                            </ng-template>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            </div>
-          } @else {
-            <p class="text-gray-400 text-base italic">{{ t('users.history.emptyHistory') }}</p>
-          }
-        }
-      </div>
     </div>
-  </div>
-
+  }
 </ng-container>

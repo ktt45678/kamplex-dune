@@ -19,20 +19,7 @@ let nextId = 0;
   selector: 'app-slide-menu',
   standalone: true,
   exportAs: 'appSlideMenu',
-  template: `
-    @if (menuStack.parentMenuRefs.length) {
-      <div class="flex">
-        <button #previousButton="slideMenuTriggerFor" class="slide-menu-previous" slideMenuItemButton
-          [slideMenuTriggerFor]="menuStack.parentMenuRefs[menuStack.parentMenuRefs.length - 1]">
-          <i class="ms ms-icon-sm ms-navigate-before"></i>
-          <span>{{ backLabel }}</span>
-        </button>
-        <ng-content select="header-options"></ng-content>
-      </div>
-      <div class="divider my-2"></div>
-    }
-    <ng-content></ng-content>
-    `,
+  templateUrl: './slide-menu-overlay.html',
   host: {
     'role': 'menu',
     'class': 'slide-menu sn-scrollbar overflow-y-auto',

@@ -1,0 +1,236 @@
+<ng-container *transloco="let t">
+  @let q = query();
+  @let f = facet();
+  @let page = resultPage();
+  <div class="kp-container pb-16 pt-6 md:pt-10">
+    <header class="flex flex-wrap items-end gap-x-6 gap-y-3">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-semibold text-fg md:text-3xl">
+          @if (q.search) {
+            {{ t('media.browse.resultsFor', { query: q.search }) }}
+          } @else if (f?.param === 'type') {
+            {{ t('media.listPaths.' + f?.value) }}
+          } @else if (f?.name) {
+            {{ f?.name }}
+          } @else {
+            {{ t('media.browse.title') }}
+          }
+        </h1>
+      </div>
+      @if (barHidden()) {
+        <button snButton type="button" color="secondary" icon="tune" class="ml-auto" (click)="editingFilters.set(true)">
+          {{ t('media.browse.editFilters') }}
+        </button>
+      }
+    </header>
+
+    <form class="relative mt-6 flex items-center" role="search" (ngSubmit)="onSearchSubmit()">
+      <i class="ms ms-search pointer-events-none absolute left-4 text-fg-subtle" aria-hidden="true"></i>
+      <input type="search" snInputText class="w-full pr-12 pl-12" [formControl]="searchControl" maxlength="100"
+        [placeholder]="t('search.placeholder')" [attr.aria-label]="t('search.placeholder')" enterkeyhint="search">
+      @if (searchControl.value) {
+        <button snButton type="button" variant="icon-text" size="sm" icon="close" class="absolute right-2"
+          [attr.aria-label]="t('media.browse.clearSearchAriaLabel')" (click)="clearSearch()"></button>
+      }
+    </form>
+
+    @if (!barHidden()) {
+      <div class="controls-sm scrollbar-none mt-4 flex items-center gap-2 *:shrink-0 max-md:-mx-gutter
+        max-md:overflow-x-auto max-md:px-gutter md:flex-wrap" role="group"
+        [attr.aria-label]="t('media.browse.filters')">
+        <sn-select class="w-36" clearable [value]="q.type" (valueChange)="setType($event)"
+          [placeholder]="t('media.filter.type')" [ariaLabel]="t('media.filter.type')">
+          <sn-list-option [value]="MediaType.MOVIE">{{ t('media.listPaths.movie') }}</sn-list-option>
+          <sn-list-option [value]="MediaType.TV">{{ t('media.listPaths.tv') }}</sn-list-option>
+        </sn-select>
+
+        <app-remote-filter class="w-44" compact [labels]="filterLabels().genres" [source]="filterSources.genres"
+          [values]="selected.genres.value() ?? []"
+          (valuesChange)="setFilterItems('genres', $event)"></app-remote-filter>
+
+        <sn-select class="w-32 max-md:hidden" clearable [value]="q.year" (valueChange)="setYear($event)"
+          [snClass]="{ panel: 'max-h-80' }" [placeholder]="t('media.filter.year')" [ariaLabel]="t('media.filter.year')">
+          @for (year of years; track year) {
+            <sn-list-option [value]="year">{{ year }}</sn-list-option>
+          }
+        </sn-select>
+
+
+        @for (pick of picks(); track pick.param + pick.item._id) {
+          <button snButton type="button" shape="pill" icon="close" iconPosition="end"
+            [attr.aria-label]="t('media.browse.' + pick.param + '.removeAriaLabel', { name: pick.item.name })"
+            (click)="removeItem(pick.param, pick.item._id)">{{ pick.item.name }}</button>
+        }
+
+        <button snButton type="button" icon="tune" color="secondary" aria-haspopup="dialog"
+          [attr.aria-expanded]="filtersOpen()" (click)="openFilters()">{{ t('media.browse.allFilters') }}
+          @if (filterCount()) {
+            <span class="ml-0.5 rounded-full bg-white/20 px-1.5 text-xs proportional-nums">{{ filterCount() }}</span>
+          }
+        </button>
+
+        @if (hasFilters()) {
+          <button snButton type="button" variant="text" (click)="clearAll()">{{ t('media.browse.clearAll') }}</button>
+        }
+      </div>
+    }
+
+    @let d = draft();
+    <sn-drawer [(open)]="filtersOpen" [position]="drawerPosition()" width="25rem" height="86dvh"
+      [title]="t('media.browse.filters')" [closeLabel]="t('media.browse.closeFilters')">
+      <div class="flex flex-col gap-7">
+        <section aria-labelledby="filters-type">
+          <h3 id="filters-type" class="text-sm font-semibold text-fg">{{ t('media.filter.type') }}</h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            <ng-container
+              *ngTemplateOutlet="filterChip; context: { $implicit: t('media.mediaTypes.all'), on: !d.type, value: null, key: 'type' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="filterChip; context: { $implicit: t('media.listPaths.movie'), on: d.type === MediaType.MOVIE, value: MediaType.MOVIE, key: 'type' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="filterChip; context: { $implicit: t('media.listPaths.tv'), on: d.type === MediaType.TV, value: MediaType.TV, key: 'type' }"></ng-container>
+          </div>
+        </section>
+
+        <section aria-labelledby="filters-status">
+          <h3 id="filters-status" class="text-sm font-semibold text-fg">{{ t('media.filter.status') }}</h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            <ng-container
+              *ngTemplateOutlet="filterChip; context: { $implicit: t('media.mediaTypes.all'), on: !d.status, value: null, key: 'status' }"></ng-container>
+            @for (status of statuses; track status) {
+              <ng-container
+                *ngTemplateOutlet="filterChip; context: { $implicit: t('media.statusOptions.' + status), on: d.status === status, value: status, key: 'status' }"></ng-container>
+            }
+          </div>
+        </section>
+
+        <section aria-labelledby="filters-genres">
+          <h3 id="filters-genres" class="text-sm font-semibold text-fg">{{ t('media.browse.genres.label') }}</h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            @for (genre of genreRows(); track genre._id) {
+              <ng-container
+                *ngTemplateOutlet="filterChip; context: { $implicit: genre.name, on: genre.on, value: genre._id, key: 'genre' }"></ng-container>
+            } @empty {
+              <p class="text-sm text-fg-muted">{{
+                allGenres.isLoading() ? t('media.browse.loading') : t('media.browse.genres.empty') }}</p>
+            }
+          </div>
+        </section>
+
+        @for (param of drawerSearchParams; track param) {
+          <app-remote-filter [labels]="filterLabels()[param]" [source]="filterSources[param]" [values]="d[param]"
+            (valuesChange)="setDraftItems(param, $event)"></app-remote-filter>
+        }
+
+        <div class="grid grid-cols-2 gap-3">
+          <sn-select clearable [value]="d.year" (valueChange)="setDraftYear($event)" [snClass]="{ panel: 'max-h-80' }"
+            [placeholder]="t('media.filter.year')" [ariaLabel]="t('media.filter.year')">
+            @for (year of years; track year) {
+              <sn-list-option [value]="year">{{ year }}</sn-list-option>
+            }
+          </sn-select>
+          <sn-select clearable [value]="d.originalLang" (valueChange)="setDraftLanguage($event)"
+            [snClass]="{ panel: 'max-h-80' }" [placeholder]="t('media.filter.language')"
+            [ariaLabel]="t('media.filter.language')">
+            @for (language of languages(); track language.value) {
+              <sn-list-option [value]="language.value">{{ language.label }}</sn-list-option>
+            }
+          </sn-select>
+        </div>
+
+        <section aria-labelledby="filters-sort">
+          <h3 id="filters-sort" class="text-sm font-semibold text-fg">{{ t('media.browse.sortBy') }}</h3>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            @for (sort of sortKeys; track sort) {
+              <ng-container
+                *ngTemplateOutlet="filterChip; context: { $implicit: t('media.browse.sorts.' + sort), on: d.sort === sort, value: sort, key: 'sort' }"></ng-container>
+            }
+          </div>
+          <sn-select-button class="mt-3 flex w-full" [value]="d.order" (valueChange)="setDraftOrder($event)"
+            [attr.aria-label]="t('media.browse.orderAriaLabel')">
+            <button snSelectOption value="desc" class="flex-1">
+              <i class="ms ms-arrow-downward ms-icon-sm" aria-hidden="true"></i>{{ t('media.browse.descending') }}
+            </button>
+            <button snSelectOption value="asc" class="flex-1">
+              <i class="ms ms-arrow-upward ms-icon-sm" aria-hidden="true"></i>{{ t('media.browse.ascending') }}
+            </button>
+          </sn-select-button>
+        </section>
+      </div>
+
+      <div snDrawerFooter>
+        <button snButton type="button" color="secondary" class="flex-1" (click)="resetDraft()">{{
+          t('media.browse.clear') }}</button>
+        <button snButton type="button" color="primary" class="flex-2" (click)="applyFilters()">{{
+          t('media.browse.apply') }}</button>
+      </div>
+    </sn-drawer>
+
+    <ng-template #filterChip let-label let-on="on" let-value="value" let-key="key">
+      <button snButton type="button" size="sm" shape="pill" [color]="on ? 'primary' : 'secondary'"
+        [attr.aria-pressed]="on" (click)="onChip(key, value)">{{ label }}</button>
+    </ng-template>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3 border-b border-surface-3 pb-3">
+      <p class="text-sm text-fg-muted" aria-live="polite">
+        @if (page) {
+          {{ t('media.browse.count', { count: page.totalResults }) }}
+        }
+      </p>
+      <div class="controls-sm ml-auto flex items-center gap-2">
+        <sn-select class="w-40 md:w-44" [value]="q.sort" (valueChange)="setSort($event)"
+          [ariaLabel]="t('media.filter.sortAriaLabel')">
+          @for (sort of sortKeys; track sort) {
+            <sn-list-option [value]="sort">{{ t('media.browse.sorts.' + sort) }}</sn-list-option>
+          }
+        </sn-select>
+        @let ascending = q.order === 'asc';
+        <button snButton type="button" variant="icon-text" color="secondary"
+          [icon]="ascending ? 'arrow_upward' : 'arrow_downward'"
+          [attr.aria-label]="t('media.browse.sortOrderAriaLabel', { order: ascending ? t('media.browse.ascending') : t('media.browse.descending') })"
+          (click)="toggleOrder()"></button>
+        <sn-select-button [value]="viewMode() === 2 ? 'list' : 'grid'" (valueChange)="setView($event)"
+          [attr.aria-label]="t('media.browse.viewAriaLabel')">
+          <button snSelectOption value="grid" [attr.aria-label]="t('media.browse.viewGridAriaLabel')">
+            <i class="ms ms-grid-view" aria-hidden="true"></i>
+          </button>
+          <button snSelectOption value="list" [attr.aria-label]="t('media.browse.viewListAriaLabel')">
+            <i class="ms ms-view-list" aria-hidden="true"></i>
+          </button>
+        </sn-select-button>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      @if (results.error()) {
+        <app-error-state (retry)="results.reload()"></app-error-state>
+      } @else if (!results.isLoading() && page && !page.results.length) {
+        <div class="flex flex-col items-center gap-2 py-16 text-center">
+          <i class="ms ms-search-off text-4xl text-fg-subtle" aria-hidden="true"></i>
+          <p class="mt-2 font-semibold text-fg">{{ t('media.browse.emptyTitle') }}</p>
+          <p class="text-sm text-fg-muted">{{ t('media.browse.emptyHint') }}</p>
+          @if (hasFilters()) {
+            <button snButton type="button" size="sm" class="mt-3" (click)="clearAll()">{{
+              t('media.browse.clearAll') }}</button>
+          }
+        </div>
+      } @else {
+        <app-media-list [mediaList]="listed()" [loading]="results.isLoading()" [loadingMore]="loadingMore()"
+          [viewMode]="viewMode()"></app-media-list>
+      }
+    </div>
+
+    @if (phone()) {
+      @if (canLoadMore() && !results.isLoading()) {
+        <button snButton type="button" color="secondary" class="mt-8 w-full" [disabled]="loadingMore()"
+          (click)="loadMore()">{{ t('media.browse.loadMore') }}</button>
+      }
+    } @else if (page && page.totalPages > 1) {
+      <sn-paginator class="mt-10 block" [page]="q.page - 1" [rows]="itemsPerPage" [totalRecords]="page.totalResults"
+        justify="center" [showReport]="false" [showRowsLabel]="false" [ariaLabel]="t('media.browse.pagesAriaLabel')"
+        [prevLabel]="t('media.browse.prevPage')" [nextLabel]="t('media.browse.nextPage')"
+        [firstLabel]="t('media.browse.firstPage')" [lastLabel]="t('media.browse.lastPage')"
+        [jumpLabel]="t('media.browse.jumpPage')" (pageChange)="onPageChange($event)">
+      </sn-paginator>
+    }
+  </div>
+</ng-container>

@@ -1,0 +1,115 @@
+<ng-container *transloco="let t; prefix: 'admin.users'">
+  @let list = page();
+  <div class="ml-4 flex flex-col gap-4 rounded-md bg-surface-2 p-4 max-md:mr-4">
+    <div>
+      <h1 class="font-medium">{{ t('title') }}</h1>
+    </div>
+
+    <div class="field-strong flex flex-wrap items-center gap-2">
+      <span class="relative flex w-full items-center md:w-80">
+        <i class="ms ms-search pointer-events-none absolute left-4 z-1 text-fg-muted" aria-hidden="true"></i>
+        <input snInputText class="w-full pl-12" type="search" size="sm" [placeholder]="t('search')"
+          [attr.aria-label]="t('search')" (input)="onSearch($any($event).target.value)">
+      </span>
+      <sn-select class="w-full sm:w-40" [value]="status()" [ariaLabel]="t('statusFilterAriaLabel')"
+        (valueChange)="setStatus($any($event))">
+        @for (option of statusOptions; track option) {
+          <sn-list-option [value]="option">{{ t('statuses.' + option) }}</sn-list-option>
+        }
+      </sn-select>
+      @if (canManageRoles()) {
+        <sn-select class="w-full sm:w-48" [value]="role()" [ariaLabel]="t('roleFilterAriaLabel')"
+          (valueChange)="setRole($any($event))">
+          <sn-list-option value="">{{ t('allRoles') }}</sn-list-option>
+          @for (item of roleList.hasValue() ? roleList.value() : []; track item._id) {
+            <sn-list-option [value]="item._id">{{ item.name }}</sn-list-option>
+          }
+        </sn-select>
+      }
+    </div>
+
+    @if (failed()) {
+      <app-error-state (retry)="load()"></app-error-state>
+    }
+    <div class="rounded-md bg-surface-1 p-4" [class.hidden]="failed()">
+      <sn-table #tableRef [caption]="t('tableCaption')" [loading]="loading()" [value]="list?.results || []"
+        [server]="true" [totalRecords]="list?.totalResults || 0" [(pageSize)]="rowsPerPage" [rowKey]="rowKey"
+        [hover]="true" [emptyMessage]="t('empty')" (load)="load($event)">
+        <sn-column field="username" [header]="t('user')" [sortable]="true" width="20rem">
+          <ng-template snCellDef let-user>
+            <div class="flex min-w-0 items-center gap-3">
+              <app-user-avatar class="size-10" [user]="user"></app-user-avatar>
+              <div class="min-w-0">
+                <a class="block truncate font-medium hover:underline" [routerLink]="['/users', user._id]">{{
+                  user.nickname || user.username }}</a>
+                <p class="truncate text-sm text-fg-muted">&#64;{{ user.username }}</p>
+                @if (user.email) {
+                  <p class="flex items-center gap-1 truncate text-sm text-fg-muted">
+                    <span class="truncate">{{ user.email }}</span>
+                    @if (user.verified) {
+                      <i class="ms ms-verified ms-fill ms-icon-xs text-sn-success" [snTooltip]="t('verified')"
+                        [attr.aria-label]="t('verified')" role="img"></i>
+                    } @else {
+                      <i class="ms ms-mail ms-icon-xs text-fg-subtle" [snTooltip]="t('unverified')"
+                        [attr.aria-label]="t('unverified')" role="img"></i>
+                    }
+                  </p>
+                }
+              </div>
+            </div>
+          </ng-template>
+        </sn-column>
+        <sn-column [header]="t('roles')" width="14rem">
+          <ng-template snCellDef let-user>
+            <div class="flex flex-wrap gap-1">
+              @for (item of user.roles; track item._id) {
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-2 py-0.5 text-xs">
+                  <span class="size-2 rounded-full bg-fg-subtle"
+                    [style.background-color]="item.color ? (item.color | hexColor) : null" aria-hidden="true"></span>{{
+                  item.name }}
+                </span>
+              } @empty {
+                <span class="text-sm text-fg-subtle">{{ t('noRoles') }}</span>
+              }
+            </div>
+          </ng-template>
+        </sn-column>
+        <sn-column field="createdAt" [header]="t('joined')" [sortable]="true" width="9rem">
+          <ng-template snCellDef let-user>
+            <span class="text-sm">{{ user.createdAt | dateAlt }}</span>
+          </ng-template>
+        </sn-column>
+        <sn-column field="lastActiveAt" [header]="t('lastActive')" [sortable]="true" width="9rem">
+          <ng-template snCellDef let-user>
+            <span class="text-sm" [snTooltip]="(user.lastActiveAt | dateAlt:'PPp') ?? ''">{{
+              (user.lastActiveAt | distanceDate) ?? t('never') }}</span>
+          </ng-template>
+        </sn-column>
+        <sn-column [header]="t('status')" width="7rem">
+          <ng-template snCellDef let-user>
+            @if (user.banned) {
+              <sn-tag severity="error" [value]="t('statuses.banned')"></sn-tag>
+            } @else {
+              <span class="text-sm text-fg-muted">{{ t('statuses.active') }}</span>
+            }
+          </ng-template>
+        </sn-column>
+        <sn-column type="actions">
+          <ng-template snCellDef let-user>
+            <div class="flex justify-end">
+              <button snButton type="button" icon="manage_accounts" variant="text" color="secondary" size="sm"
+                [attr.aria-label]="t('manageUserAriaLabel', { name: user.username })" (click)="manage(user)">{{
+                t('manage') }}</button>
+            </div>
+          </ng-template>
+        </sn-column>
+      </sn-table>
+      <sn-paginator [page]="tableRef.page()" [rows]="rowsPerPage" [rowsPerPageOptions]="[10, 25, 50]" [pageLinkSize]="5"
+        [totalRecords]="list?.totalResults || 0" (pageChange)="rowsPerPage = $event.rows; tableRef.paginate($event)">
+        <ng-template snPaginatorReport let-first="first" let-last="last" let-total="total">
+          {{ t('pageReport', { first, last, totalRecords: total }) }}
+        </ng-template>
+      </sn-paginator>
+    </div>
+  </div>
+</ng-container>

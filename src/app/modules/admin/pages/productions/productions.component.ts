@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { DialogService } from 'ashen-ui/dialog';
 import { Table as SnTable, TableColumn, TableCellDef, TableLoadEvent } from 'ashen-ui/table';
@@ -13,13 +13,16 @@ import { PaginateProductionsDto } from '../../../../core/dto/productions';
 import { CreateProductionComponent } from '../../dialogs/create-production';
 import { UpdateProductionComponent } from '../../dialogs/update-production';
 import { translocoEscape } from '../../../../core/utils';
+import { ErrorStateComponent } from '../../../../shared/components/error-state';
+import { withoutErrorToast } from '../../../../core/tokens';
 
 @Component({
   standalone: true,
   selector: 'app-productions',
   templateUrl: './productions.component.html',
   styleUrls: ['./productions.component.scss'],
-  imports: [TranslocoDirective, InputText, Button, SnTable, TableColumn, TableCellDef, Paginator, PaginatorReport],
+  imports: [ErrorStateComponent, TranslocoDirective, InputText, Button, SnTable, TableColumn, TableCellDef, Paginator,
+    PaginatorReport],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductionsComponent implements OnInit, OnDestroy {
@@ -31,8 +34,11 @@ export class ProductionsComponent implements OnInit, OnDestroy {
   lastLoadEvent?: TableLoadEvent;
   readonly rowKey = (item: any) => item?._id;
 
+  loadFailed = false;
+
   constructor(private ref: ChangeDetectorRef,
-    public dialogService: DialogService, private productionsService: ProductionsService, private translocoService: TranslocoService) { }
+    public dialogService: DialogService, private productionsService: ProductionsService,
+    private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.loadProductions();
@@ -53,9 +59,14 @@ export class ProductionsComponent implements OnInit, OnDestroy {
     }
     if (this.searchQuery) params.search = this.searchQuery;
     this.loadingProductionList = true;
-    this.productionsService.findPage(params).subscribe({
+    this.productionsService.findPage(params, withoutErrorToast()).subscribe({
       next: (productionList) => {
         this.productionList = productionList;
+        this.loadFailed = false;
+        this.ref.markForCheck();
+      },
+      error: () => {
+        this.loadFailed = true;
         this.ref.markForCheck();
       }
     }).add(() => this.loadingProductionList = false);

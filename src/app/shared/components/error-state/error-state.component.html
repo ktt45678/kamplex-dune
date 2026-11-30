@@ -1,0 +1,17 @@
+<ng-container *transloco="let t">
+  @if (variant() === 'not-found') {
+    <p class="font-display text-8xl font-bold tracking-tight text-fg-subtle" aria-hidden="true">404</p>
+    <h1 class="mt-3 font-display text-2xl font-bold text-fg">{{ t('errorState.notFoundTitle') }}</h1>
+    <p class="mt-1 max-w-md text-fg-muted">{{ t('errorState.notFoundHint') }}</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+      <a snButton shape="pill" icon="home" routerLink="/">{{ t('errorState.home') }}</a>
+      <a snButton shape="pill" color="secondary" icon="explore" routerLink="/browse">{{ t('errorState.browse') }}</a>
+    </div>
+  } @else {
+    <i class="ms ms-cloud-off ms-icon-2xl text-fg-subtle" aria-hidden="true"></i>
+    <p class="mt-3 font-semibold text-fg">{{ t('errorState.title') }}</p>
+    <p class="mt-1 max-w-md text-2sm text-fg-muted">{{ t('errorState.hint') }}</p>
+    <button snButton type="button" color="secondary" size="sm" icon="refresh" class="mt-4" (click)="onRetry()">{{
+      t('errorState.retry') }}</button>
+  }
+</ng-container>

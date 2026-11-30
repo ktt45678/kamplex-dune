@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 
 import { User, UserDetails } from '../../../core/models';
+import { UserPermission } from '../../../core/enums';
+import { hasGrantedPermission } from '../../../core/utils';
 
 @Injectable()
 export class PermissionPipeService {
@@ -17,9 +19,7 @@ export class PermissionPipeService {
     return false;
   }
 
-  isGranted(user: UserDetails, permission: number): boolean {
-    if (user.owner) return true;
-    if (!user.granted) return false;
-    return user.granted.includes(permission);
+  isGranted(user: UserDetails, ...permissions: UserPermission[]): boolean {
+    return hasGrantedPermission(user, ...permissions);
   }
 }

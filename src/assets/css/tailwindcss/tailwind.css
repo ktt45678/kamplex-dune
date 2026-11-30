@@ -4,80 +4,56 @@
 @source "../../../app";
 @source "../../../styles.scss";
 
+@theme inline {
+  --color-canvas: var(--sn-surface-canvas);
+  --color-surface-1: var(--kp-surface-1);
+  --color-surface-2: var(--kp-surface-2);
+  --color-surface-3: var(--kp-surface-3);
+  --color-surface-4: var(--kp-surface-4);
+  --color-fg: var(--sn-text);
+  --color-fg-muted: var(--sn-text-muted);
+  --color-fg-subtle: var(--sn-text-subtle);
+  --color-accent: var(--sn-color-primary-solid);
+  --color-accent-hover: var(--sn-color-primary-solid-hover);
+  --color-on-accent: var(--sn-text-on-primary);
+  --color-link: var(--kp-link);
+  --color-rating: var(--kp-rating);
+  --color-tint: var(--tint);
+  --color-tint-soft: color-mix(in oklab, var(--tint) 16%, var(--kp-surface-1));
+  --color-tint-text: color-mix(in oklab, var(--tint) 55%, #ffffff);
+  --color-tint-wash: color-mix(in oklab, var(--tint) 28%, var(--sn-surface-canvas));
+  --text-2xs: 0.6875rem;
+  --text-2sm: 0.8125rem;
+  --text-2sm--line-height: 1.25rem;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --font-sans: var(--sn-font-ui);
+  --font-display: var(--sn-font-display);
+  --spacing-gutter: var(--kp-gutter);
+  --spacing-header: var(--kp-header-h);
+  --spacing-tabbar: var(--kp-tabbar-h);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ease-kp: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-slide-in: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-slide-out: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
 @theme {
-  /* Additional breakpoints */
   --breakpoint-xs: 360px;
   --breakpoint-2xs: 460px;
   --breakpoint-2md: 1018px;
   --breakpoint-3xl: 1600px;
   --breakpoint-4xl: 2000px;
-
-  /* App colors */
-  --color-app-body: #111111;
-  --color-app-primary: #526ED3;
-  --color-app-backdrop: #212121;
-  --color-app-link: #58a6ff;
+  --shadow-focus-box: var(--kp-focus-ring);
   --color-invalid: var(--sn-color-invalid);
-  --color-neutral-620: #575757;
-  --color-neutral-625: #393939;
-  --color-neutral-650: #424242;
-  --color-neutral-675: #464646;
-  --color-neutral-725: #303030;
-  --color-admin-menu: #2b2b2b;
-  --color-neutral-850: #212121;
-  --color-neutral-875: #1e1e1e;
-  --color-neutral-925: #1c1c1c;
-
-  /* Shadows */
-  --shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.1);
-  --shadow-focus-box: 0 0 0 3px #A855F7;
-
-  /* Brightness */
-  --brightness-20: .2;
-  --brightness-25: .25;
-  --brightness-30: .3;
-  --brightness-35: .35;
-  --brightness-40: .4;
-
-  /* Spacing */
-  --spacing-1_75: 0.4rem;
-  --spacing-18: 4.5rem;
-  --spacing-34: 8.5rem;
-  --spacing-76: 19rem;
-  --spacing-30px: 30px;
-
-  /* Heights */
-  --height-screen-50: 50vh;
   --height-screen-75: 75vh;
-  --height-screen-80: 80vh;
-
-  /* Max widths */
-  --max-width-115px: 115px;
   --max-width-8xl: 90rem;
-
-  /* Line heights */
-  --leading-3_5: 14px;
-  --leading-5xl: 1.1;
-
-  /* Opacity */
-  --opacity-6: 0.06;
-
-  /* Z-index */
-  --z-1: 1;
-  --z-2: 2;
-  --z-3: 3;
-  --z-4: 4;
-  --z-5: 5;
-
-  /* Transition delays */
-  --delay-25: 25ms;
-  --delay-50: 50ms;
-
-  /* Font family */
-  --default-font-family: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --default-font-family: var(--sn-font-ui);
 }
 
-/* Custom variants */
 @custom-variant not-disabled (&:not(:disabled));
 
 @utility content-invisible {
@@ -85,12 +61,21 @@
   content: var(--tw-content);
 }
 
-@utility content-dot {
-  --tw-content: '\2022';
-  content: var(--tw-content);
-}
-
 @layer base {
+  :root {
+    --kp-gutter: 24px;
+    --kp-header-h: 60px;
+    --kp-tabbar-h: 64px;
+    --tint: #7a93dd;
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --kp-gutter: 16px;
+      --kp-header-h: 52px;
+    }
+  }
+
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
@@ -99,34 +84,43 @@
 
 @layer components {
   .divider {
-    @apply border-neutral-625 border-t px-5;
+    @apply border-white/10 border-t px-5;
   }
 
   .divider-2 {
-    @apply border-neutral-625 border-t px-10;
+    @apply border-white/10 border-t px-10;
   }
 
   .divider-y {
-    @apply border-neutral-625 border-l py-5;
+    @apply border-white/10 border-l py-5;
   }
 
-  .nav-item {
-    @apply text-white text-sm md:text-base font-medium text-center mx-2 p-2
-      before:absolute before:bottom-0 before:left-0 before:h-0.5 before:w-full
-      before:bg-transparent hover:before:bg-white focus-visible:shadow-focus-box
-      focus-visible:rounded-md before:transition-colors before:duration-200 relative;
+  .tab-item {
+    @apply flex flex-col items-center justify-center gap-1 text-2xs font-semibold text-fg-subtle aria-[current=page]:text-fg;
+  }
+
+  .tab-pill {
+    @apply grid h-8 w-14 place-items-center rounded-full transition-colors duration-160;
+  }
+
+  .kbd {
+    @apply inline-grid h-5 min-w-5 place-items-center rounded-xs bg-surface-4 px-1 font-sans text-2xs text-fg-muted;
+  }
+
+  .chip {
+    @apply inline-flex h-7 items-center rounded-sm px-2.5 text-xs font-semibold transition duration-160;
+  }
+
+  .nav-pill {
+    @apply inline-flex h-9 items-center rounded-full px-4 text-2sm font-semibold text-fg-muted transition-colors duration-160 hover:bg-surface-2 hover:text-fg;
   }
 
   .upload-file {
-    @apply border-neutral-500;
+    @apply border-white/20;
   }
 
   .upload-file-over {
-    @apply border-gray-400 text-gray-400;
-  }
-
-  .form-invalid.ng-invalid.ng-touched {
-    @apply border-red-600;
+    @apply border-fg-muted text-fg-muted;
   }
 }
 
@@ -155,33 +149,26 @@
   .aspect-h-1 { --tw-aspect-h: 1; }
   .aspect-h-3 { --tw-aspect-h: 3; }
   .aspect-h-9 { --tw-aspect-h: 9; }
+}
 
-  .vertical-tab-menu {
-    width: var(--menu-width);
-    height: calc(var(--content-height) - var(--menu-spacing-y) * 2);
-    margin-left: var(--menu-spacing-x);
-    margin-top: var(--menu-spacing-y);
-    margin-bottom: var(--menu-spacing-y);
-  }
+@utility vertical-tab-menu {
+  width: var(--menu-width);
+  height: calc(var(--content-height) - var(--menu-spacing-y) * 2);
+  margin-left: var(--menu-spacing-x);
+  margin-top: var(--menu-spacing-y);
+  margin-bottom: var(--menu-spacing-y);
+}
 
-  .vertical-tab-content {
-    height: var(--content-height);
-  }
+@utility vertical-tab-content {
+  height: var(--content-height);
+}
 
-  .vertical-tab-content-md {
-    width: calc(var(--content-width) - var(--menu-width) - var(--menu-spacing-x));
-  }
+@utility vertical-tab-content-md {
+  width: calc(var(--content-width) - var(--menu-width) - var(--menu-spacing-x));
+}
 
-  .vertical-tab-content-sm {
-    width: var(--content-width);
-  }
-
-  .absolute-center {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
+@utility vertical-tab-content-sm {
+  width: var(--content-width);
 }
 
 @utility dropdown-cols-2 {
@@ -198,4 +185,306 @@
   & > * {
     width: 25%;
   }
+}
+
+@utility kp-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: var(--kp-gutter);
+}
+
+@utility eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: --theme(--color-tint-text);
+}
+
+@utility display-title {
+  font-family: var(--sn-font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  /* Line height for Vietnamese capitals */
+  @apply leading-[1.35];
+  text-wrap: balance;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility field-strong {
+  --sn-input-bg: var(--kp-surface-1);
+  --sn-input-placeholder: var(--sn-text-muted);
+}
+
+@utility dot-sep {
+  & > * + *::before {
+    content: '\00b7';
+    margin-inline: 0.45em;
+    color: var(--sn-text-subtle);
+  }
+}
+
+@utility grid-cols-rank {
+  grid-template-columns: 28px 48px minmax(0, 1fr);
+}
+
+@utility grid-cols-home {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+@utility grid-cols-title {
+  grid-template-columns: 104px minmax(0, 1fr);
+  @variant md {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  @variant lg {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+}
+
+@utility grid-cols-facts {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+@utility grid-cols-episode {
+  grid-template-columns: 128px minmax(0, 1fr);
+  @variant sm {
+    grid-template-columns: 208px minmax(0, 1fr);
+  }
+}
+
+@utility scroll-mt-title {
+  scroll-margin-top: calc(var(--kp-header-h) + 4.5rem);
+}
+
+@utility grid-cols-episode-compact {
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+}
+
+@utility grid-cols-watch {
+  grid-template-columns: minmax(0, 1fr) 24rem;
+}
+
+@utility grid-rows-watch {
+  grid-template-rows: auto 1fr;
+}
+
+@utility grid-cols-watch-info {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+}
+
+@utility grid-cols-playlist {
+  grid-template-columns: 22rem minmax(0, 1fr);
+}
+
+@utility top-playlist {
+  top: calc(var(--kp-header-h) + 1.5rem);
+}
+
+@utility max-h-episodes {
+  max-height: min(70vh, 36rem);
+}
+
+@utility grid-cols-row-poster {
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+
+@utility grid-cols-row-list {
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  @container (width >= 48rem) {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 6.5rem 7.5rem;
+  }
+  @container (width >= 60rem) {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 6.5rem 7.5rem 8rem;
+  }
+}
+
+@utility grid-cols-search {
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+}
+
+@utility max-h-dialog {
+  max-height: min(60vh, 32rem);
+}
+
+@utility bg-genre-tile {
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--tint) 45%, var(--kp-surface-1)), var(--kp-surface-1) 75%);
+}
+
+/* Frosted glass over artwork. It dims what is behind it, so white text stays above 5:1 even on a pure white image.
+   Colored text does not reach that on bright images, so keep the text white and put color in an icon or dot */
+@utility glass-chip {
+  background-color: rgb(0 0 0 / 0.2);
+  backdrop-filter: blur(16px) saturate(1.5) brightness(0.55);
+}
+
+@utility glass-btn {
+  background-color: rgb(0 0 0 / 0.2);
+  box-shadow: none;
+  backdrop-filter: blur(16px) saturate(1.5) brightness(0.55);
+  &:hover {
+    /* Darker on hover, a lighter fill would lower the contrast */
+    background-color: rgb(0 0 0 / 0.32);
+    box-shadow: none;
+  }
+}
+
+/* Lighter glass for places where the artwork behind is already under a dark overlay, like the title page hero.
+   It does not dim, so do not use it over raw artwork */
+@utility glass-soft {
+  background-color: rgb(255 255 255 / 0.12);
+  box-shadow: none;
+  backdrop-filter: blur(16px) saturate(1.5);
+  &:is(button, a):hover {
+    background-color: rgb(255 255 255 / 0.2);
+    box-shadow: none;
+  }
+}
+
+/* Unlayered on purpose: layered styles that set box-shadow or outline (glass, raised buttons, Ashen UI rings) must not hide it */
+:is(a, button, [tabindex]:not([tabindex='-1'])):not(.focus-ring-inside):focus-visible {
+  outline: none;
+  box-shadow: var(--kp-focus-ring);
+}
+
+@utility focus-ring-inside {
+  position: relative;
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 2px var(--kp-focus), inset 0 0 0 4px var(--sn-surface-canvas);
+  }
+}
+
+@utility grid-cards-poster {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @variant sm {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  }
+}
+
+@utility grid-cards-genre {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @variant sm {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
+@utility grid-cards-resume {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+@utility grid-cards-update {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+@utility grid-cards-playlist {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @variant sm {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+
+@utility grid-cards-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @variant sm {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+@utility grid-cols-soon {
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+}
+
+@utility grid-cols-schedule {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  @variant sm {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+}
+
+@utility grid-cols-season {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  @variant sm {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+}
+
+@utility bg-tint-fade {
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--tint) 14%, transparent), transparent 75%);
+}
+
+@utility bg-tint-glow {
+  background-image: radial-gradient(ellipse 90% 100% at 15% 0%, --theme(--color-tint-wash), transparent 70%);
+}
+
+@utility grid-cols-profile { grid-template-columns: minmax(0, 1fr) 18rem; }
+@utility grid-cols-settings { grid-template-columns: 13rem minmax(0, 1fr); }
+@utility bottom-dock {
+  bottom: calc(var(--kp-tabbar-h) + env(safe-area-inset-bottom) + 0.75rem);
+  @variant md {
+    bottom: 1.5rem;
+  }
+}
+@utility grid-cols-history {
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  @variant md {
+    grid-template-columns: 10rem minmax(0, 1fr) auto;
+  }
+}
+
+@layer base {
+  /* Thumbhash placeholders are tiny, without this they tile across the frame */
+  img {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@utility min-h-tall {
+  min-height: min(78vh, 680px);
+}
+
+@utility object-upper {
+  object-position: 50% 25%;
+}
+
+@utility z-overlay {
+  z-index: 101;
+}
+
+@utility z-overlay-raised {
+  z-index: 111;
 }

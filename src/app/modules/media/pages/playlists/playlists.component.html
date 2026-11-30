@@ -1,137 +1,201 @@
-<div class="max-w-8xl mx-auto my-8">
-  <ng-container *transloco="let t">
-    <div class="mx-4 my-1">
-      <div class="bg-neutral-725 relative p-4 rounded-md overflow-hidden">
-        @if (loadingPlaylist) {
-          <div class="text-white relative z-2">
-            <app-skeleton styleClass="rounded" width="40%" height="1.75rem"></app-skeleton>
-            <app-skeleton styleClass="mt-2 rounded" width="60%" height="1rem"></app-skeleton>
-            <div class="flex items-center mt-2">
-              <app-skeleton styleClass="rounded-full" width="2.5rem" height="2.5rem"></app-skeleton>
-              <app-skeleton styleClass="ml-2 rounded" width="8rem" height="1rem"></app-skeleton>
-            </div>
-          </div>
-        } @else {
-          @if (playlist) {
-            @if (playlist.thumbnailMedia && playlist.thumbnailMedia.thumbnailBackdropUrl) {
-              <div aria-label="Media backdrop"
-                class="absolute bg-cover bg-no-repeat bg-center brightness-40 blur-xl -inset-8 z-1"
-                [lazyLoad]="playlist.thumbnailMedia.thumbnailBackdropUrl"
-                [ngStyle]="{ 'background-color':
-                playlist.thumbnailMedia.backdropColor ? (playlist.thumbnailMedia.backdropColor | rgbColor) : 'transparent' }">
-              </div>
+<ng-container *transloco="let t">
+  @if (playlist(); as playlist) {
+    <div class="relative isolate" [style.--tint]="tint()">
+      <div class="absolute inset-x-0 top-0 -z-1 h-96 bg-linear-to-b from-tint-soft to-transparent" aria-hidden="true">
+      </div>
+      <div class="kp-container grid gap-8 pb-16 pt-6 md:pt-10 lg:grid-cols-playlist lg:gap-10">
+        <aside class="min-w-0 lg:sticky lg:top-playlist lg:self-start">
+          <a class="group relative block aspect-video overflow-hidden rounded-lg bg-surface-2 shadow-float"
+            [routerLink]="firstPlayable() ? ['/watch', firstPlayable()!._id] : null"
+            [queryParams]="{ list: playlist._id }" [attr.aria-label]="t('media.playlists.playAriaLabel')">
+            @if (thumbnail(); as image) {
+              <img class="size-full object-cover" [appImageSrc]="image" sizes="(min-width: 1024px) 400px, 100vw"
+                priority alt="" errorImage="assets/images/media-backdrop-error-md.png">
+            } @else {
+              <img class="size-full object-cover" src="assets/images/media-backdrop-md.png" loading="lazy" alt="">
             }
-            <div class="text-white relative z-2">
-              <p class="text-base md:text-3xl font-bold">{{ playlist.name }}</p>
-              @if (playlist.description) {
-                <p class="text-sm md:text-base mt-2">{{
-                playlist.description }}</p>
+            @if (firstPlayable()) {
+              <span class="absolute inset-0 grid place-items-center bg-black/35 text-white opacity-0 transition
+                duration-160 ease-kp group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+                <i class="ms ms-play-arrow ms-fill ms-icon-2xl"></i>
+              </span>
+            }
+          </a>
+
+          <h1 class="mt-5 line-clamp-3 display-title text-2xl text-fg md:text-3xl">{{ playlist.name }}</h1>
+          <p class="mt-2 flex flex-wrap items-center dot-sep text-sm text-fg-muted">
+            <a class="hover:text-fg hover:underline" [routerLink]="['/users', playlist.author._id]">{{
+              playlist.author.nickname || playlist.author.username }}</a>
+            <span>{{ t('media.playlists.itemCount', { count: playlist.itemCount }) }}</span>
+            <span class="inline-flex items-center gap-1">
+              @switch (playlist.visibility) {
+                @case (MediaVisibility.UNLISTED) {
+                  <i class="ms ms-link ms-icon-xs" aria-hidden="true"></i>{{ t('media.visibility.unlisted') }}
+                }
+                @case (MediaVisibility.PRIVATE) {
+                  <i class="ms ms-lock ms-icon-xs" aria-hidden="true"></i>{{ t('media.visibility.private') }}
+                }
+                @default {
+                  <i class="ms ms-public ms-icon-xs" aria-hidden="true"></i>{{ t('media.visibility.public') }}
+                }
               }
-              <div class="flex items-center mt-2">
-                <div class="w-10">
-                  <div class="aspect-w-1 aspect-h-1 rounded-full *:rounded-full overflow-hidden shrink-0">
-                    @if (playlist.author.smallAvatarUrl) {
-                      <img class="object-cover" [lazyLoad]="playlist.author.smallAvatarUrl"
-                        [defaultImage]="playlist.author.avatarPlaceholder | thumbhashUrl"
-                        [alt]="playlist.author.username">
-                    } @else {
-                      <span class="ms ms-account-circle ms-opsz-lg text-4xl leading-9"></span>
-                    }
+            </span>
+          </p>
+          @if (playlist.description) {
+            <p class="mt-3 text-2sm text-fg-muted">{{ playlist.description }}</p>
+          }
+
+          <div class="mt-5 flex flex-wrap items-center gap-2">
+            @if (firstPlayable(); as media) {
+              <a snButton shape="pill" icon="play_arrow" class="w-full" [routerLink]="['/watch', media._id]"
+                [queryParams]="{ list: playlist._id }">{{ t('media.playlists.playAll') }}</a>
+            }
+            <button type="button" snButton color="secondary" icon="playlist_add" iconOnly shape="pill"
+              (click)="addAllToPlaylist(playlist)" [attr.aria-label]="t('media.playlists.addAllToPlaylists')"
+              [snTooltip]="t('media.playlists.addAllToPlaylists')"></button>
+            @if (canEdit()) {
+              <button type="button" snButton color="secondary" icon="settings" iconOnly shape="pill"
+                (click)="openSettings(playlist)" [attr.aria-label]="t('media.playlists.settings')"
+                [snTooltip]="t('media.playlists.settings')"></button>
+              <button type="button" snButton color="secondary" icon="delete" iconOnly shape="pill"
+                (click)="confirmDelete(playlist)" [attr.aria-label]="t('media.playlists.delete')"
+                [snTooltip]="t('media.playlists.delete')"></button>
+            }
+          </div>
+        </aside>
+
+        <div class="min-w-0" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!list.hasNextPage()"
+          (scrolled)="list.loadMore()">
+          @if (list.loading()) {
+            <div class="flex flex-col gap-1" aria-hidden="true">
+              @for (row of skeletonRows; track row) {
+                <div class="flex items-center gap-3 px-2 py-3">
+                  <div class="size-6 animate-pulse rounded-xs bg-surface-1"></div>
+                  <div class="flex-1 space-y-2">
+                    <div class="h-4 w-1/2 animate-pulse rounded-xs bg-surface-1"></div>
+                    <div class="h-3 w-1/3 animate-pulse rounded-xs bg-surface-1"></div>
                   </div>
                 </div>
-                <p class="text-sm md:text-base font-medium ml-2">{{
-                playlist.author.nickname || playlist.author.username }}</p>
-              </div>
+              }
+            </div>
+          } @else if (list.error() && !list.items().length) {
+            <app-error-state (retry)="list.reload()"></app-error-state>
+          } @else if (list.isEmpty()) {
+            <div class="py-16 text-center">
+              <i class="ms ms-playlist-play ms-icon-2xl text-fg-subtle" aria-hidden="true"></i>
+              <p class="mt-2 font-semibold text-fg">{{ t('media.playlists.empty') }}</p>
+              @if (canEdit()) {
+                <p class="mt-1 text-2sm text-fg-subtle">{{ t('media.playlists.emptyHint') }}</p>
+              }
             </div>
           } @else {
-            <p class="text-gray-400 text-base italic">{{ t('media.playlists.noPlaylist') }}</p>
-          }
-        }
-      </div>
-      <div class="mt-4">
-        @if (loadingPlaylistItems) {
-          <ul class="overflow-hidden rounded-md list-none">
-            @for (s of skeletonArray.slice(0, 8); track $index) {
-              <li class="bg-neutral-875 block p-1">
-                <div class="flex">
-                  <app-skeleton styleClass="rounded-md" width="5rem" height="7.5rem"></app-skeleton>
-                  <div class="mx-2 flex-1 self-center">
-                    <app-skeleton styleClass="rounded" width="60%" height="1.25rem"></app-skeleton>
-                  </div>
-                </div>
-              </li>
-            }
-          </ul>
-        } @else {
-          @if (playlistItems && playlistItems.results.length) {
-            <ul class="overflow-hidden rounded-md list-none">
-              @for (item of playlistItems.results; track item._id; let itemIndex = $index) {
-                <li class="bg-neutral-875 hover:bg-neutral-800 transition-colors duration-200 block p-1">
-                  @if (item.media && (item.media | isTypeOf:'string') === false) {
-                    <div class="group flex">
-                      <a #thumbnailLink [routerLink]="['/watch', item.media._id]"
-                        class="block w-20 focus-visible:shadow-focus-box">
-                        <div class="aspect-w-2 aspect-h-3 *:rounded-md">
-                          @if (item.media.thumbnailPosterUrl) {
-                            <img class="object-cover" [lazyLoad]="item.media.thumbnailPosterUrl"
-                              [defaultImage]="item.media.posterPlaceholder | thumbhashUrl" [alt]="item.media.title"
-                              errorImage="assets/images/media-poster-md.png">
-                          } @else {
-                            <img class="object-cover" src="assets/images/media-poster-md.png" loading="lazy"
-                              [alt]="item.media.title">
+            <ol class="playlist-rows flex flex-col gap-0.5" cdkDropList cdkDropListLockAxis="y"
+              [cdkDropListDisabled]="!canEdit()" (cdkDropListDropped)="drop($event)">
+              @for (item of list.items(); track item._id; let index = $index; let first = $first; let last = $last) {
+                <li class="group flex items-center gap-1 rounded-md transition-colors duration-160 hover:bg-surface-1"
+                  cdkDrag cdkDragPreviewContainer="parent">
+                  @if (canEdit()) {
+                    <span class="grid w-7 shrink-0 cursor-grab touch-none place-items-center self-stretch text-fg-subtle
+                      active:cursor-grabbing" cdkDragHandle [snTooltip]="t('media.playlists.dragToReorder')"
+                      aria-hidden="true">
+                      <i class="ms ms-drag-indicator"></i>
+                    </span>
+                  }
+                  <span class="w-7 shrink-0 text-center text-2sm tabular-nums text-fg-subtle">{{ index + 1 }}</span>
+                  @if (item.media; as media) {
+                    @let isMovie = media.type === MediaType.MOVIE;
+                    <a class="min-w-0 flex-1 px-2 py-3" [routerLink]="['/watch', media._id]"
+                      [queryParams]="{ list: playlist._id }">
+                      <span class="block truncate font-semibold text-fg transition-colors group-hover:text-tint-text">{{
+                        media.title }}</span>
+                      <span class="mt-0.5 flex flex-wrap items-center dot-sep text-xs text-fg-subtle">
+                        <span>{{ isMovie ? t('media.mediaTypes.movie') : t('media.mediaTypes.tvShow') }}</span>
+                        @if (media.releaseDate.year) {
+                          <span>{{ media.releaseDate.year }}</span>
+                        }
+                        @if (isMovie) {
+                          @if (media.runtime) {
+                            <span>{{ media.runtime * 1000 | time:{ format: ['hours', 'minutes'], display: 'short' } }}</span>
                           }
-                        </div>
-                      </a>
-                      <div class="text-white mx-2 flex-1 cursor-pointer" (click)="thumbnailLink.click()">
-                        <a [routerLink]="['/watch', item.media._id]"
-                          class="block text-xs sm:text-sm md:text-lg font-bold line-clamp-2 focus-visible:shadow-focus-box">{{
-                            item.media.title }}</a>
-                      </div>
-                      <div class="ml-auto mr-4 self-center">
-                        <button snButton icon="more_vert" class="focus-visible:shadow-focus-box! group-hover:visible"
-                          [appMenuTriggerFor]="playlistItemMenu" [class.invisible]="activeMenuItem !== item"
-                          #playlistMenuTrigger="appMenuTriggerFor" (cdkMenuOpened)="activeMenuItem = item"
-                          (cdkMenuClosed)="activeMenuItem = null" shape="pill" color="secondary" size="sm"
-                          variant="icon-filled">
-                        </button>
-                        <ng-template #playlistItemMenu>
-                          <div appMenu>
-                            <button appMenuItem (click)="showAddToPlaylistDialog(item.media)">
-                              <i class="ms ms-playlist-add"></i>
-                              <span>{{ t('media.playlists.addToPlaylist') }}</span>
-                            </button>
-                            <button appMenuItem (click)="removeFromPlaylist(itemIndex)">
-                              <i class="ms ms-delete"></i>
-                              <span>{{ t('media.playlists.removeFromPlaylist') }}</span>
-                            </button>
-                          </div>
-                        </ng-template>
-                      </div>
-                    </div>
+                        } @else if (media.tv.pEpisodeCount) {
+                          <span>{{ t('cards.episodes', { count: media.tv.pEpisodeCount }) }}</span>
+                        }
+                      </span>
+                    </a>
                   } @else {
-                    <div class="group flex">
-                      <div class="w-20">
-                        <div class="aspect-w-2 aspect-h-3">
-                          <img class="object-cover rounded-md" src="assets/images/media-poster-error-md.png"
-                            loading="lazy" alt="Media unavailable">
-                        </div>
-                      </div>
-                      <p class="text-gray-400 text-xs sm:text-sm md:text-lg font-bold mx-2">
-                        {{ t('media.playlists.playlistItemUnavailable') }}</p>
-                      <div class="ml-auto mr-4 self-center *:hidden focus:*:inline-flex group-hover:*:inline-flex">
-                        <button snButton icon="delete" class="focus-visible:shadow-focus-box!"
-                          (click)="removeFromPlaylist(itemIndex)" shape="pill" color="secondary" size="sm"
-                          variant="icon-filled">
-                        </button>
-                      </div>
+                    <div class="min-w-0 flex-1 px-2 py-3">
+                      <p class="font-semibold text-fg-muted">{{ t('media.playlists.playlistItemUnavailable') }}</p>
+                      <p class="mt-0.5 text-xs text-fg-subtle">{{ t('media.playlists.unavailableHint') }}</p>
                     </div>
+                  }
+                  @if (item.media || canEdit()) {
+                    <button type="button" snButton variant="icon-text" color="secondary" size="sm" shape="pill"
+                      icon="more_vert"
+                      class="mr-1 shrink-0 group-hover:visible group-focus-within:visible pointer-coarse:visible"
+                      [class.invisible]="activeMenuItem() !== item" [appMenuTriggerFor]="itemMenu"
+                      (cdkMenuOpened)="activeMenuItem.set(item)" (cdkMenuClosed)="activeMenuItem.set(null)"
+                      [attr.aria-label]="t('media.playlists.moreActionsAriaLabel', { title: item.media?.title ?? t('media.playlists.playlistItemUnavailable') })">
+                    </button>
+                    <ng-template #itemMenu>
+                      <div appMenu>
+                        @if (item.media; as media) {
+                          <a appMenuItem [routerLink]="['/details', media._id]">
+                            <i class="ms ms-info"></i>
+                            <span>{{ t('media.watch.aboutTitle') }}</span>
+                          </a>
+                          <button appMenuItem (click)="addToPlaylist(media)">
+                            <i class="ms ms-playlist-add"></i>
+                            <span>{{ t('media.playlists.addToPlaylist') }}</span>
+                          </button>
+                        }
+                        @if (canEdit()) {
+                          @if (!first) {
+                            <button appMenuItem (click)="move(index, index - 1)">
+                              <i class="ms ms-arrow-upward"></i>
+                              <span>{{ t('media.playlists.moveUp') }}</span>
+                            </button>
+                          }
+                          @if (!last) {
+                            <button appMenuItem (click)="move(index, index + 1)">
+                              <i class="ms ms-arrow-downward"></i>
+                              <span>{{ t('media.playlists.moveDown') }}</span>
+                            </button>
+                          }
+                          <button appMenuItem (click)="remove(item)">
+                            <i class="ms ms-delete"></i>
+                            <span>{{ t('media.playlists.removeFromPlaylist') }}</span>
+                          </button>
+                        }
+                      </div>
+                    </ng-template>
                   }
                 </li>
               }
-            </ul>
+            </ol>
+            @if (list.loadingMore()) {
+              <div class="mt-3 h-8 animate-pulse rounded-md bg-surface-1" aria-hidden="true"></div>
+            }
           }
+        </div>
+      </div>
+    </div>
+  } @else if (loading()) {
+    <div class="kp-container grid gap-8 pt-10 lg:grid-cols-playlist lg:gap-10" aria-hidden="true">
+      <div>
+        <div class="aspect-video animate-pulse rounded-lg bg-surface-1"></div>
+        <div class="mt-5 h-8 w-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+        <div class="mt-3 h-4 w-1/2 animate-pulse rounded-sm bg-surface-1"></div>
+      </div>
+      <div class="space-y-4">
+        @for (row of skeletonRows; track row) {
+          <div class="h-11 animate-pulse rounded-md bg-surface-1"></div>
         }
       </div>
     </div>
-  </ng-container>
-</div>
+  } @else if (failed()) {
+    <div class="grid min-h-screen place-items-center pt-header">
+      <app-error-state [variant]="notFound() ? 'not-found' : 'error'"
+        (retry)="playlistResource.reload()"></app-error-state>
+    </div>
+  }
+</ng-container>

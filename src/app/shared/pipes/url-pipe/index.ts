@@ -1,1 +1,1 @@
-export * from './url-pipe';
+export * from './safe-url/safe-url.pipe';

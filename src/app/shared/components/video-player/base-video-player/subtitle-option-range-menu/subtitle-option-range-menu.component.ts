@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } fro
 import { FormsModule } from '@angular/forms';
 import { Slider } from 'ashen-ui/slider';
 
-import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/slide-menu-item-button';
+import { SlideMenuItemButton } from '../../../slide-menu';
 
 @Component({
   selector: 'app-subtitle-option-range-menu',

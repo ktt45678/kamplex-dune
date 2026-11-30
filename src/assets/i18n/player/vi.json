@@ -1,1 +1,83 @@
-{}
+{
+  "menu": {
+    "autoNext": "Tự động phát tập tiếp",
+    "speed": "Tốc độ phát",
+    "audio": "Âm thanh",
+    "quality": "Chất lượng",
+    "subtitle": "Phụ đề",
+    "options": "Tùy chọn",
+    "back": "Quay lại"
+  },
+  "audioOptions": {
+    "maxVolume": "Âm lượng tối đa",
+    "maxVolumeDescription": "Thay đổi chỉnh âm lượng tối đa, chỉ có trên trình duyệt được hỗ trợ",
+    "preferedAudioOptions": "Định dạng âm thanh ưu tiên",
+    "codec": "Codec",
+    "codecDescription": "Chọn codec âm thanh mặc định",
+    "audioChannels": "Kênh âm thanh",
+    "audioChannelsDescription": "Chọn kênh âm thanh mặc định"
+  },
+  "audioCodecOptions": {
+    "off": "Tắt",
+    "auto": "Tự động",
+    "aac": "AAC",
+    "opus": "Opus"
+  },
+  "audioChannelOptions": {
+    "off": "Tắt",
+    "auto": "Tự động",
+    "stereo": "Stereo",
+    "surround": "Âm thanh vòm"
+  },
+  "speed": {
+    "normal": "Bình thường"
+  },
+  "subtitles": {
+    "off": "Tắt"
+  },
+  "subtitleOptions": {
+    "title": "Tùy chọn phụ đề",
+    "fontSize": "Cỡ chữ",
+    "fontFamily": "Phông chữ",
+    "fontWeight": "Độ đậm chữ",
+    "textColor": "Màu chữ",
+    "textAlpha": "Độ mờ chữ",
+    "textEdge": "Viền chữ",
+    "bgColor": "Màu nền",
+    "bgAlpha": "Độ mờ nền",
+    "winColor": "Màu khung",
+    "winAlpha": "Độ mờ khung"
+  },
+  "subtitleColorOptions": {
+    "default": "Mặc định",
+    "black": "Đen",
+    "green": "Xanh lá",
+    "yellow": "Vàng",
+    "red": "Đỏ",
+    "gray": "Xám",
+    "white": "Trắng",
+    "custom": "Tùy chỉnh"
+  },
+  "qualities": {
+    "auto": "Tự động"
+  },
+  "display": {
+    "seekSeconds": "giây"
+  },
+  "aria": {
+    "loading": "Đang tải",
+    "controls": "Điều khiển trình phát",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "fillScreen": "Lấp đầy màn hình",
+    "fullWindow": "Toàn cửa sổ",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
+    "next": "Tập tiếp theo",
+    "previous": "Tập trước",
+    "subtitles": "Phụ đề",
+    "settings": "Cài đặt"
+  }
+}

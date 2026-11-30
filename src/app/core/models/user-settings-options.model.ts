@@ -1,3 +1,7 @@
+export interface HomeOptions {
+  hideContinueWatching: boolean;
+}
+
 export interface MediaPlayerOptions {
   muted?: boolean;
   volume?: number;

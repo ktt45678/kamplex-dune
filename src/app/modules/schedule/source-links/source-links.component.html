@@ -1,0 +1,17 @@
+<ng-container *transloco="let t">
+  @for (link of links(); track link.site) {
+    <a class="inline-flex h-5 items-center gap-1 rounded-full px-1.5 text-xs font-semibold text-tint-text
+      transition-colors duration-160 hover:bg-tint-soft" [style.--tint]="sites[link.site].color" [href]="link.url"
+      target="_blank" rel="noopener noreferrer"
+      [attr.aria-label]="t('home.schedule.openOnAriaLabel', { site: sites[link.site].name })">
+      <span class="flex text-tint">
+        @switch (link.site) {
+          @case ('anilist') { <app-anilist-icon></app-anilist-icon> }
+          @case ('tmdb') { <app-tmdb-icon></app-tmdb-icon> }
+          @case ('tvmaze') { <app-tvmaze-icon></app-tvmaze-icon> }
+        }
+      </span>
+      <span class="max-sm:hidden">{{ sites[link.site].name }}</span>
+    </a>
+  }
+</ng-container>

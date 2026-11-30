@@ -13,3 +13,7 @@ export * from './subtitle-style-helper';
 export * from './thumbhash';
 export * from './time-helper';
 export * from './transloco-escape';
+export * from './local-player-settings';
+export * from './season-helper';
+export * from './watch-resume';
+export * from './permission-helper';

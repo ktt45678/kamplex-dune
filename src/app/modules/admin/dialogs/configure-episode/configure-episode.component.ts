@@ -16,7 +16,6 @@ import { InputNumber, InputNumberStepper } from 'ashen-ui/input-number';
 import { Button } from 'ashen-ui/button';
 import { take, takeUntil } from 'rxjs';
 import { cloneDeep } from 'lodash-es';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
 
 import { DropdownOptionDto, UpdateTVEpisodeDto } from '../../../../core/dto/media';
 import { DestroyService, ItemDataService, MediaService, QueueUploadService } from '../../../../core/services';
@@ -25,17 +24,14 @@ import { MediaDetails, MediaStream, MediaSubtitle, TVEpisodeDetails } from '../.
 import { AddSubtitleForm, ShortDateForm } from '../../../../core/interfaces/forms';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
 import { FileUploadComponent } from '../../../../shared/components/file-upload';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { VideoPlayerComponent } from '../../../../shared/components/video-player/video-player.component';
-import { PanelToastDirective } from '../../../../shared/components/vertical-tab/panel-toast.directive';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { VideoPlayerComponent } from '../../../../shared/components/video-player';
+import { PanelToastDirective, TabPanelDirective, VerticalTabComponent } from '../../../../shared/components/vertical-tab';
+import { InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
-import { TabPanelDirective } from '../../../../shared/components/vertical-tab/tab-panel.directive';
-import { VerticalTabComponent } from '../../../../shared/components/vertical-tab/vertical-tab.component';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 import { AddSubtitleComponent } from '../add-subtitle';
+import { StillPickerComponent } from '../../components/still-picker';
 import { ImageEditorComponent } from '../../../../shared/dialogs/image-editor';
 import { AppErrorCode, MediaPStatus, MediaSourceStatus } from '../../../../core/enums';
 import { dataURItoBlob, translocoEscape, detectFormChange, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
@@ -59,7 +55,11 @@ interface UpdateEpisodeForm {
   selector: 'app-configure-episode',
   templateUrl: './configure-episode.component.html',
   styleUrls: ['./configure-episode.component.scss'],
-  imports: [TranslocoDirective, Button, VerticalTabComponent, TabPanelDirective, ReactiveFormsModule, FormHandlerDirective, InputGroup, InputNumber, InputNumberStepper, DisabledControlDirective, InvalidControlDirective, FormField, FormFieldError, InputMask, InputText, LazyLoadImageModule, Textarea, Select, ListOption, RadioGroup, Radio, PanelToastDirective, FileUploadComponent, TableStyle, NgTemplateOutlet, VideoPlayerComponent, ProgressSpinner, FirstErrorKeyPipe, ThumbhashUrlPipe],
+  imports: [StillPickerComponent, TranslocoDirective, Button, VerticalTabComponent, TabPanelDirective,
+    ReactiveFormsModule, FormHandlerDirective, InputGroup, InputNumber, InputNumberStepper, DisabledControlDirective,
+    InvalidControlDirective, FormField, FormFieldError, InputMask, InputText, ImageSrcDirective, Textarea, Select,
+    ListOption, RadioGroup, Radio, PanelToastDirective, FileUploadComponent, TableStyle, NgTemplateOutlet,
+    VideoPlayerComponent, ProgressSpinner, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -93,7 +93,7 @@ export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
   languages: DropdownOptionDto[] = [];
 
   private dialogRef = inject(SnDialogRef);
-  private data = inject<{ media: MediaDetails; episode: TVEpisodeDetails }>(SN_DIALOG_DATA);
+  readonly data = inject<{ media: MediaDetails; episode: TVEpisodeDetails }>(SN_DIALOG_DATA);
 
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
     private dialogService: DialogService, private mediaService: MediaService,
@@ -102,12 +102,19 @@ export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
     const lang = this.translocoService.getActiveLang();
     this.addSubtitleForm = new FormGroup<AddSubtitleForm>({
       language: new FormControl(lang, Validators.required),
-      file: new FormControl(null, [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
+      file: new FormControl(null,
+        [Validators.required, maxFileSize(UPLOAD_SUBTITLE_SIZE), fileExtension(UPLOAD_SUBTITLE_EXT)])
     }, { updateOn: 'change' });
     this.updateEpisodeForm = new FormGroup<UpdateEpisodeForm>({
-      episodeNumber: new FormControl(1, { nonNullable: true, validators: [Validators.required, Validators.min(0), Validators.max(10000)] }),
+      episodeNumber: new FormControl(1, {
+        nonNullable: true,
+        validators: [Validators.required, Validators.min(0), Validators.max(10000)]
+      }),
       name: new FormControl('', { nonNullable: true, validators: Validators.maxLength(500) }),
-      overview: new FormControl('', { nonNullable: true, validators: [Validators.minLength(10), Validators.maxLength(2000)] }),
+      overview: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.minLength(10), Validators.maxLength(2000)]
+      }),
       runtime: new FormControl(null, [Validators.required, Validators.min(0), Validators.max(10000)]),
       airDate: new FormGroup<ShortDateForm>({
         day: new FormControl(null),
@@ -146,6 +153,15 @@ export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
     });
   }
 
+  refreshStill(): void {
+    this.isUpdated = true;
+    this.mediaService.findOneTVEpisode(this.data.media._id, this.data.episode._id).subscribe(episode => {
+      const { stillUrl, thumbnailStillUrl, still } = episode;
+      this.episode = { ...this.episode!, stillUrl, thumbnailStillUrl, still };
+      this.ref.markForCheck();
+    });
+  }
+
   onUpdateEpisodeFormSubmit(): void {
     if (this.updateEpisodeForm.invalid) return;
     const mediaId = this.data.media._id;
@@ -165,21 +181,22 @@ export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
       },
       visibility: formValue.visibility
     };
-    this.mediaService.updateTVEpisode(mediaId, episodeId, updateTVEpisodeDto).pipe(takeUntil(this.destroyService)).subscribe({
-      next: (episode) => {
-        this.episode = episode;
-        this.updateEpisodeInitValue = cloneDeep(this.updateEpisodeForm.value);
-        detectFormChange(this.updateEpisodeForm, this.updateEpisodeInitValue, () => {
-          this.updateEpisodeFormChanged = false;
-        }, () => {
-          this.updateEpisodeFormChanged = true;
-        }).pipe(takeUntil(this.destroyService)).subscribe();
-        this.isUpdated = true;
-      }
-    }).add(() => {
-      this.updateEpisodeForm.enable({ emitEvent: false });
-      this.ref.markForCheck();
-    });
+    this.mediaService.updateTVEpisode(mediaId, episodeId,
+      updateTVEpisodeDto).pipe(takeUntil(this.destroyService)).subscribe({
+        next: (episode) => {
+          this.episode = episode;
+          this.updateEpisodeInitValue = cloneDeep(this.updateEpisodeForm.value);
+          detectFormChange(this.updateEpisodeForm, this.updateEpisodeInitValue, () => {
+            this.updateEpisodeFormChanged = false;
+          }, () => {
+            this.updateEpisodeFormChanged = true;
+          }).pipe(takeUntil(this.destroyService)).subscribe();
+          this.isUpdated = true;
+        }
+      }).add(() => {
+        this.updateEpisodeForm.enable({ emitEvent: false });
+        this.ref.markForCheck();
+      });
   }
 
   onUpdateEpisodeFormReset(): void {
@@ -257,8 +274,7 @@ export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
         next: () => {
           if (!this.episode) return;
           this.episode = {
-            ...this.episode, stillUrl: undefined, thumbnailStillUrl: undefined, smallStillUrl: undefined, fullStillUrl: undefined,
-            stillColor: undefined, stillPlaceholder: undefined
+            ...this.episode, stillUrl: undefined, thumbnailStillUrl: undefined, still: undefined
           };
           this.isUpdated = true;
         },
@@ -349,7 +365,8 @@ export class ConfigureEpisodeComponent implements OnInit, AfterViewInit {
   uploadSource(file: File): void {
     const mediaId = this.data.media._id;
     const episodeId = this.data.episode._id;
-    this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file, `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
+    this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file,
+      `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
     this.isUploadingSource = true;
     this.ref.markForCheck();
   }

@@ -1,0 +1,314 @@
+<ng-container *transloco="let t; prefix: 'admin.serverSettings'">
+  @let data = settingValue();
+  <div class="ml-4 flex flex-col gap-4 rounded-md bg-surface-2 p-4 max-md:mr-4">
+    <div>
+      <h1 class="font-medium">{{ t('title') }}</h1>
+    </div>
+
+    @if (setting.error()) {
+      <app-error-state (retry)="setting.reload()"></app-error-state>
+    } @else if (!data) {
+      <div class="grid place-items-center py-16">
+        <sn-progress-spinner [size]="32" [ariaLabel]="t('loadingAriaLabel')"></sn-progress-spinner>
+      </div>
+    } @else {
+      <nav snTabNav scrollable [attr.aria-label]="t('sectionsAriaLabel')">
+        @for (item of tabs; track item) {
+          <a snTabLink [routerLink]="[]" [queryParams]="{ tab: item }" [active]="tab() === item" replaceUrl>
+            <i class="ms ms-icon-sm" [class]="'ms-' + tabIcons[item]" aria-hidden="true"></i>{{ t('tabs.' + item) }}
+          </a>
+        }
+      </nav>
+      @switch (tab()) {
+        @case ('encoding') {
+          <ng-container *ngTemplateOutlet="encoding"></ng-container>
+        }
+        @case ('storages') {
+          <ng-container *ngTemplateOutlet="storagesTab"></ng-container>
+        }
+        @case ('ownership') {
+          <ng-container *ngTemplateOutlet="ownership"></ng-container>
+        }
+      }
+
+      <ng-template #encoding>
+        <form class="mt-4 rounded-md bg-surface-1 p-6" [formGroup]="encodingForm" (ngSubmit)="saveEncoding()"
+          aria-labelledby="settings-encoding">
+          <h2 id="settings-encoding" class="font-medium">{{ t('encodingTitle') }}</h2>
+
+          <fieldset class="mt-6" formGroupName="codecs">
+            <legend class="mb-2 text-sm font-medium">{{ t('codecs') }}</legend>
+            <div class="flex flex-wrap gap-x-6 gap-y-2">
+              @for (codec of codecs; track codec.bit) {
+                <sn-checkbox [formControlName]="codec.label">{{ codec.label }}</sn-checkbox>
+              }
+            </div>
+          </fieldset>
+
+          <div class="mt-6 grid gap-6 md:grid-cols-2">
+            @for (list of qualityLists; track list) {
+              <div>
+                <label class="mb-2 block text-sm font-medium" [for]="'quality-' + list">{{ t(list) }}</label>
+                <sn-input-tags class="w-full" [id]="'quality-' + list" [value]="qualityTags[list]()"
+                  (valueChange)="setQualities(list, $event)" [placeholder]="t('qualityPlaceholder')"></sn-input-tags>
+              </div>
+            }
+          </div>
+          @if (rejectedQuality(); as rejected) {
+            <p class="mt-2 text-sm text-sn-error" role="alert">{{ t('qualityRejected', { value: rejected }) }}</p>
+          }
+
+          <!-- min-w-0 because a fieldset is as wide as its content by default, the table scrolls inside instead -->
+          <fieldset class="mt-8 min-w-0">
+            <legend class="text-sm font-medium">{{ t('perQuality') }}</legend>
+            <p class="mb-3 max-w-prose text-sm text-fg-subtle">{{ t('perQualityHint') }}</p>
+            <div class="relative overflow-x-auto" formArrayName="rows">
+              <table class="w-full min-w-176 text-left text-sm">
+                <thead class="text-xs text-fg-muted">
+                  <tr>
+                    <th class="py-2 pr-3 font-medium" scope="col">{{ t('quality') }}</th>
+                    <th class="py-2 pr-3 font-medium" scope="col">
+                      <span [snTooltip]="t('crfHint')">{{ t('crf') }}</span>
+                    </th>
+                    <th class="py-2 pr-3 font-medium" scope="col">
+                      <span [snTooltip]="t('crfHint')">{{ t('h265Crf') }}</span>
+                    </th>
+                    <th class="py-2 pr-3 font-medium" scope="col">
+                      <span [snTooltip]="t('cqHint')">{{ t('cq') }}</span>
+                    </th>
+                    <th class="py-2 pr-3 font-medium" scope="col">{{ t('maxrate') }}</th>
+                    <th class="py-2 pr-3 font-medium" scope="col">{{ t('bufsize') }}</th>
+                    <th class="py-2 pr-3 font-medium" scope="col">
+                      <span [snTooltip]="t('useLowerRateHint')">{{ t('useLowerRate') }}</span>
+                    </th>
+                    <th class="py-2 font-medium" scope="col">
+                      <span class="sr-only">{{ t('actions') }}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of encodingForm.controls.rows.controls; track row; let i = $index) {
+                    <tr class="border-t border-white/5" [formGroupName]="i">
+                      <th class="py-2 pr-3 font-medium tabular-nums" scope="row">{{ row.controls.quality.value }}p</th>
+                      @for (field of ['crf', 'h265Crf', 'cq', 'maxrate', 'bufsize']; track field) {
+                        <td class="py-2 pr-3">
+                          <input snInputText type="number" size="sm" class="w-24 tabular-nums" min="0"
+                            [formControlName]="field"
+                            [attr.aria-label]="t('fieldForAriaLabel', { field: t(field), quality: row.controls.quality.value })">
+                        </td>
+                      }
+                      <td class="py-2 pr-3">
+                        <sn-checkbox formControlName="useLowerRate"
+                          [attr.aria-label]="t('fieldForAriaLabel', { field: t('useLowerRate'), quality: row.controls.quality.value })"></sn-checkbox>
+                      </td>
+                      <td class="py-2 text-right">
+                        <button snButton type="button" icon="delete" variant="text" color="secondary" size="sm"
+                          shape="pill" iconOnly [snTooltip]="t('removeRow')"
+                          [attr.aria-label]="t('removeRowForAriaLabel', { quality: row.controls.quality.value })"
+                          (click)="removeRow(i)"></button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="8" class="py-6 text-center text-fg-muted">{{ t('noRows') }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (freeQualities().length) {
+              <sn-select #rowAdder class="mt-3 w-full sm:w-56" [placeholder]="t('addRow')" [ariaLabel]="t('addRow')"
+                (valueChange)="addRow($event); rowAdder.value.set(null)">
+                @for (quality of freeQualities(); track quality) {
+                  <sn-list-option [value]="quality">{{ quality }}p</sn-list-option>
+                }
+              </sn-select>
+            }
+            @if (encodingForm.controls.rows.invalid) {
+              <p class="mt-2 text-sm text-sn-error" role="alert">{{ t('rowsInvalid') }}</p>
+            }
+          </fieldset>
+
+          <fieldset class="mt-8" formGroupName="params">
+            <legend class="mb-3 text-sm font-medium">{{ t('params') }}</legend>
+            <div class="grid gap-x-6 gap-y-4 lg:grid-cols-2">
+              @for (key of paramKeys; track key) {
+                <div>
+                  <label class="mb-1 block text-sm" [for]="'param-' + key">{{ t('paramNames.' + key) }}</label>
+                  <input snInputText type="text" size="sm" class="w-full font-mono text-xs" spellcheck="false"
+                    autocomplete="off" [id]="'param-' + key" [formControlName]="key" [placeholder]="t('notSet')">
+                </div>
+              }
+            </div>
+          </fieldset>
+
+          <div class="mt-8 flex justify-end">
+            <button snButton type="submit" icon="save" [loading]="savingEncoding()"
+              [disabled]="encodingForm.invalid || encodingForm.pristine">{{ t('save') }}</button>
+          </div>
+        </form>
+      </ng-template>
+
+      <ng-template #storagesTab>
+        <section class="mt-4 rounded-md bg-surface-1 p-6" aria-labelledby="settings-accounts">
+          <div class="flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div class="min-w-0 grow basis-72">
+              <h2 id="settings-accounts" class="font-medium">{{ t('accountsTitle') }}</h2>
+            </div>
+            <button snButton type="button" icon="add" size="sm" class="max-sm:w-full" (click)="editStorage()">{{
+              t('addStorage') }}</button>
+          </div>
+          @if (storages.error()) {
+            <app-error-state (retry)="storages.reload()"></app-error-state>
+          } @else if (!storages.hasValue()) {
+            <div class="grid place-items-center py-10">
+              <sn-progress-spinner [size]="24" [ariaLabel]="t('loadingAriaLabel')"></sn-progress-spinner>
+            </div>
+          } @else {
+            <ul class="mt-4 flex flex-col gap-1">
+              @for (storage of storageRows(); track storage._id) {
+                <li class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface-2 p-3">
+                  <i class="ms ms-dns grid size-10 shrink-0 place-items-center rounded-md bg-surface-3 text-fg-muted"
+                    aria-hidden="true"></i>
+                  <div class="min-w-0 grow basis-56">
+                    <p class="flex items-center gap-2 font-medium">
+                      <span class="truncate">{{ storage.name }}</span>
+                      <span class="chip h-5 shrink-0 bg-surface-3 px-1.5 text-2xs text-fg-muted">{{
+                        storageKinds[storage.kind] ?? storage.kind }}</span>
+                    </p>
+                    <p class="mt-0.5 truncate font-mono text-xs text-fg-subtle">{{
+                      storage.publicUrl || storage.folderName }}</p>
+                  </div>
+                  <span class="shrink-0 text-sm text-fg-muted tabular-nums">{{
+                    t('files', { count: storage.totalFiles ?? 0 }) }}</span>
+                  <div class="flex shrink-0 items-center gap-1">
+                    <button snButton type="button" icon="edit" variant="icon-filled" color="success" size="sm"
+                      shape="pill" [disabled]="!storage.editable"
+                      [snTooltip]="storage.editable ?t('editStorage') : t('notEditable')"
+                      [attr.aria-label]="t('editStorageNamedAriaLabel', { name: storage.name })"
+                      (click)="editStorage(storage)"></button>
+                    <button snButton type="button" icon="delete" variant="icon-filled" color="error" size="sm"
+                      shape="pill" [disabled]="!!storage.totalFiles || !!deletingStorage()"
+                      [loading]="deletingStorage() === storage._id"
+                      [snTooltip]="storage.totalFiles ? t('hasFiles') : t('deleteStorage')"
+                      [attr.aria-label]="t('deleteStorageNamedAriaLabel', { name: storage.name })"
+                      (click)="deleteStorage(storage)"></button>
+                  </div>
+                </li>
+              } @empty {
+                <li class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                  <i class="ms ms-cloud ms-icon-lg text-fg-subtle" aria-hidden="true"></i>
+                  <p class="font-medium">{{ t('noAccounts') }}</p>
+                  <p class="max-w-sm text-sm text-fg-muted">{{ t('noAccountsHint') }}</p>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <form class="mt-4 rounded-md bg-surface-1 p-6" [formGroup]="storageForm" (ngSubmit)="saveStorages()"
+          aria-labelledby="settings-storages">
+          <h2 id="settings-storages" class="font-medium">{{ t('storagesTitle') }}</h2>
+          <div class="mt-6 grid gap-6 lg:grid-cols-2">
+            @for (field of [{ key: 'source', label: 'sourceStorages' }, { key: 'linked', label: 'linkedStorages' }]; track field.key) {
+              <div class="min-w-0">
+                <p class="mb-2 text-sm font-medium" [id]="'storage-' + field.key">{{ t(field.label) }}</p>
+                <app-ordered-picker [formControlName]="field.key" [options]="storageOptions()"
+                  [addLabel]="t('addToList')" [emptyText]="t('noStorages')"
+                  [ariaLabel]="t(field.label)"></app-ordered-picker>
+              </div>
+            }
+          </div>
+          <div class="mt-6 flex justify-end">
+            <button snButton type="submit" icon="save" [loading]="savingStorages()" [disabled]="storageForm.pristine">{{
+              t('save') }}</button>
+          </div>
+        </form>
+      </ng-template>
+
+      <ng-template #ownership>
+        <section class="mt-4 rounded-md bg-surface-1 p-6" aria-labelledby="settings-owner">
+          <h2 id="settings-owner" class="font-medium">{{ t('ownerTitle') }}</h2>
+          <div class="mt-4 flex items-center gap-3">
+            <app-user-avatar class="size-12" [user]="data.owner" labelClass="text-lg font-semibold"></app-user-avatar>
+            <div class="min-w-0">
+              <p class="truncate font-medium">{{ data.owner.nickname || data.owner.username }}
+                <span class="font-normal text-fg-muted">&#64;{{ data.owner.username }}</span>
+              </p>
+              <p class="text-sm text-fg-subtle">{{ t('ownerSince', { date: data.owner.createdAt | dateAlt }) }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-4 rounded-md bg-surface-1 p-6 ring-1 ring-sn-error/40 ring-inset"
+          aria-labelledby="settings-danger">
+          <div class="flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div class="min-w-0 grow basis-72">
+              <h2 id="settings-danger" class="flex items-center gap-2 font-medium text-sn-error">
+                <i class="ms ms-warning ms-icon-sm" aria-hidden="true"></i>{{ t('dangerTitle') }}
+              </h2>
+              <p class="mt-1 max-w-prose text-sm text-fg-muted">{{ t('transferHint') }}</p>
+            </div>
+            @if (!transferOpen()) {
+              <button snButton type="button" color="error" variant="outlined" size="sm" icon="swap_horiz"
+                class="max-sm:w-full" aria-controls="settings-transfer-panel" [attr.aria-expanded]="false"
+                (click)="openTransfer()">{{ t('transfer') }}</button>
+            }
+          </div>
+
+          @if (transferOpen()) {
+            <div id="settings-transfer-panel" class="mt-6 flex max-w-xl flex-col gap-5 border-t border-white/5 pt-6">
+              <div>
+                <p class="mb-1.5 text-sm font-medium">
+                  <span class="text-fg-subtle">1.</span> {{ t('stepPick') }}</p>
+                @if (newOwner(); as owner) {
+                  <div class="flex items-center gap-3 rounded-md bg-surface-2 p-3">
+                    <app-user-avatar class="size-10" [user]="owner"></app-user-avatar>
+                    <p class="min-w-0 grow truncate font-medium">{{ owner.nickname || owner.username }}
+                      <span class="font-normal text-fg-muted">&#64;{{ owner.username }}</span>
+                    </p>
+                    <button snButton type="button" variant="text" color="secondary" size="sm"
+                      [disabled]="transferring()" (click)="pickNewOwner(null)">{{ t('change') }}</button>
+                  </div>
+                } @else {
+                  <app-user-picker id="settings-transfer" [exclude]="[data.owner._id]"
+                    [placeholder]="t('transferPlaceholder')" (picked)="pickNewOwner($event)"></app-user-picker>
+                }
+              </div>
+
+              @if (newOwner(); as owner) {
+                <form class="flex flex-col gap-5" [formGroup]="transferForm" (ngSubmit)="transferOwnership()">
+                  <div>
+                    <p class="mb-1.5 text-sm font-medium">
+                      <span class="text-fg-subtle">2.</span> {{ t('stepUnderstand') }}</p>
+                    <sn-checkbox formControlName="understood" class="rounded-md bg-sn-error/10 p-3 text-sm">{{
+                      t('understand') }}</sn-checkbox>
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-sm font-medium" for="settings-transfer-confirm">
+                      <span class="text-fg-subtle">3.</span> {{ t('stepType', { username: owner.username }) }}
+                    </label>
+                    <input snInputText formControlName="username" id="settings-transfer-confirm"
+                      class="w-full font-mono" type="text" autocomplete="off" spellcheck="false"
+                      [placeholder]="owner.username">
+                  </div>
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <button snButton type="button" variant="text" color="secondary" size="sm"
+                      [disabled]="transferring()" (click)="cancelTransfer()">{{ t('cancel') }}</button>
+                    <button snButton type="submit" color="error" size="sm" icon="swap_horiz" [loading]="transferring()"
+                      [disabled]="!transferReady()">{{ t('transferTo', { name: owner.username }) }}</button>
+                  </div>
+                </form>
+              } @else {
+                <div class="flex justify-end">
+                  <button snButton type="button" variant="text" color="secondary" size="sm"
+                    (click)="cancelTransfer()">{{ t('cancel') }}</button>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </ng-template>
+    }
+  </div>
+</ng-container>

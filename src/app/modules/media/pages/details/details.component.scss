@@ -1,0 +1,27 @@
+.title-hero {
+  --hero-base: color-mix(in oklab, var(--tint, var(--sn-surface-canvas)) 16%, var(--sn-surface-canvas));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 7rem;
+  padding-bottom: 2rem;
+  background: var(--hero-base);
+
+  @media (min-width: 768px) {
+    padding-bottom: 2.5rem;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, var(--sn-surface-canvas) 0%, color-mix(in oklab, var(--hero-base) 80%, transparent) 45%, transparent 85%);
+
+    @media (min-width: 768px) {
+      background:
+        linear-gradient(to right, var(--hero-base) 0%, color-mix(in oklab, var(--hero-base) 78%, transparent) 32%, transparent 72%),
+        linear-gradient(to top, var(--sn-surface-canvas) 0%, color-mix(in oklab, var(--sn-surface-canvas) 55%, transparent) 30%, transparent 60%);
+    }
+  }
+}

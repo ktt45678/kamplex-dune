@@ -1,0 +1,8 @@
+<ng-container *transloco="let t">
+  @let f = format();
+  <span class="inline-flex h-5 items-center gap-1 rounded-xs border px-1.5 text-2xs font-semibold whitespace-nowrap"
+    [class]="f === 'movie' ? 'border-white/24 text-fg' : 'border-white/12 text-fg-muted'"
+    [snTooltip]="hint() ? t('home.schedule.formats.hints.' + f) : ''">
+    <i class="ms ms-icon-xs" [class]="'ms-' + icon()" aria-hidden="true"></i>{{ t('home.schedule.formats.' + f) }}
+  </span>
+</ng-container>

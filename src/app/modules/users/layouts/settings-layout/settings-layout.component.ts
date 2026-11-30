@@ -1,33 +1,32 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TabLink, TabNav } from 'ashen-ui/tab-nav';
-import { BreakpointObserver } from '@angular/cdk/layout';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntil } from 'rxjs';
 
-import { DestroyService } from '../../../../core/services';
-import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
+import { AuthService } from '../../../../core/services';
 
 @Component({
   standalone: true,
   selector: 'app-settings-layout',
   templateUrl: './settings-layout.component.html',
   styleUrls: ['./settings-layout.component.scss'],
-  imports: [TranslocoDirective, RouterLink, RouterLinkActive, RouterOutlet, TabNav, TabLink, MenuDirective, MenuItemDirective],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  imports: [TranslocoDirective, RouterLink, RouterLinkActive, RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SettingsLayoutComponent implements OnInit {
-  mobileMenu: boolean = false;
+export class SettingsLayoutComponent {
+  private readonly accountPaths = ['account', 'profile', 'privacy', 'connections'];
 
-  constructor(private ref: ChangeDetectorRef,
-    private breakpointObserver: BreakpointObserver, private destroyService: DestroyService) { }
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
-  ngOnInit(): void {
-    this.breakpointObserver.observe('(min-width: 768px)').pipe(takeUntil(this.destroyService)).subscribe(state => {
-      this.mobileMenu = !state.matches;
-      this.ref.markForCheck();
+  readonly currentUser = toSignal(this.authService.currentUser$, { initialValue: this.authService.currentUser });
+
+  constructor() {
+    effect(() => {
+      if (this.currentUser()) return;
+      const child = this.router.url.split(/[?#]/)[0].split('/')[3];
+      if (this.accountPaths.includes(child))
+        this.router.navigate(['/users/settings'], { replaceUrl: true });
     });
   }
 }

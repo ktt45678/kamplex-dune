@@ -20,12 +20,9 @@ import { AddSubtitleComponent } from '../add-subtitle';
 import { StepperComponent } from '../../../../shared/components/stepper';
 import { FileUploadComponent } from '../../../../shared/components/file-upload';
 import { ImageEditorComponent } from '../../../../shared/dialogs/image-editor';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { AutofocusDirective } from '../../../../shared/directives/form-directive/autofocus/autofocus.directive';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { AutofocusDirective, InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 import { AddTVEpisodeDto, DropdownOptionDto, UpdateTVEpisodeDto } from '../../../../core/dto/media';
 import { MediaDetails, MediaSubtitle, ShortDate, TVEpisode, TVEpisodeDetails } from '../../../../core/models';
 import { DestroyService, ItemDataService, MediaService, QueueUploadService } from '../../../../core/services';
@@ -35,8 +32,8 @@ import { AppErrorCode } from '../../../../core/enums';
 import { ExtStreamSelected } from '../../../../core/interfaces/events';
 import { dataURItoBlob, detectFormChange, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
 import {
-  IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_STILL_ASPECT_HEIGHT, UPLOAD_STILL_ASPECT_WIDTH, UPLOAD_STILL_MIN_HEIGHT,
-  UPLOAD_STILL_MIN_WIDTH, UPLOAD_STILL_SIZE, UPLOAD_SUBTITLE_SIZE
+  IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_STILL_ASPECT_HEIGHT, UPLOAD_STILL_ASPECT_WIDTH,
+  UPLOAD_STILL_MIN_HEIGHT, UPLOAD_STILL_MIN_WIDTH, UPLOAD_STILL_SIZE, UPLOAD_SUBTITLE_SIZE
 } from '../../../../../environments/config';
 
 interface CreateEpisodeForm {
@@ -55,7 +52,10 @@ interface UpdateEpisodeForm extends CreateEpisodeForm { }
   selector: 'app-create-episode',
   templateUrl: './create-episode.component.html',
   styleUrls: ['./create-episode.component.scss'],
-  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, InputGroup, InputNumber, InputNumberStepper, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, FormField, FormFieldError, InputMask, InputText, Textarea, Select, ListOption, RadioGroup, Radio, Button, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, InputGroup,
+    InputNumber, InputNumberStepper, DisabledControlDirective, AutofocusDirective, InvalidControlDirective, FormField,
+    FormFieldError, InputMask, InputText, Textarea, Select, ListOption, RadioGroup, Radio, Button, FileUploadComponent,
+    CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -87,14 +87,20 @@ export class CreateEpisodeComponent implements OnInit {
   private data = inject<{ media: MediaDetails; episodes: TVEpisode[] }>(SN_DIALOG_DATA);
 
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef,
-    private dialogService: DialogService, private renderer: Renderer2, private translocoService: TranslocoService, private mediaService: MediaService,
-    private queueUploadService: QueueUploadService, private itemDataService: ItemDataService,
-    private destroyService: DestroyService) {
+    private dialogService: DialogService, private renderer: Renderer2, private translocoService: TranslocoService,
+    private mediaService: MediaService, private queueUploadService: QueueUploadService,
+    private itemDataService: ItemDataService, private destroyService: DestroyService) {
     // Create episode form
     this.createEpisodeForm = new FormGroup<CreateEpisodeForm>({
-      episodeNumber: new FormControl(1, { nonNullable: true, validators: [Validators.required, Validators.min(0), Validators.max(10000)] }),
+      episodeNumber: new FormControl(1, {
+        nonNullable: true,
+        validators: [Validators.required, Validators.min(0), Validators.max(10000)]
+      }),
       name: new FormControl('', { nonNullable: true, validators: Validators.maxLength(500) }),
-      overview: new FormControl('', { nonNullable: true, validators: [Validators.minLength(10), Validators.maxLength(2000)] }),
+      overview: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.minLength(10), Validators.maxLength(2000)]
+      }),
       runtime: new FormControl(null, [Validators.required, Validators.min(0), Validators.max(10000)]),
       airDate: new FormGroup<ShortDateForm>({
         day: new FormControl(null),
@@ -105,9 +111,15 @@ export class CreateEpisodeComponent implements OnInit {
     }, { updateOn: 'change' });
     // Update episode form
     this.updateEpisodeForm = new FormGroup<UpdateEpisodeForm>({
-      episodeNumber: new FormControl(1, { nonNullable: true, validators: [Validators.required, Validators.min(0), Validators.max(10000)] }),
+      episodeNumber: new FormControl(1, {
+        nonNullable: true,
+        validators: [Validators.required, Validators.min(0), Validators.max(10000)]
+      }),
       name: new FormControl('', { nonNullable: true, validators: Validators.maxLength(500) }),
-      overview: new FormControl('', { nonNullable: true, validators: [Validators.minLength(10), Validators.maxLength(2000)] }),
+      overview: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.minLength(10), Validators.maxLength(2000)]
+      }),
       runtime: new FormControl(null, [Validators.required, Validators.min(0), Validators.max(10000)]),
       airDate: new FormGroup<ShortDateForm>({
         day: new FormControl(null),
@@ -136,7 +148,8 @@ export class CreateEpisodeComponent implements OnInit {
     let newEpisodeNumber;
     let newEpisodeRuntime;
     if (episodes?.length) {
-      const lastEpisode = episodes.reduce((prev: any, current: any) => (prev.epNumber > current.epNumber) ? prev : current);
+      const lastEpisode = episodes.reduce((prev: any,
+        current: any) => (prev.epNumber > current.epNumber) ? prev : current);
       const lastAirDate = new Date(lastEpisode.airDate.year, lastEpisode.airDate.month - 1, lastEpisode.airDate.day);
       const newAirDate_ = addDays(lastAirDate, 7);
       newAirDate = { day: newAirDate_.getDate(), month: newAirDate_.getMonth() + 1, year: newAirDate_.getFullYear() };
@@ -235,17 +248,18 @@ export class CreateEpisodeComponent implements OnInit {
       },
       visibility: formValue.visibility
     });
-    this.mediaService.updateTVEpisode(mediaId, this.episode._id, updateTVEpisodeDto).pipe(takeUntil(this.destroyService)).subscribe({
-      next: (episode) => {
-        this.episode = episode;
-        this.updateEpisodeInitValue = cloneDeep(this.updateEpisodeForm.value);
-        this.detectUpdateEpisodeFormChange();
-        this.ref.markForCheck();
-        this.stepper?.next();
-      }
-    }).add(() => {
-      this.updateEpisodeForm.enable({ emitEvent: false });
-    });
+    this.mediaService.updateTVEpisode(mediaId, this.episode._id, updateTVEpisodeDto)
+      .pipe(takeUntil(this.destroyService)).subscribe({
+        next: (episode) => {
+          this.episode = episode;
+          this.updateEpisodeInitValue = cloneDeep(this.updateEpisodeForm.value);
+          this.detectUpdateEpisodeFormChange();
+          this.ref.markForCheck();
+          this.stepper?.next();
+        }
+      }).add(() => {
+        this.updateEpisodeForm.enable({ emitEvent: false });
+      });
   }
 
   onUpdateEpisodeFormReset(): void {
@@ -308,7 +322,8 @@ export class CreateEpisodeComponent implements OnInit {
     if (!this.episode) return;
     const mediaId = this.data.media._id;
     const episodeId = this.episode._id;
-    this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file, `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
+    this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file,
+      `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
     this.isUploadingSource = true;
     this.ref.markForCheck();
   }

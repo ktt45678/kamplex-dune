@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center mb-4">
+  <h3 class="text-fg text-2xl font-bold text-center mb-4">
     {{ t('admin.addMediaSource.formHeader') }}
   </h3>
   <form #addSourceFormElement="ngForm" [formGroup]="addSourceForm" formHandler (ngSubmit)="onAddSourceFormSubmit()">
@@ -10,8 +10,8 @@
       firstErrorKey:'addMediaSource':'file' }}</small>
     <div class="flex mt-4">
       <div class="ml-auto">
-        <button snButton type="button" (click)="onAddSourceFormCancel()" variant="text" color="secondary"
-          size="sm">{{ t('admin.addMediaSubtitle.cancel') }}</button>
+        <button snButton type="button" (click)="onAddSourceFormCancel()" variant="text" color="secondary">{{
+          t('admin.addMediaSubtitle.cancel') }}</button>
       </div>
     </div>
   </form>

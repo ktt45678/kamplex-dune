@@ -9,11 +9,9 @@ import { DestroyService, QueueUploadService } from '../../../../core/services';
 import { fileExtension, maxFileSize } from '../../../../core/validators';
 import { MediaType } from '../../../../core/enums';
 import { MediaDetails, TVEpisodeDetails } from '../../../../core/models';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FileUploadComponent } from '../../../../shared/components/file-upload/file-upload.component';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
+import { InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
+import { FileUploadComponent } from '../../../../shared/components/file-upload';
 import { UPLOAD_MEDIA_SOURCE_EXT, UPLOAD_MEDIA_SOURCE_MAX_SIZE } from '../../../../../environments/config';
 
 interface AddSourceForm {
@@ -25,7 +23,8 @@ interface AddSourceForm {
   selector: 'app-add-source',
   templateUrl: './add-source.component.html',
   styleUrls: ['./add-source.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, FileUploadComponent, DisabledControlDirective, InvalidControlDirective, Button, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, FileUploadComponent,
+    DisabledControlDirective, InvalidControlDirective, Button, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DestroyService]
 })
@@ -58,11 +57,13 @@ export class AddSourceComponent implements OnInit {
     const mediaId = this.data.media._id;
     const mediaType = this.data.media.type;
     if (mediaType === MediaType.MOVIE) {
-      this.queueUploadService.addToQueue(mediaId, file, `media/${mediaId}/movie/source`, `media/${mediaId}/movie/source/:id`);
+      this.queueUploadService.addToQueue(mediaId, file, `media/${mediaId}/movie/source`,
+        `media/${mediaId}/movie/source/:id`);
       return;
     }
     const episodeId = this.data.episode!._id;
-    this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file, `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
+    this.queueUploadService.addToQueue(`${mediaId}:${episodeId}`, file,
+      `media/${mediaId}/tv/episodes/${episodeId}/source`, `media/${mediaId}/tv/episodes/${episodeId}/source/:id`);
   }
 
   onAddSourceFormSubmit(): void {

@@ -15,13 +15,13 @@
     [disabled]="!loadedImage">
   </sn-slider>
   <div class="flex mt-4">
-    <button snButton type="button" [disabled]="!loadedImage" (click)="onSkip()" variant="text" color="secondary"
-      size="sm">{{ t('common.imageEditor.skip') }}</button>
+    <button snButton type="button" [disabled]="!loadedImage" (click)="onSkip()" variant="text" color="secondary">{{
+      t('common.imageEditor.skip') }}</button>
     <div class="ml-auto">
-      <button snButton type="button" (click)="onCancel()" variant="text" color="secondary"
-        size="sm">{{ t('common.imageEditor.cancel') }}</button>
-      <button snButton type="button" class="ml-1" [disabled]="!loadedImage" (click)="onConfirm()"
-        size="sm">{{ t('common.imageEditor.confirm') }}</button>
+      <button snButton type="button" (click)="onCancel()" variant="text" color="secondary">{{
+        t('common.imageEditor.cancel') }}</button>
+      <button snButton type="button" class="ml-1" [disabled]="!loadedImage" (click)="onConfirm()">{{
+        t('common.imageEditor.confirm') }}</button>
     </div>
   </div>
 </ng-container>

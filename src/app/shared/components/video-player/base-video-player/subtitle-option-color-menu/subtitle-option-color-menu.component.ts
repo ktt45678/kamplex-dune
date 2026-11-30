@@ -3,7 +3,7 @@ import { NgStyle } from '@angular/common';
 import { TranslocoTranslateFn } from '@jsverse/transloco';
 
 import { ColorPickerData } from '../../../../../core/interfaces/options';
-import { SlideMenuItemButton } from '../../../slide-menu/slide-menu-item-button/slide-menu-item-button';
+import { SlideMenuItemButton } from '../../../slide-menu';
 
 @Component({
   selector: 'app-subtitle-option-color-menu',

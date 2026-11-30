@@ -110,6 +110,16 @@ media-player {
   user-select: none;
 }
 
+/* Videos cropped to their picture are not 16:9. The frame stays 16:9 and the picture is centered in it */
+media-player:not([data-full-window], [data-fullscreen]) {
+  aspect-ratio: 16 / 9;
+  background-color: black;
+
+  video {
+    height: 100%;
+  }
+}
+
 media-player:not([controls]) > media-provider video {
   pointer-events: auto;
 }

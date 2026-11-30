@@ -1,0 +1,6 @@
+@if (user().avatar) {
+  <img class="size-full object-cover" [appImageSrc]="user().avatar" [sizes]="large() ? '112px' : '40px'" alt="">
+} @else {
+  <app-avatar class="relative block size-full" [label]="initial()" styleClass="rounded-full"
+    [labelStyleClass]="labelClass()"></app-avatar>
+}

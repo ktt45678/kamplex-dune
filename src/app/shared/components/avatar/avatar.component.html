@@ -1,7 +1,7 @@
 <div #container class="w-full h-full" [class]="styleClass"
   [ngStyle]="{ 'background-color': label ? (label | charColor) : null }">
   @if (label) {
-    <span class="text-white select-none absolute absolute-center uppercase"
-      [class]="labelStyleClass">{{ label }}</span>
+    <span class="text-white select-none absolute top-1/2 left-1/2 -translate-1/2 uppercase" [class]="labelStyleClass">{{
+      label }}</span>
   }
 </div>

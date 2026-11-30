@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('admin.updateGenre.formHeader') }}</h3>
+  <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('admin.updateGenre.formHeader') }}</h3>
   <form [formGroup]="updateGenreForm" formHandler (ngSubmit)="onUpdateGenreFormSubmit()">
     <label for="name" class="inline-block text-base font-medium mb-1.5">{{ t('admin.updateGenre.name')
       }}</label>
@@ -24,10 +24,10 @@
     </div>
     <div class="flex mt-4">
       <div class="ml-auto">
-        <button snButton type="button" (click)="onUpdateGenreFormCancel()" variant="text" color="secondary"
-          size="sm">{{ t('admin.updateGenre.cancel') }}</button>
-        <button snButton type="submit" class="ml-1" [disabled]="updateGenreForm.disabled" color="success"
-          size="sm">{{ t('admin.updateGenre.submit') }}</button>
+        <button snButton type="button" (click)="onUpdateGenreFormCancel()" variant="text" color="secondary">{{
+          t('admin.updateGenre.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="updateGenreForm.disabled" color="success">{{
+          t('admin.updateGenre.submit') }}</button>
       </div>
     </div>
   </form>

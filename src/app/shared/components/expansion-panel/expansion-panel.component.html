@@ -1,7 +1,6 @@
 <div class="flex rounded-md overflow-hidden" [class]="styleClass()">
-  <div class="text-white flex-1 relative">
-    <button class="w-full flex py-4 px-2 sm:px-4" [class]="buttonStyleClass()"
-      (click)="toggleExpansion()">
+  <div class="text-fg flex-1 relative">
+    <button class="w-full flex py-4 px-2 sm:px-4" [class]="buttonStyleClass()" (click)="toggleExpansion()">
       <ng-container *ngTemplateOutlet="buttonTemplate() || null; context: { $implicit: isExpanded() }"></ng-container>
     </button>
     @if (isExpanded()) {

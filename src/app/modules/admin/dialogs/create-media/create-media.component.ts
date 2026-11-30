@@ -30,16 +30,15 @@ import { DestroyService, GenresService, ItemDataService, MediaService, Productio
 import { shortDate } from '../../../../core/validators';
 import { dataURItoBlob, detectFormChange, secondsToTimeString, timeStringToSeconds } from '../../../../core/utils';
 import {
-  IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_BACKDROP_ASPECT_HEIGHT, UPLOAD_BACKDROP_ASPECT_WIDTH, UPLOAD_BACKDROP_MIN_HEIGHT,
-  UPLOAD_BACKDROP_MIN_WIDTH, UPLOAD_BACKDROP_SIZE, UPLOAD_POSTER_ASPECT_HEIGHT, UPLOAD_POSTER_ASPECT_WIDTH, UPLOAD_POSTER_MIN_HEIGHT,
-  UPLOAD_POSTER_MIN_WIDTH, UPLOAD_POSTER_SIZE, UPLOAD_SUBTITLE_SIZE
+  IMAGE_PREVIEW_MIMES, IMAGE_PREVIEW_SIZE, UPLOAD_BACKDROP_ASPECT_HEIGHT, UPLOAD_BACKDROP_ASPECT_WIDTH,
+  UPLOAD_BACKDROP_MIN_HEIGHT, UPLOAD_BACKDROP_MIN_WIDTH, UPLOAD_BACKDROP_SIZE, UPLOAD_POSTER_ASPECT_HEIGHT,
+  UPLOAD_POSTER_ASPECT_WIDTH, UPLOAD_POSTER_MIN_HEIGHT, UPLOAD_POSTER_MIN_WIDTH, UPLOAD_POSTER_SIZE,
+  UPLOAD_SUBTITLE_SIZE
 } from '../../../../../environments/config';
-import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { FirstErrorKeyPipe } from '../../../../shared/pipes/validation-pipe';
 import { AutoComplete, AutoCompleteSummaryTemplate } from 'ashen-ui/autocomplete';
-import { InvalidControlDirective } from '../../../../shared/directives/form-directive/invalid-control/invalid-control.directive';
+import { InvalidControlDirective, DisabledControlDirective, FormHandlerDirective } from '../../../../shared/directives/form-directive';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { DisabledControlDirective } from '../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../shared/directives/form-directive/form-handler/form-handler.directive';
 
 interface CreateMediaForm {
   type: FormControl<string>;
@@ -66,7 +65,10 @@ interface UpdateMediaForm extends Omit<CreateMediaForm, 'type'> { }
   selector: 'app-create-media',
   templateUrl: './create-media.component.html',
   styleUrls: ['./create-media.component.scss'],
-  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, InputText, InvalidControlDirective, FormField, FormFieldError, Textarea, InputMask, Select, ListOption, NgTemplateOutlet, RadioGroup, Radio, Button, AutoComplete, AutoCompleteSummaryTemplate, Chip, FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
+  imports: [TranslocoDirective, StepperComponent, CdkStep, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, InputText, InvalidControlDirective, FormField, FormFieldError, Textarea, InputMask,
+    Select, ListOption, NgTemplateOutlet, RadioGroup, Radio, Button, AutoComplete, AutoCompleteSummaryTemplate, Chip,
+    FileUploadComponent, CdkStepperPrevious, CdkStepperNext, FirstErrorKeyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     ItemDataService,
@@ -114,8 +116,9 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
   constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef,
     private dialogService: DialogService,
     private renderer: Renderer2, private translocoService: TranslocoService,
-    private mediaService: MediaService, private genresService: GenresService, private productionsService: ProductionsService,
-    private tagsService: TagsService, private queueUploadService: QueueUploadService, private itemDataService: ItemDataService,
+    private mediaService: MediaService, private genresService: GenresService,
+    private productionsService: ProductionsService, private tagsService: TagsService,
+    private queueUploadService: QueueUploadService, private itemDataService: ItemDataService,
     private destroyService: DestroyService) {
     const mediaType = this.data.type || MediaType.MOVIE;
     // Create media form
@@ -123,7 +126,10 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
       type: new FormControl(mediaType, { nonNullable: true }),
       title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(500)] }),
       originalTitle: new FormControl(null, [Validators.maxLength(500)]),
-      overview: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)] }),
+      overview: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]
+      }),
       originalLanguage: new FormControl(null),
       genres: new FormControl(null),
       producers: new FormControl(null),
@@ -143,7 +149,10 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
     this.updateMediaForm = new FormGroup<UpdateMediaForm>({
       title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(500)] }),
       originalTitle: new FormControl('', [Validators.maxLength(500)]),
-      overview: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)] }),
+      overview: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]
+      }),
       originalLanguage: new FormControl(''),
       genres: new FormControl(null),
       producers: new FormControl(null),
@@ -423,7 +432,8 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
 
   uploadSource(file: File): void {
     if (this.media?.type !== MediaType.MOVIE) return;
-    this.queueUploadService.addToQueue(this.media._id, file, `media/${this.media._id}/movie/source`, `media/${this.media._id}/movie/source/:id`);
+    this.queueUploadService.addToQueue(this.media._id, file, `media/${this.media._id}/movie/source`,
+      `media/${this.media._id}/movie/source/:id`);
     this.isUploadingSource = true;
     this.ref.markForCheck();
   }
@@ -437,19 +447,19 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
   }
 
   loadGenreSuggestions(search?: string): void {
-    this.genresService.findGenreSuggestions(search).subscribe({
+    this.genresService.findGenreSuggestions(search, {}).subscribe({
       next: genres => this.genreSuggestions = genres
     }).add(() => this.ref.markForCheck());
   }
 
   loadProductionSuggestions(search?: string): void {
-    this.productionsService.findProductionSuggestions(search).subscribe({
+    this.productionsService.findProductionSuggestions(search, {}).subscribe({
       next: productions => this.productionSuggestions = productions
     }).add(() => this.ref.markForCheck());
   }
 
   loadTagSuggestions(search?: string): void {
-    this.tagsService.findTagSuggestions(search).subscribe({
+    this.tagsService.findTagSuggestions(search, {}).subscribe({
       next: tags => this.tagSuggestions = tags
     }).add(() => this.ref.markForCheck());
   }
@@ -484,7 +494,8 @@ export class CreateMediaComponent implements OnInit, AfterViewInit {
       status: formValue.status
     };
     if (createMediaDto.type === MediaType.TV) {
-      if (formValue.lastAirDate && formValue.lastAirDate.day && formValue.lastAirDate.month && formValue.lastAirDate.year) {
+      if (formValue.lastAirDate && formValue.lastAirDate.day && formValue.lastAirDate.month &&
+        formValue.lastAirDate.year) {
         createMediaDto.lastAirDate = {
           day: formValue.lastAirDate.day,
           month: formValue.lastAirDate.month,

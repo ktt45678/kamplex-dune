@@ -7,5 +7,177 @@
     "browseByGenre": "Browse by Genre",
     "mostViewed": "Most Viewed",
     "topRated": "Top Rated"
+  },
+  "spotlight": {
+    "ariaLabel": "Featured",
+    "kicker": "New",
+    "pickerAriaLabel": "Featured titles"
+  },
+  "sections": {
+    "continueWatching": "Continue watching",
+    "history": "History",
+    "newEpisodesEyebrow": "This week",
+    "newEpisodes": "New episodes",
+    "newReleases": "New releases",
+    "justAdded": "Just added",
+    "trending": "Trending",
+    "seeAll": "See all",
+    "genres": "Genres",
+    "allGenres": "All genres"
+  },
+  "trending": {
+    "ariaLabel": "Trending period",
+    "day": "Today",
+    "week": "Week",
+    "month": "Month",
+    "rated": "Top rated",
+    "empty": "Nothing here yet"
+  },
+  "soon": {
+    "inDays": "{ days, plural, =0 {Today} =1 {Tomorrow} other {In # days} }",
+    "inWeeks": "{ weeks, plural, one {In 1 week} other {In # weeks} }",
+    "inMonths": "{ months, plural, one {In 1 month} other {In # months} }"
+  },
+  "type": {
+    "movie": "Movie",
+    "tv": "TV show"
+  },
+  "schedule": {
+    "eyebrow": "Schedule",
+    "title": "Schedule",
+    "lanes": {
+      "ariaLabel": "Schedule sections",
+      "anime": {
+        "name": "Anime",
+        "title": "Anime schedule"
+      },
+      "tv": {
+        "name": "TV & Movies",
+        "title": "TV and Movie schedule"
+      }
+    },
+    "subtitles": {
+      "anime": {
+        "week": "New anime episodes and premieres, day by day.",
+        "seasons": "Anime by season.",
+        "upcoming": "Announced anime by release date."
+      },
+      "tv": {
+        "week": "New episodes and movies outside anime, day by day.",
+        "upcoming": "Announced shows and movies outside anime, by release date."
+      }
+    },
+    "views": {
+      "ariaLabel": "Schedule views",
+      "week": "Week",
+      "seasons": "Seasons",
+      "upcoming": "Upcoming"
+    },
+    "prevWeekAriaLabel": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "range": "{{ from }} to {{ to }}",
+    "filtersAriaLabel": "Filters",
+    "type": {
+      "all": "All",
+      "tv": "TV",
+      "movie": "Movies"
+    },
+    "formats": {
+      "tv": "TV",
+      "tvShort": "TV short",
+      "movie": "Movie",
+      "ona": "ONA",
+      "ova": "OVA",
+      "special": "Special",
+      "hints": {
+        "tvShort": "TV series with episodes of about 15 minutes or less",
+        "ona": "Original net animation, made for streaming",
+        "ova": "Original video animation, released on video",
+        "special": "Extra episode outside the main series"
+      }
+    },
+    "daysAriaLabel": "Days of the week",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "dayAriaLabel": "{{ date }}, { count, plural, =0 {nothing scheduled} one {1 release} other {# releases} }",
+    "empty": "Nothing scheduled",
+    "emptyFiltered": "Nothing that matches the filters",
+    "episode": "EP {{ number }}",
+    "moviePremiere": "Movie premiere",
+    "premiere": "Premiere",
+    "finale": "Finale",
+    "watching": "Watching",
+    "watch": "Watch",
+    "notOut": "Not out yet",
+    "sideAriaLabel": "Premieres and notes",
+    "premieres": {
+      "heading": "Premieres",
+      "subtitle": "By release date",
+      "all": "See all"
+    },
+    "weekEnd": {
+      "heading": "Next week, {{ from }} to {{ to }}"
+    },
+    "stats": {
+      "heading": "This week in numbers",
+      "episodes": "Episodes",
+      "shows": "Shows",
+      "premieres": "Premieres"
+    },
+    "minutes": "{ count, plural, one {1 min} other {# min} }",
+    "seasons": {
+      "winter": "Winter {{ year }}",
+      "spring": "Spring {{ year }}",
+      "summer": "Summer {{ year }}",
+      "fall": "Fall {{ year }}"
+    },
+    "seasonPickerAriaLabel": "Season",
+    "nowAiringAriaLabel": "Airing now",
+    "seasonMonths": "{{ from }} to {{ to }}",
+    "titles": "{ count, plural, =0 {No titles} one {1 title} other {# titles} }",
+    "groups": {
+      "new": "New this season",
+      "continuing": "Continuing",
+      "movies": "Movies"
+    },
+    "weekly": "Weekly on {{ days }}",
+    "episodes": "{ count, plural, one {1 episode} other {# episodes} }",
+    "progress": "EP {{ latest }} of {{ total }} out",
+    "ended": "Ended",
+    "seasonEmpty": "Nothing announced for this season yet",
+    "seasonNote": "Winter starts in January, Spring in April, Summer in July and Fall in October.",
+    "tba": "Date not announced",
+    "upcoming": {
+      "heading": "Coming up",
+      "groupNote": {
+        "season": "Only the season is announced",
+        "year": "Only the year is announced"
+      },
+      "missing": {
+        "month": "Day not announced",
+        "season": "Month not announced",
+        "year": "Month not announced"
+      },
+      "more": "Load more"
+    },
+    "openOnAriaLabel": "Open on {{ site }}",
+    "onKamPlex": "Added",
+    "ready": "Ready to watch",
+    "mine": "Currently watching",
+    "showAriaLabel": "Show",
+    "episodeRange": "EP {{ from }}-{{ to }}",
+    "theatrical": "In theaters",
+    "digital": "Digital release",
+    "watchTitleAriaLabel": "Watch {{ title }}",
+    "showMore": "{ count, plural, one {Show 1 more} other {Show # more} }",
+    "loadError": "The schedule could not be loaded.",
+    "retry": "Try again",
+    "progressOpen": "EP {{ latest }} out",
+    "hiatus": "On hiatus",
+    "cancelled": "Cancelled",
+    "seasonPremiere": "Season {{ number }} premiere",
+    "seriesPremiere": "New series"
   }
 }

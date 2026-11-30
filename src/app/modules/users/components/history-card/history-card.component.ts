@@ -1,51 +1,81 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { NgClass } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Button } from 'ashen-ui/button';
-import { ProgressBar } from 'ashen-ui/progress-bar';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
+import { Tooltip } from 'ashen-ui/tooltip';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntil } from 'rxjs';
 
-import { HistoryGroupable, Media, UserDetails } from '../../../../core/models';
-import { AuthService, DestroyService } from '../../../../core/services';
-import { isHistoryYearGroup } from '../../../../core/utils';
-import { ThumbhashUrlPipe } from '../../../../shared/pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { MenuItemDirective } from '../../../../shared/directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../../../shared/directives/cdk-menu-custom/menu/menu.directive';
-import { MenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
-import { ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom/context-menu-trigger/context-menu-trigger.directive';
+import { HistoryGroupable, Media } from '../../../../core/models';
+import { MediaType } from '../../../../core/enums';
+import { historyProgress, isHistoryFinished, isHistoryYearGroup, toHexColor } from '../../../../core/utils';
+import { DateAltPipe } from '../../../../shared/pipes/date-time-pipe';
+import { MenuItemDirective, MenuDirective, MenuTriggerDirective, ContextMenuTriggerDirective } from '../../../../shared/directives/cdk-menu-custom';
+import { ImageSrcDirective } from '../../../../shared/directives/image-src';
 
 @Component({
   standalone: true,
-  selector: 'app-history-card [history]',
+  selector: 'app-history-card',
   templateUrl: './history-card.component.html',
   styleUrls: ['./history-card.component.scss'],
-  imports: [TranslocoDirective, ContextMenuTriggerDirective, RouterLink, LazyLoadImageModule, ProgressBar, Button, MenuTriggerDirective, MenuDirective, MenuItemDirective, NgClass, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [Tooltip, TranslocoDirective, RouterLink, ImageSrcDirective, Button, ContextMenuTriggerDirective,
+    MenuTriggerDirective, MenuDirective, MenuItemDirective, DateAltPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' }
 })
-export class HistoryCardComponent implements OnInit {
-  @Input() history!: HistoryGroupable;
-  @Output() onAddToPlaylist = new EventEmitter<Media>();
-  @Output() onPauseAndUnpause = new EventEmitter<{ history: HistoryGroupable, originalEvent: MouseEvent }>();
-  @Output() onDelete = new EventEmitter<HistoryGroupable>();
-  @Output() onDeleteDay = new EventEmitter<HistoryGroupable>();
-  userId: string | null = null;
-  currentUser!: UserDetails | null;
-  menuOpen = false;
-  isYearGroup = isHistoryYearGroup;
+export class HistoryCardComponent {
+  readonly history = input.required<HistoryGroupable>();
+  readonly editable = input(false);
+  readonly addToPlaylist = output<Media>();
+  readonly togglePause = output<HistoryGroupable>();
+  readonly remove = output<HistoryGroupable>();
+  readonly removeGroup = output<HistoryGroupable>();
 
-  constructor(public ref: ChangeDetectorRef, private route: ActivatedRoute,
-    private authService: AuthService, private destroyService: DestroyService) { }
+  readonly isYearGroup = computed(() => isHistoryYearGroup(this.history().groupByDate));
+  readonly finished = computed(() => isHistoryFinished(this.history()));
+  readonly progress = computed(() => {
+    const progress = historyProgress(this.history());
+    return progress == null ? null : Math.max(2, progress * 100);
+  });
 
-  ngOnInit(): void {
-    this.route.parent?.paramMap.pipe(takeUntil(this.destroyService)).subscribe(params => {
-      this.userId = params.get('id');
-      this.ref.markForCheck();
-    });
-    this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe(user => {
-      this.currentUser = user;
-      this.ref.markForCheck();
-    });
+  readonly minutesLeft = computed(() => {
+    const { media, episode, time } = this.history();
+    const runtime = episode?.runtime || media.runtime || 0;
+    return Math.max(1, Math.round((runtime - time) / 60));
+  });
+
+  readonly tint = computed(() => {
+    const { media, episode } = this.history();
+    return toHexColor(episode?.still?.color ?? media.backdrop?.color ?? media.poster?.color);
+  });
+
+  readonly isMovie = computed(() => this.history().media.type === MediaType.MOVIE);
+
+  readonly image = computed(() => {
+    const { media, episode } = this.history();
+    return episode?.still ?? media.movie?.still ?? (this.isMovie() ? null : media.backdrop) ?? null;
+  });
+
+  readonly watchParams = computed(() => {
+    // Finished items start over, others resume where they stopped
+    const { episode, time } = this.history();
+    return {
+      ep: episode?.epNumber,
+      t: this.finished() ? undefined : Math.floor(time) || undefined
+    };
+  });
+
+  onAddToPlaylist(media: Media): void {
+    this.addToPlaylist.emit(media);
+  }
+
+  onTogglePause(group: HistoryGroupable): void {
+    this.togglePause.emit(group);
+  }
+
+  onRemoveGroup(group: HistoryGroupable): void {
+    this.removeGroup.emit(group);
+  }
+
+  onRemove(group: HistoryGroupable): void {
+    this.remove.emit(group);
   }
 }

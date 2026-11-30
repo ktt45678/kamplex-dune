@@ -1,0 +1,31 @@
+@let m = media();
+<a class="group grid grid-cols-rank items-center gap-3 rounded-md p-2 transition-colors duration-160 hover:bg-surface-1"
+  [routerLink]="['/details', m._id]" [style.--tint]="tint()">
+  <span class="text-center font-display text-2xl font-bold tracking-tight"
+    [class]="rank() <= 3 ? 'text-tint-text' : 'text-fg-subtle'">{{ rank() }}</span>
+  <div class="aspect-2/3 overflow-hidden rounded-sm bg-surface-2">
+    @if (m.poster) {
+      <img class="size-full object-cover" [appImageSrc]="m.poster" displayWidth="56" [alt]="m.title"
+        errorImage="assets/images/media-poster-error-sm.png">
+    } @else {
+      <img class="size-full object-cover" src="assets/images/media-poster-sm.png" loading="lazy" [alt]="m.title">
+    }
+  </div>
+  <div class="min-w-0">
+    <p class="truncate font-semibold text-fg transition-colors group-hover:text-tint-text">{{ m.title }}</p>
+    <p class="mt-0.5 flex min-w-0 items-center dot-sep text-xs text-fg-subtle tabular-nums">
+      <span class="flex w-9 shrink-0 items-center gap-0.5 font-semibold whitespace-nowrap text-fg-muted">
+        @if (m.ratingAverage) {
+          <i class="ms ms-star ms-fill ms-icon-xs text-rating"></i>{{ m.ratingAverage | number:'1.0-1' }}
+        } @else {
+          <span class="flex items-center gap-0.5 font-normal text-fg-subtle" aria-hidden="true">
+            <i class="ms ms-star ms-icon-xs"></i>-</span>
+        }
+      </span>
+      <span class="shrink-0">{{ m.releaseDate.year }}</span>
+      @if (detail()) {
+        <span class="truncate">{{ detail() }}</span>
+      }
+    </p>
+  </div>
+</a>

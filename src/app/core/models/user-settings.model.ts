@@ -1,5 +1,5 @@
 import type {
-  HistoryListOptions, HistoryOptions, MediaPlayerOptions, PlaylistListOptions, PlaylistOptions, RatingListOptions,
+  HistoryListOptions, HistoryOptions, HomeOptions, MediaPlayerOptions, PlaylistListOptions, PlaylistOptions, RatingListOptions,
   RatingOptions, SubtitleOptions
 } from './user-settings-options.model';
 
@@ -12,4 +12,5 @@ export interface UserSettings {
   historyList: HistoryListOptions;
   playlistList: PlaylistListOptions;
   ratingList: RatingListOptions;
+  home?: HomeOptions;
 }

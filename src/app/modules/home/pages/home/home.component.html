@@ -1,47 +1,148 @@
 <ng-container *transloco="let t">
-  <div class="max-w-8xl mx-auto">
-    <div class="mt-0 lg:mt-8 mx-0 lg:mx-4">
-      <app-featured-media [mediaList]="featuredMedia" [loading]="loadingFeaturedMedia"
-        swiperClass="rounded-none lg:rounded-xl overflow-hidden">
-      </app-featured-media>
+  @if (allFailed()) {
+    <div class="grid min-h-screen place-items-center pt-header">
+      <app-error-state (retry)="reloadAll()"></app-error-state>
     </div>
-    <div class="flex flex-wrap mx-4">
-      <div class="w-full xl:w-3/4">
-        <div class="mt-4">
-          <h3 class="text-gray-200 text-lg font-bold uppercase">{{ t('home.mediaList.newReleases') }}</h3>
-        </div>
-        <div class="my-4">
-          <app-media-list [mediaList]="newReleaseMedia?.results" [loading]="loadingMediaList"></app-media-list>
-        </div>
-        <div class="divider my-5"></div>
-        <div class="mt-4">
-          <h3 class="text-gray-200 text-lg font-bold uppercase">{{ t('home.mediaList.lastUpdated') }}</h3>
-        </div>
-        <div class="my-4">
-          <app-media-list [mediaList]="lastUpdatedMedia?.results" [loading]="loadingMediaList"></app-media-list>
-        </div>
-        <div class="divider my-5"></div>
-        <div class="mt-4">
-          <h3 class="text-gray-200 text-lg font-bold uppercase">{{ t('home.mediaList.newAdded') }}</h3>
-        </div>
-        <div class="my-4">
-          <app-media-list [mediaList]="lastAddedMedia?.results" [loading]="loadingMediaList"></app-media-list>
-        </div>
+  } @else {
+    <app-spotlight [items]="featured.hasValue() ? featured.value() : []"
+      [loading]="featured.isLoading()"></app-spotlight>
+
+    <div class="kp-container mt-8 grid gap-x-10 gap-y-12 md:mt-10 xl:grid-cols-home">
+      <div class="flex min-w-0 flex-col gap-12">
+        @if (continueWatching.hasValue() && continueWatching.value().length) {
+          <section aria-labelledby="home-continue">
+            <app-section-head headingId="home-continue" [heading]="t('home.sections.continueWatching')"
+              [link]="['/users', currentUser()?._id, 'history']"
+              [linkLabel]="t('home.sections.history')"></app-section-head>
+            <app-expandable-grid gridClass="grid grid-cards-resume gap-4" [items]="continueWatching.value() ?? null"
+              [maxLoads]="0" [phoneRows]="2">
+              <ng-template #item let-history>
+                <app-resume-card [history]="history" (remove)="removeFromContinue($event)"></app-resume-card>
+              </ng-template>
+              <ng-template #skeleton>
+                <div class="aspect-video animate-pulse rounded-sm bg-surface-1" aria-hidden="true"></div>
+              </ng-template>
+            </app-expandable-grid>
+          </section>
+        }
+
+        @if (newEpisodes.isLoading() || (newEpisodes.hasValue() && newEpisodes.value().length)) {
+          <section aria-labelledby="home-episodes">
+            <app-section-head headingId="home-episodes" [eyebrow]="t('home.sections.newEpisodesEyebrow')"
+              [heading]="t('home.sections.newEpisodes')" link="/browse" [linkParams]="{ type: 'tv', sort: 'episodes' }"
+              [linkLabel]="t('home.sections.seeAll')"></app-section-head>
+            <app-expandable-grid gridClass="grid grid-cards-poster gap-x-4 gap-y-6"
+              [items]="newEpisodes.hasValue() ? newEpisodes.value() : null" [pageSize]="posterPageSize"
+              [loadPage]="loadNewEpisodes" [count]="6" [maxLoads]="5" [allLink]="'/browse'"
+              [allParams]="{ type: 'tv', sort: 'episodes' }">
+              <ng-template #item let-media>
+                <app-update-row [media]="media"></app-update-row>
+              </ng-template>
+              <ng-template #skeleton>
+                <div aria-hidden="true">
+                  <div class="aspect-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+                  <div class="mt-2.5 h-4 w-4/5 animate-pulse rounded-xs bg-surface-1"></div>
+                  <div class="mt-1.5 h-3 w-1/2 animate-pulse rounded-xs bg-surface-1"></div>
+                </div>
+              </ng-template>
+            </app-expandable-grid>
+          </section>
+        }
+
+        @if (newReleases.isLoading() || (newReleases.hasValue() && newReleases.value().length)) {
+          <section aria-labelledby="home-releases">
+            <app-section-head headingId="home-releases" [heading]="t('home.sections.newReleases')" link="/browse"
+              [linkParams]="{ sort: 'release' }" [linkLabel]="t('home.sections.seeAll')"></app-section-head>
+            <ng-container
+              *ngTemplateOutlet="posterGrid; context: { $implicit: newReleases.hasValue() ? newReleases.value() : null, loadPage: loadNewReleases, sort: 'release' }"></ng-container>
+          </section>
+        }
+
+        @if (justAdded.isLoading() || (justAdded.hasValue() && justAdded.value().length)) {
+          <section aria-labelledby="home-added">
+            <app-section-head headingId="home-added" [heading]="t('home.sections.justAdded')" link="/browse"
+              [linkParams]="{ sort: 'added' }" [linkLabel]="t('home.sections.seeAll')"></app-section-head>
+            <ng-container
+              *ngTemplateOutlet="posterGrid; context: { $implicit: justAdded.hasValue() ? justAdded.value() : null, loadPage: loadJustAdded, sort: 'added' }"></ng-container>
+          </section>
+        }
+
+        @if (genres.isLoading() || (genres.hasValue() && genres.value().length)) {
+          <section aria-labelledby="home-genres">
+            <app-section-head headingId="home-genres" [heading]="t('home.sections.genres')" link="/browse"
+              [linkLabel]="t('home.sections.allGenres')"></app-section-head>
+            <app-expandable-grid gridClass="grid grid-cards-genre gap-2.5"
+              [items]="genres.hasValue() ? genres.value() : null" [rows]="2" [phoneRows]="3" [phoneStep]="6"
+              [maxLoads]="1" [allLink]="'/browse'" [allLabel]="t('home.sections.allGenres')">
+              <ng-template #item let-genre>
+                <a class="flex h-14 items-center rounded-md bg-genre-tile px-4 font-semibold transition-transform
+                  duration-160 ease-kp hover:-translate-y-0.5" [routerLink]="'/browse'"
+                  [queryParams]="{ genres: genre._id }" [style.--tint]="genre._id | genreTint">
+                  <span class="truncate">{{ genre.name }}</span>
+                </a>
+              </ng-template>
+              <ng-template #skeleton>
+                <div class="h-14 animate-pulse rounded-md bg-surface-1" aria-hidden="true"></div>
+              </ng-template>
+            </app-expandable-grid>
+          </section>
+        }
       </div>
-      <div class="w-full xl:w-1/4">
-        <div class="ml-0 xl:ml-4 my-4 flex flex-wrap">
-          <div class="w-full sm:w-1/2 xl:w-full pr-0 sm:pr-1 xl:pr-0">
-            <h3 class="text-gray-200 text-lg font-bold uppercase mb-2">{{ t('home.mediaList.mostViewed')
-              }}</h3>
-            <app-media-top [mediaList]="mostViewedMedia?.results" [loading]="loadingMediaTop" [itemLimit]="10"></app-media-top>
-          </div>
-          <div class="w-full sm:w-1/2 xl:w-full mt-2 sm:mt-0 xl:mt-2 pl-0 sm:pl-1 xl:pl-0">
-            <h3 class="text-gray-200 text-lg font-bold uppercase mb-2">{{ t('home.mediaList.topRated') }}
-            </h3>
-            <app-media-top [mediaList]="topRatedMedia?.results" [loading]="loadingMediaTop" [itemLimit]="10"></app-media-top>
-          </div>
+
+      <ng-template #posterGrid let-items let-loadPage="loadPage" let-sort="sort">
+        <app-expandable-grid gridClass="grid grid-cards-poster gap-x-4 gap-y-6" [items]="items"
+          [pageSize]="posterPageSize" [loadPage]="loadPage" [count]="posterPageSize" [countStep]="posterStep"
+          [maxLoads]="5" [allLink]="'/browse'" [allParams]="{ sort: sort }">
+          <ng-template #item let-media>
+            <app-poster-card [media]="media"></app-poster-card>
+          </ng-template>
+          <ng-template #skeleton>
+            <div aria-hidden="true">
+              <div class="aspect-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+              <div class="mt-2.5 h-4 w-4/5 animate-pulse rounded-xs bg-surface-1"></div>
+              <div class="mt-1.5 h-3 w-1/2 animate-pulse rounded-xs bg-surface-1"></div>
+            </div>
+          </ng-template>
+        </app-expandable-grid>
+      </ng-template>
+
+      <aside class="min-w-0" aria-labelledby="home-trending">
+        <div>
+          <app-section-head headingId="home-trending" [heading]="t('home.sections.trending')" [compact]="true"
+            link="/browse" [linkParams]="{ sort: 'popular' }"
+            [linkLabel]="t('home.sections.seeAll')"></app-section-head>
+          <sn-select-button class="mb-2 flex w-full" [value]="trendingPeriod()"
+            (valueChange)="onTrendingPeriodChange($event)" [attr.aria-label]="t('home.trending.ariaLabel')">
+            <button snSelectOption class="flex-1" value="day">{{ t('home.trending.day') }}</button>
+            <button snSelectOption class="flex-1" value="week">{{ t('home.trending.week') }}</button>
+            <button snSelectOption class="flex-1" value="month">{{ t('home.trending.month') }}</button>
+            <button snSelectOption class="flex-1" value="rated">{{ t('home.trending.rated') }}</button>
+          </sn-select-button>
+          @if (trending.isLoading()) {
+            @for (item of rankSkeleton; track item) {
+              <div class="grid grid-cols-rank items-center gap-3 p-2">
+                <div class="mx-auto h-6 w-4 animate-pulse rounded-xs bg-surface-1"></div>
+                <div class="aspect-2/3 animate-pulse rounded-sm bg-surface-1"></div>
+                <div class="flex flex-col gap-2">
+                  <div class="h-4 w-3/4 animate-pulse rounded-xs bg-surface-1"></div>
+                  <div class="h-3 w-1/2 animate-pulse rounded-xs bg-surface-1"></div>
+                </div>
+              </div>
+            }
+          } @else if (trending.hasValue() && trending.value().length) {
+            <ol>
+              @for (media of trending.value(); track media._id; let i = $index) {
+                <li>
+                  <app-rank-row [media]="media" [rank]="i + 1"
+                    [detail]="trendingViews() ? t('cards.views', { count: media.periodViews ?? 0 }) : undefined"></app-rank-row>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="px-2 py-6 text-center text-2sm text-fg-subtle">{{ t('home.trending.empty') }}</p>
+          }
         </div>
-      </div>
+      </aside>
     </div>
-  </div>
+  }
 </ng-container>

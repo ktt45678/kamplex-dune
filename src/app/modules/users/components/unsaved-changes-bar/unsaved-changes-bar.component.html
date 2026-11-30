@@ -1,0 +1,21 @@
+<ng-container *transloco="let t">
+  @if (visible()) {
+    <div role="region" [attr.aria-label]="t('users.settings.unsavedChanges')" animate.enter="bar-enter"
+      animate.leave="bar-leave" class="fixed inset-x-gutter bottom-dock z-30 mx-auto flex max-w-3xl flex-wrap
+      items-center gap-x-4 gap-y-2 rounded-xl border border-surface-3 bg-surface-2/95 px-4 py-3 shadow-lg
+      backdrop-blur-xl">
+      <p class="font-semibold text-fg max-xs:w-full">{{ t('users.settings.unsavedChanges') }}</p>
+      <div class="ml-auto flex gap-2">
+        <button snButton type="button" variant="text" color="secondary" size="sm" [disabled]="saving()"
+          (click)="onReset()">{{ t('users.settings.reset') }}</button>
+        @if (formId(); as formId) {
+          <button snButton type="submit" [attr.form]="formId" color="success" size="sm" [loading]="saving()">{{
+            t('users.settings.save') }}</button>
+        } @else {
+          <button snButton type="button" color="success" size="sm" [loading]="saving()" (click)="onSave()">{{
+            t('users.settings.save') }}</button>
+        }
+      </div>
+    </div>
+  }
+</ng-container>

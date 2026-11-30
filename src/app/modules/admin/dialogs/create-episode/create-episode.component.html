@@ -1,7 +1,8 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center">{{ t('admin.createEpisode.formHeader')
+  <h3 class="text-fg text-2xl font-bold text-center">{{ t('admin.createEpisode.formHeader')
   }}</h3>
-  <app-stepper #stepper [linear]="true" headerStyleClass="mx-5 my-4" aria-label="Create episode">
+  <app-stepper #stepper [linear]="true" headerStyleClass="mx-5 my-4"
+    [attr.aria-label]="t('admin.createEpisode.formHeader')">
     <cdk-step [label]="t('admin.createEpisode.step1')" [stepControl]="createEpisodeForm" [completed]="!!episode"
       [editable]="true">
       @if (!episode) {
@@ -88,10 +89,10 @@
           </div>
           <div class="flex my-4 px-7">
             <div class="ml-auto">
-              <button snButton type="button" (click)="onCreateEpisodeFormCancel()" variant="text" color="secondary"
-                size="sm">{{ t('admin.createEpisode.cancel') }}</button>
-              <button snButton type="submit" class="ml-1" [disabled]="createEpisodeForm.disabled"
-                size="sm">{{ t('admin.createEpisode.submit') }}</button>
+              <button snButton type="button" (click)="onCreateEpisodeFormCancel()" variant="text" color="secondary">{{
+                t('admin.createEpisode.cancel') }}</button>
+              <button snButton type="submit" class="ml-1" [disabled]="createEpisodeForm.disabled">{{
+                t('admin.createEpisode.submit') }}</button>
             </div>
           </div>
         </form>
@@ -113,8 +114,8 @@
                 </sn-form-field>
               </div>
               <div class="w-full md:w-1/2 md:pl-2">
-                <label for="runtime" class="inline-block text-base font-medium mb-1.5">
-                  {{ t('admin.updateEpisode.runtime') }}
+                <label for="runtime" class="inline-block text-base font-medium mb-1.5">{{
+                  t('admin.updateEpisode.runtime') }}
                 </label>
                 <sn-form-field subscriptSizing="fixed" class="w-full">
                   <input snInputNumber formControlName="runtime" class="w-full" id="runtime"
@@ -166,8 +167,8 @@
                 | firstErrorKey:'updateEpisode':'airDate' }}</small>
             <div class="flex flex-wrap">
               <div class="w-full sm:w-1/3">
-                <label for="visibility" class="inline-block text-base font-medium mb-1.5">
-                  {{ t('admin.updateEpisode.visibility') }}
+                <label for="visibility" class="inline-block text-base font-medium mb-1.5">{{
+                  t('admin.updateEpisode.visibility') }}
                 </label>
                 <div id="visibility">
                   <sn-radio-group formControlName="visibility">
@@ -182,19 +183,18 @@
           <div class="flex my-4 px-7">
             <div class="ml-auto">
               <button snButton type="button" (click)="onUpdateEpisodeFormReset()" [disabled]="!updateFormChanged"
-                variant="text" color="secondary" size="sm">{{ t('admin.updateEpisode.cancel') }}</button>
-              <button snButton type="submit" class="ml-1" [disabled]="updateEpisodeForm.disabled" color="success"
-                size="sm">{{ t('admin.updateEpisode.submit') }}</button>
+                variant="text" color="secondary">{{ t('admin.updateEpisode.cancel') }}</button>
+              <button snButton type="submit" class="ml-1" [disabled]="updateEpisodeForm.disabled" color="success">{{
+                t('admin.updateEpisode.submit') }}</button>
             </div>
           </div>
         </form>
       }
     </cdk-step>
-    <cdk-step [label]="t('admin.createEpisode.step2')" [optional]="true" [editable]="true"
-      aria-label="Episode elements">
+    <cdk-step [label]="t('admin.createEpisode.step2')" [optional]="true" [editable]="true">
       @if (episode) {
         <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
-          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs">
+          <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs">
             <div class="w-auto">
               <p class="text-lg font-medium">{{ t('admin.createEpisode.addStillLabel') }}</p>
               <p class="text-sm">{{ t('admin.createEpisode.addStillDescription') }}</p>
@@ -205,12 +205,12 @@
                 </p>
               }
             </div>
-            <app-file-upload #stillFileUpload class="ml-auto" accept=".jpg, .jpeg, .png" styleClass="w-48 h-20"
-              ariaLabel="Choose thumbnail" [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
-              (fileChange)="onInputStillChange($event)">
+            <app-file-upload #stillFileUpload class="ml-auto" accept=".jpg, .jpeg, .png, .avif" styleClass="w-48 h-20"
+              [ariaLabel]="t('admin.aria.chooseThumbnail')" [label]="t('admin.createEpisode.chooseFile')"
+              [showFilename]="false" (fileChange)="onInputStillChange($event)">
             </app-file-upload>
           </div>
-          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs mt-2">
+          <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs mt-2">
             <div class="w-auto">
               <p class="text-lg font-medium">{{ t('admin.createEpisode.addSubtitlesLabel') }}</p>
               <p class="text-sm">{{ t('admin.createEpisode.addSubtitlesDescription') }}</p>
@@ -222,7 +222,7 @@
               }
             </div>
             <app-file-upload #subtitleFileUpload class="ml-auto" accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz"
-              styleClass="w-48 h-20" ariaLabel="Choose a subtitle to upload"
+              styleClass="w-48 h-20" [ariaLabel]="t('admin.aria.chooseSubtitle')"
               [label]="t('admin.createEpisode.chooseFile')" [showFilename]="false"
               (fileChange)="showAddSubtitleDialog($event)">
             </app-file-upload>
@@ -232,18 +232,18 @@
       <div class="flex my-4 px-7">
         <div class="ml-auto">
           <button snButton type="button" cdkStepperPrevious [disabled]="isUpdatingStill" variant="text"
-            color="secondary" size="sm">{{ t('admin.createEpisode.previous') }}</button>
-          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingStill"
-            size="sm">{{ t('admin.createEpisode.next') }}</button>
+            color="secondary">{{ t('admin.createEpisode.previous') }}</button>
+          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingStill">{{
+            t('admin.createEpisode.next') }}</button>
         </div>
       </div>
     </cdk-step>
-    <cdk-step [label]="t('admin.createEpisode.step3')" [optional]="true" [editable]="true" aria-label="Episode source">
+    <cdk-step [label]="t('admin.createEpisode.step3')" [optional]="true" [editable]="true">
       @if (episode) {
         <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
           <p class="text-lg font-medium mb-2">{{ t('admin.createEpisode.addEpisodeSourceLabel') }}</p>
           <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" styleClass="max-w-xl h-40 mx-auto"
-            ariaLabel="Upload episode source" [label]="t('admin.createEpisode.chooseFile')"
+            [ariaLabel]="t('admin.aria.uploadEpisodeSource')" [label]="t('admin.createEpisode.chooseFile')"
             [desciption]="t('admin.createEpisode.addEpisodeSourceDescription')" [disabled]="isUploadingSource"
             (fileChange)="uploadSource($event)">
           </app-file-upload>
@@ -252,13 +252,13 @@
       <div class="flex my-4 px-7">
         <div class="ml-auto">
           <button snButton type="button" cdkStepperPrevious [disabled]="isUpdatingStill" variant="text"
-            color="secondary" size="sm">{{ t('admin.createEpisode.previous') }}</button>
-          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingStill"
-            size="sm">{{ t('admin.createEpisode.next') }}</button>
+            color="secondary">{{ t('admin.createEpisode.previous') }}</button>
+          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingStill">{{
+            t('admin.createEpisode.next') }}</button>
         </div>
       </div>
     </cdk-step>
-    <cdk-step [label]="t('admin.createEpisode.step4')" [optional]="true" [editable]="true" aria-label="Finish">
+    <cdk-step [label]="t('admin.createEpisode.step4')" [optional]="true" [editable]="true">
       <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
         <div class="mx-auto mt-16 text-center">
           <p class="text-2xl font-medium mb-2">{{ t('admin.createEpisode.finishLabel') }}</p>
@@ -267,10 +267,10 @@
       </div>
       <div class="flex my-4 px-7">
         <div class="ml-auto">
-          <button snButton type="button" cdkStepperPrevious variant="text" color="secondary"
-            size="sm">{{ t('admin.createEpisode.previous') }}</button>
-          <button snButton type="button" class="ml-1" (click)="closeDialog()"
-            size="sm">{{ t('admin.createEpisode.close') }}</button>
+          <button snButton type="button" cdkStepperPrevious variant="text" color="secondary">{{
+            t('admin.createEpisode.previous') }}</button>
+          <button snButton type="button" class="ml-1" (click)="closeDialog()">{{
+            t('admin.createEpisode.close') }}</button>
         </div>
       </div>
     </cdk-step>

@@ -14,18 +14,18 @@ import { Media, PlaylistToAdd } from '../../../core/models';
 import { PlaylistsService } from '../../../core/services';
 import { MediaVisibility } from '../../../core/enums';
 import { CreatePlaylistForm } from '../../../core/interfaces/forms';
-import { FirstErrorKeyPipe } from '../../pipes/validation-pipe/first-error-key/first-error-key.pipe';
+import { FirstErrorKeyPipe } from '../../pipes/validation-pipe';
 import { FormField, FormFieldError } from 'ashen-ui/form-field';
-import { AutofocusDirective } from '../../directives/form-directive/autofocus/autofocus.directive';
-import { DisabledControlDirective } from '../../directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../directives/form-directive/form-handler/form-handler.directive';
+import { AutofocusDirective, DisabledControlDirective, FormHandlerDirective } from '../../directives/form-directive';
 
 @Component({
   standalone: true,
   selector: 'app-add-to-playlist',
   templateUrl: './add-to-playlist.component.html',
   styleUrls: ['./add-to-playlist.component.scss'],
-  imports: [TranslocoDirective, InputText, Checkbox, Button, ReactiveFormsModule, FormHandlerDirective, DisabledControlDirective, AutofocusDirective, FormField, FormFieldError, RadioGroup, Radio, ProgressSpinner, FirstErrorKeyPipe, NgTemplateOutlet],
+  imports: [TranslocoDirective, InputText, Checkbox, Button, ReactiveFormsModule, FormHandlerDirective,
+    DisabledControlDirective, AutofocusDirective, FormField, FormFieldError, RadioGroup, Radio, ProgressSpinner,
+    FirstErrorKeyPipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [PlaylistsService]
 })
@@ -47,9 +47,8 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
   MediaVisibility = MediaVisibility;
   createPlaylistForm: FormGroup<CreatePlaylistForm>;
   loadingPlaylist: boolean = false;
-  playlistsToAdd?: PlaylistToAdd[];
+  playlistsToAdd?: (PlaylistToAdd & { loading?: boolean })[];
   showCreatePlaylistForm: boolean = false;
-  loadingPlaylistIds = new Set<string>();
 
   private data = inject<Media>(SN_DIALOG_DATA);
 
@@ -77,15 +76,15 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
     });
   }
 
-  addOrRemoveMedia(playlist: PlaylistToAdd) {
-    this.loadingPlaylistIds.add(playlist._id);
+  addOrRemoveMedia(playlist: PlaylistToAdd & { loading?: boolean }) {
+    playlist.loading = true;
     this.ref.markForCheck();
     if (!playlist.hasMedia) {
       this.playlistsService.addToPlaylist(playlist._id, { mediaId: this.data._id }).subscribe({
         next: () => playlist.hasMedia = true,
         error: () => { playlist.hasMedia = false; this.ref.markForCheck(); }
       }).add(() => {
-        this.loadingPlaylistIds.delete(playlist._id);
+        playlist.loading = false;
         this.ref.markForCheck();
       });
       return;
@@ -94,7 +93,7 @@ export class AddToPlaylistComponent implements OnInit, OnDestroy {
       next: () => playlist.hasMedia = false,
       error: () => { playlist.hasMedia = true; this.ref.markForCheck(); }
     }).add(() => {
-      this.loadingPlaylistIds.delete(playlist._id);
+      playlist.loading = false;
       this.ref.markForCheck();
     });
   }

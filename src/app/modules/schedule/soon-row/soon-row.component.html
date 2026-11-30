@@ -1,0 +1,25 @@
+<ng-container *transloco="let t">
+  @let s = show();
+  @if (s.media) {
+    <a class="group bg-tint-fade hover:bg-surface-1" [class]="rowClass" [style.--tint]="s.tint"
+      [routerLink]="['/details', s.media._id]"><ng-container *ngTemplateOutlet="body"></ng-container></a>
+  } @else {
+    <div [class]="rowClass" [style.--tint]="s.tint"><ng-container *ngTemplateOutlet="body"></ng-container></div>
+  }
+  <ng-template #body>
+    <span class="flex flex-col items-center rounded-md bg-tint-soft py-1.5">
+      <span class="text-xl leading-none font-bold text-tint-text tabular-nums">{{ dayOfMonth() }}</span>
+      <span class="mt-1 text-2xs whitespace-nowrap text-fg-muted uppercase">{{ month() }}</span>
+    </span>
+    <span class="min-w-0">
+      <span class="block truncate font-medium transition-colors group-hover:text-tint-text">{{ s.title }}</span>
+      <span class="mt-0.5 flex min-w-0 items-center gap-2">
+        <app-format-tag [format]="s.format"></app-format-tag>
+        @if (s.genres.length) {
+          <span class="truncate text-xs text-fg-subtle">{{ s.genres[0] }}</span>
+        }
+      </span>
+    </span>
+    <span class="text-xs whitespace-nowrap text-fg-muted">{{ t(until().key, until().params) }}</span>
+  </ng-template>
+</ng-container>

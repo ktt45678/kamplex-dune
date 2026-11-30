@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('admin.addMediaSubtitle.formHeader')
+  <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('admin.addMediaSubtitle.formHeader')
     }}</h3>
   <form [formGroup]="addSubtitleForm" formHandler (ngSubmit)="onAddSubtitleFormSubmit()">
     <label for="language" class="inline-block text-base font-medium mb-1.5">{{
@@ -28,7 +28,7 @@
       <input formControlName="file" class="w-full" id="file" type="text"
         [value]="addSubtitleForm.controls.file.value?.name" aria-describedby="file-error" snInputText readonly
         [disabledControl]="isAddingSubtitle">
-      <button snButton type="button" icon="pi pi-upload" aria-label="Select subtitle"
+      <button snButton type="button" icon="pi pi-upload" [attr.aria-label]="t('admin.aria.selectSubtitle')"
         (click)="inputSubtitle.click()" [disabled]="isAddingSubtitle" color="secondary">
       </button>
     </div-->
@@ -36,10 +36,10 @@
       firstErrorKey:'addMediaSubtitle':'file' }}</small>
     <div class="flex mt-4">
       <div class="ml-auto">
-        <button snButton type="button" (click)="onAddSubtitleFormCancel()" variant="text" color="secondary"
-          size="sm">{{ t('admin.addMediaSubtitle.cancel') }}</button>
-        <button snButton type="submit" class="ml-1" [disabled]="isAddingSubtitle"
-          size="sm">{{ t('admin.addMediaSubtitle.submit') }}</button>
+        <button snButton type="button" (click)="onAddSubtitleFormCancel()" variant="text" color="secondary">{{
+          t('admin.addMediaSubtitle.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="isAddingSubtitle">{{
+          t('admin.addMediaSubtitle.submit') }}</button>
       </div>
     </div>
   </form>

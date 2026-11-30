@@ -1,5 +1,6 @@
-import { ApplicationConfig, ErrorHandler, importProvidersFrom, provideAppInitializer } from '@angular/core';
-import { provideRouter, RouteReuseStrategy, withComponentInputBinding } from '@angular/router';
+import { ApplicationConfig, ErrorHandler, importProvidersFrom, inject, provideAppInitializer } from '@angular/core';
+import { provideRouter, RouteReuseStrategy, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { IMAGE_LOADER } from '@angular/common';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -13,6 +14,7 @@ import { SN_TOAST_DEFAULTS, SnToastDefaults } from 'ashen-ui/toast';
 import { SN_PAGINATOR_DEFAULTS, SnPaginatorDefaults } from 'ashen-ui/paginator';
 import { SN_AUTOCOMPLETE_DEFAULTS, SnAutoCompleteDefaults } from 'ashen-ui/autocomplete';
 import { SN_PROGRESS_SPINNER_DEFAULTS, SnProgressSpinnerDefaults } from 'ashen-ui/progress-spinner';
+
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -21,13 +23,17 @@ import { httpErrorInterceptor } from './core/interceptors/http-error.interceptor
 import { GlobalErrorHandler } from './core/handlers/global-error-handler';
 import { appInitializer } from './core/initializers/app.initializer';
 import { PermissionPipeService } from './shared/pipes/permission-pipe';
+import { ImageUrlService } from './core/services';
 import { CustomRouteReuseStrategy } from './core/strategies';
 import { ROUTER_LOADER_CONFIG } from './shared/components/router-loader';
 import { HTTP_CACHE_TTL } from '../environments/config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'disabled' })
+    ),
     provideHttpClient(withXhr(),
       withInterceptors([baseUrlInterceptor, httpErrorInterceptor, withHttpCacheInterceptor()])
     ),
@@ -68,9 +74,13 @@ export const appConfig: ApplicationConfig = {
       useValue: { latencyThreshold: 100 }
     },
     {
+      provide: IMAGE_LOADER,
+      useFactory: () => inject(ImageUrlService).loader
+    },
+    {
       provide: SN_DIALOG_DEFAULTS,
       useValue: {
-        confirm: { width: '500px', html: true, rejectVariant: 'text', buttonSize: 'sm' }
+        confirm: { width: '500px', html: true, rejectVariant: 'text' }
       } as SnDialogDefaults
     },
     {

@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('media.createPlaylist.formHeader')
+  <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('media.createPlaylist.formHeader')
     }}</h3>
   <form [formGroup]="createPlaylistForm" formHandler (ngSubmit)="onCreatePlaylistFormSubmit()">
     <label for="name" class="inline-block text-base font-medium mb-1.5">{{ t('media.createPlaylist.name')
@@ -27,10 +27,10 @@
     </div>
     <div class="flex mt-4">
       <div class="ml-auto">
-        <button snButton type="button" (click)="onCreatePlaylistFormCancel()" variant="text" color="secondary"
-          size="sm">{{ t('media.createPlaylist.cancel') }}</button>
-        <button snButton type="submit" class="ml-1" [disabled]="createPlaylistForm.disabled"
-          size="sm">{{ t('media.createPlaylist.submit') }}</button>
+        <button snButton type="button" (click)="onCreatePlaylistFormCancel()" variant="text" color="secondary">{{
+          t('media.createPlaylist.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="createPlaylistForm.disabled">{{
+          t('media.createPlaylist.submit') }}</button>
       </div>
     </div>
   </form>

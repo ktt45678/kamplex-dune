@@ -13,31 +13,40 @@
 @reference "./assets/css/tailwindcss/tailwind.css";
 
 html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--kp-header-h) + 16px);
+  scrollbar-color: var(--kp-surface-4) transparent;
   &::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 8px;
+    height: 8px;
   }
   &::-webkit-scrollbar-track {
-    background: #424242;
-    border-radius: 5px;
+    background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: #646464;
-    border-radius: 5px;
+    background: var(--kp-surface-4);
+    border-radius: 999px;
   }
 }
 
 body {
-  font-family: 'Noto Sans Variable', 'Noto Sans JP', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  background-color: #111111;
-  color: #888888;
+  font-family: var(--sn-font-ui);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  background-color: var(--sn-surface-canvas);
+  color: var(--sn-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--sn-color-primary) 40%, transparent);
 }
 
 a, button {
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
-img:focus, a:focus, button:focus, div:focus {
+[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -47,25 +56,19 @@ p {
 }
 
 .sn-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kp-surface-4) transparent;
   &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
   &::-webkit-scrollbar-track {
-    background: #424242;
-    border-radius: 5px;
+    background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: #646464;
-    border-radius: 5px;
+    background: var(--kp-surface-4);
+    border-radius: 999px;
   }
 }
 
-.ng-lazyload-extended-placeholder.ng-lazyloading {
-  opacity: 0;
-}
-
-.ng-lazyloaded + .ng-lazyload-placeholder {
-  display: none;
-}
 

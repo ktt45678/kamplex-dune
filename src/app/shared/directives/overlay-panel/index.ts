@@ -1,1 +1,1 @@
-export * from './overlay-panel';
+export * from './overlay-panel/overlay-panel.directive';

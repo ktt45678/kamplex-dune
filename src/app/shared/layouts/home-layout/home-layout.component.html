@@ -1,5 +1,6 @@
-<app-home-header [isFixedNavbar]="true" [navbarSpacing]="fixedNavbarSpacing"></app-home-header>
-<div class="min-h-screen">
+<app-home-header [navbarSpacing]="navbarSpacing()"></app-home-header>
+<main class="min-h-screen">
   <router-outlet></router-outlet>
-</div>
+</main>
 <app-home-footer></app-home-footer>
+<div class="h-tabbar md:hidden"></div>

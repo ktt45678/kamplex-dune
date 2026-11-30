@@ -1,20 +1,21 @@
-<div class="max-w-7xl mx-auto my-8">
-  <ng-container *transloco="let t">
-    <div class="mx-4">
-      <div class="my-8">
-        <h2 class="text-white flex items-center text-2xl font-semibold mb-2">
-          <span>{{ t('media.listPaths.' + currentPath) }}</span>
-          @if (subPathLabel) {
-            <i class="ms ms-chevron-right mx-1"></i>
-            <span>{{ subPathLabel }}</span>
-          }
-        </h2>
-        <div infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!mediaList?.hasNextPage"
-          (scrolled)="onScroll()">
-          <app-media-list [mediaList]="mediaList?.results" [loading]="loadingMediaList"
-            [loadingMore]="loadingMoreMediaList"></app-media-list>
-        </div>
-      </div>
+<ng-container *transloco="let t">
+  <div class="kp-container pb-16 pt-8 md:pt-10">
+    <header class="mb-6 md:mb-8">
+      @if (subPath()) {
+        <p class="eyebrow">{{ t('media.listPaths.' + path()) }}</p>
+        @if (subPathLabel(); as label) {
+          <h1 class="mt-1 display-title text-3xl text-fg md:text-4xl">{{ label }}</h1>
+        } @else {
+          <div class="mt-2 h-9 w-64 max-w-full animate-pulse rounded-sm bg-surface-1"></div>
+        }
+      } @else {
+        <h1 class="display-title text-3xl text-fg md:text-4xl">{{ t('media.listPaths.' + path()) }}</h1>
+      }
+    </header>
+    <div infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollDisabled]="!mediaList()?.hasNextPage"
+      (scrolled)="onScroll()">
+      <app-media-list [mediaList]="mediaList()?.results" [loading]="loading()"
+        [loadingMore]="loadingMore()"></app-media-list>
     </div>
-  </ng-container>
-</div>
+  </div>
+</ng-container>

@@ -9,7 +9,10 @@ export const HOME_ROUTES: Routes = [
     component: HomeComponent,
     pathMatch: 'full',
     data: {
-      title: 'home'
+      title: 'home',
+      siteTitle: true,
+      description: 'home',
+      fixedNavbarSpacing: false
     },
     providers: [
       {

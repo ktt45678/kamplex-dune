@@ -1,10 +1,10 @@
 <ng-container *transloco="let t">
   <div>
-    <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('users.updateBirthdate.formHeader')
+    <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('users.updateBirthdate.formHeader')
       }}</h3>
     <form id="update-birthdate-form" [formGroup]="updateBirthdateForm" formHandler
       (ngSubmit)="onUpdateBirthdateFormSubmit()">
-      <label for="birthdate" class="text-white inline-block text-base font-medium mb-2">{{
+      <label for="birthdate" class="text-fg inline-block text-base font-medium mb-2">{{
         t('users.updateBirthdate.birthdate') }}</label>
       <div id="birthdate" formGroupName="birthdate" class="dropdown-group flex flex-wrap w-full"
         aria-describedby="birthdate-error">
@@ -30,16 +30,16 @@
       <small id="birthdate-error" class="text-invalid text-xs block my-2"
         [invalidControl]="updateBirthdateForm.controls.birthdate">{{ updateBirthdateForm.controls.birthdate.errors |
         firstErrorKey:'updateBirthdate':'birthdate' }}</small>
-      <p class="text-gray-400 flex text-sm mt-2">
+      <p class="text-fg-muted flex text-sm mt-2">
         <span>*</span>
         <span class="ml-1">{{ t('users.updateBirthdate.birthdateNote') }}</span>
       </p>
     </form>
   </div>
   <div snDialogFooter>
-    <button snButton type="button" (click)="onUpdateBirthdateFormCancel()" variant="text" color="none"
-      size="sm">{{ t('users.updateBirthdate.cancel') }}</button>
-    <button snButton type="submit" form="update-birthdate-form" [disabled]="updateBirthdateForm.disabled"
-      size="sm">{{ t('users.updateBirthdate.submit') }}</button>
+    <button snButton type="button" (click)="onUpdateBirthdateFormCancel()" variant="text" color="none">{{
+      t('users.updateBirthdate.cancel') }}</button>
+    <button snButton type="submit" form="update-birthdate-form" [disabled]="updateBirthdateForm.disabled">{{
+      t('users.updateBirthdate.submit') }}</button>
   </div>
 </ng-container>

@@ -9,6 +9,7 @@ import type { MediaExternalStreams } from './media-external-streams.model';
 import type { MediaScannerData } from './media-scanner-data.model';
 import type { MediaCollection } from './media-collection.model';
 import type { Tag } from './tag.model';
+import type { RatingDistribution } from './rating-distribution.model';
 
 export interface MediaDetails extends Media {
   studios: Production[];
@@ -21,6 +22,7 @@ export interface MediaDetails extends Media {
   visibility: number;
   status: string;
   inCollections?: MediaCollection[];
+  ratingDistribution?: RatingDistribution;
   externalIds: MediaExternalIds;
   externalStreams?: MediaExternalStreams;
   scanner?: MediaScannerData;

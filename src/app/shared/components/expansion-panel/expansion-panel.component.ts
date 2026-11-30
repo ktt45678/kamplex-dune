@@ -1,7 +1,7 @@
 import { AfterContentInit, ChangeDetectionStrategy, Component, contentChildren, input, OnInit, signal, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { TemplateForDirective } from '../../directives/common-directive/template-for';
+import { TemplateForDirective } from '../../directives/common-directive';
 
 @Component({
   standalone: true,

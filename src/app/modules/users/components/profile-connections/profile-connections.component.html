@@ -1,0 +1,17 @@
+<ng-container *transloco="let t">
+  @for (connection of links(); track connection._id) {
+    <a class="chip gap-1.5 bg-surface-2 text-tint-text hover:bg-tint-soft" [style.--tint]="colors[connection.provider]"
+      [href]="connection.url" target="_blank" rel="noopener noreferrer"
+      [attr.aria-label]="t('users.profile.connectionLinkAriaLabel', { username: connection.username, provider: names[connection.provider] })">
+      <span class="flex text-tint-text">
+        @switch (connection.provider) {
+          @case ('anilist') { <app-anilist-icon></app-anilist-icon> }
+          @case ('myanimelist') { <app-myanimelist-icon></app-myanimelist-icon> }
+          @case ('simkl') { <app-simkl-icon></app-simkl-icon> }
+          @case ('discord') { <app-discord-icon></app-discord-icon> }
+        }
+      </span>
+      {{ connection.username }}
+    </a>
+  }
+</ng-container>

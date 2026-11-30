@@ -3,20 +3,55 @@
     "formHeader": "Đăng nhập",
     "email": "Địa chỉ email",
     "password": "Mật khẩu",
-    "resetPassword": "Quên mật khẩu?",
+    "forgotPassword": "Quên mật khẩu?",
     "signUp": "Tạo tài khoản",
-    "submit": "Đăng nhập"
+    "submit": "Đăng nhập",
+    "alreadySignedIn": "Bạn đã đăng nhập với tài khoản {{ username }}",
+    "returnToHome": "Trang chủ",
+    "signOut": "Đăng xuất"
   },
   "signUp": {
-    "formHeader": "Missing value for 'auth.signUp.formHeader'",
-    "username": "Missing value for 'auth.signUp.username'",
-    "email": "Missing value for 'auth.signUp.email'",
-    "password": "Missing value for 'auth.signUp.password'",
-    "birthdate": "Missing value for 'auth.signUp.birthdate'",
-    "birthdateDay": "Missing value for 'auth.signUp.birthdateDay'",
-    "birthdateMonth": "Missing value for 'auth.signUp.birthdateMonth'",
-    "birthdateYear": "Missing value for 'auth.signUp.birthdateYear'",
-    "signIn": "Missing value for 'auth.signUp.signIn'",
-    "submit": "Missing value for 'auth.signUp.submit'"
+    "formHeader": "Tạo tài khoản",
+    "username": "Tên người dùng",
+    "email": "{{ auth.signIn.email }}",
+    "password": "{{ auth.signIn.password }}",
+    "birthdate": "Ngày sinh",
+    "birthdateDay": "Ngày",
+    "birthdateMonth": "Tháng",
+    "birthdateYear": "Năm",
+    "signIn": "Đăng nhập",
+    "submit": "Đăng ký",
+    "successMessageSummary": "Đã tạo tài khoản",
+    "successMessageDetail": "Vui lòng kiểm tra email để kích hoạt tài khoản",
+    "resendEmail": "Gửi lại email",
+    "resendEmailCountdown": "Có thể gửi lại sau"
+  },
+  "confirmEmail": {
+    "header": "Xác nhận email",
+    "successMessageSummary": "Thành công",
+    "successMessageDetail": "Email của bạn đã được kích hoạt",
+    "failureMessageSummary": "Thất bại",
+    "failureMessageDetail": "Yêu cầu kích hoạt này không hợp lệ hoặc đã hết hạn",
+    "returnToHome": "{{ auth.signIn.returnToHome }}"
+  },
+  "forgotPassword": {
+    "formHeader": "Quên mật khẩu",
+    "email": "Nhập email của bạn",
+    "signIn": "{{ auth.signUp.signIn }}",
+    "submit": "Gửi",
+    "resend": "Gửi lại email",
+    "successMessageDetail": "Chúng tôi đã gửi email đặt lại mật khẩu đến địa chỉ bạn đã nhập",
+    "successMessageDetail2": "Vui lòng kiểm tra cả thư mục Spam và Quảng cáo trước khi yêu cầu gửi lại.",
+    "resendEmail": "{{ auth.signUp.resendEmail }}",
+    "resendEmailCountdown": "{{ auth.signUp.resendEmailCountdown }}"
+  },
+  "resetPassword": {
+    "formHeader": "Đặt lại mật khẩu",
+    "password": "Nhập mật khẩu mới",
+    "signIn": "{{ auth.signUp.signIn }}",
+    "submit": "{{ auth.forgotPassword.submit }}",
+    "successMessageSummary": "Đã đặt lại mật khẩu",
+    "successMessageDetail": "Bây giờ bạn có thể dùng mật khẩu này để đăng nhập",
+    "returnToHome": "{{ auth.confirmEmail.returnToHome }}"
   }
 }

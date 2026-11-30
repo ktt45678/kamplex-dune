@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('admin.addMediaVideo.formHeader') }}</h3>
+  <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('admin.addMediaVideo.formHeader') }}</h3>
   <form [formGroup]="addVideoForm" formHandler (ngSubmit)="onAddVideoFormSubmit()">
     <div class="flex flex-wrap">
       <div class="w-full md:w-2/5">
@@ -34,10 +34,10 @@
     </div>
     <div class="flex mt-4">
       <div class="ml-auto">
-        <button snButton type="button" (click)="onAddVideoFormCancel()" variant="text" color="secondary"
-          size="sm">{{ t('admin.addMediaVideo.cancel') }}</button>
-        <button snButton type="submit" class="ml-1" [disabled]="isAddingVideo"
-          size="sm">{{ t('admin.addMediaVideo.submit') }}</button>
+        <button snButton type="button" (click)="onAddVideoFormCancel()" variant="text" color="secondary">{{
+          t('admin.addMediaVideo.cancel') }}</button>
+        <button snButton type="submit" class="ml-1" [disabled]="isAddingVideo">{{
+          t('admin.addMediaVideo.submit') }}</button>
       </div>
     </div>
   </form>

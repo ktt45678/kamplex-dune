@@ -1,0 +1,66 @@
+<ng-container *transloco="let t">
+  @let h = history();
+  <a class="group relative block" [routerLink]="['/watch', h.media._id]" [queryParams]="watchParams()"
+    [style.--tint]="tint()">
+    <div class="relative aspect-video overflow-hidden rounded-sm bg-surface-2">
+      @if (image(); as img) {
+        <img class="size-full object-cover" [appImageSrc]="img"
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw" [alt]="h.media.title"
+          errorImage="assets/images/episode-image-error-md.png">
+      } @else {
+        <img class="size-full object-cover" src="assets/images/episode-image-md.png" loading="lazy" alt="">
+      }
+      <span class="absolute inset-0 grid place-items-center bg-black/35 text-white opacity-0 transition duration-160
+        ease-kp group-hover/resume:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+        <i class="ms ms-play-arrow ms-fill ms-icon-2xl"></i>
+      </span>
+      @if (h.episode) {
+        <span class="absolute left-2 bottom-3 rounded-xs bg-black/70 px-1.5 py-0.5 text-2xs font-bold text-white">{{
+          t('cards.episodeShort', { ep: h.episode.epNumber }) }}
+        </span>
+      }
+      <span class="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+        <i class="block h-full rounded-r-xs bg-accent" [style.width.%]="progress()"></i>
+      </span>
+    </div>
+    <p class="mt-2.5 truncate font-semibold leading-snug text-fg transition-colors group-hover:text-tint-text">
+      {{ h.media.title }}</p>
+    <p class="mt-0.5 dot-sep truncate text-xs text-fg-subtle">
+      @if (h.episode?.name) {
+        <span>{{ h.episode.name }}</span>
+      }
+      @if (h.next) {
+        <span>{{ t('cards.upNext') }}</span>
+      } @else if (runtime()) {
+        <span>{{ t('cards.minutesLeft', { minutes: minutesLeft() }) }}</span>
+      }
+    </p>
+  </a>
+  @if (removing()) {
+    <div
+      class="absolute inset-x-0 top-0 z-10 grid aspect-video place-items-center rounded-sm bg-black/75 backdrop-blur-xs"
+      role="status">
+      <div class="flex flex-col items-center gap-2">
+        <p class="text-2sm font-semibold text-white">{{ t('cards.removedFromContinue') }}</p>
+        <div class="flex items-center gap-2">
+          <button type="button" class="glass-btn inline-flex h-8 items-center gap-1.5 rounded-full pr-3.5 pl-2.5
+            text-2sm font-semibold text-white transition-colors duration-160" (click)="undo()">
+            <i class="ms ms-undo ms-icon-sm" aria-hidden="true"></i>{{ t('cards.undo') }}</button>
+          <!-- Skips the undo window, the record is deleted now -->
+          <button type="button"
+            class="glass-btn grid size-8 place-items-center rounded-full text-white transition-colors duration-160"
+            [attr.aria-label]="t('cards.hideNow')" [snTooltip]="t('cards.hideNow')" (click)="hideNow()">
+            <i class="ms ms-visibility-off ms-icon-sm" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <button type="button" class="glass-btn absolute top-1.5 right-1.5 z-10 grid size-8 place-items-center rounded-full
+      text-white opacity-0 transition duration-160 focus-visible:opacity-100 group-hover/resume:opacity-100
+      pointer-coarse:opacity-100" [attr.aria-label]="t('cards.removeFromContinue')"
+      [snTooltip]="t('cards.removeFromContinue')" (click)="onRemove($event)">
+      <i class="ms ms-close ms-icon-sm"></i>
+    </button>
+  }
+</ng-container>

@@ -1,7 +1,6 @@
 <ng-container *transloco="let t">
   <div>
-    <h3 class="text-white text-2xl font-bold text-center mb-4">{{ t('users.updateUsername.formHeader') }}
-    </h3>
+    <h3 class="text-fg text-2xl font-bold text-center mb-4">{{ t('users.updateUsername.formHeader') }}</h3>
     <form id="update-username-form" [formGroup]="updateUsernameForm" formHandler
       (ngSubmit)="onUpdateUsernameFormSubmit()">
       <label for="username" class="inline-block text-base font-medium mb-1.5">{{
@@ -21,9 +20,9 @@
     </form>
   </div>
   <div snDialogFooter>
-    <button snButton type="button" (click)="onUpdateUsernameFormCancel()" variant="text" color="none"
-      size="sm">{{ t('users.updateUsername.cancel') }}</button>
-    <button snButton type="submit" form="update-username-form" [disabled]="updateUsernameForm.disabled"
-      size="sm">{{ t('users.updateUsername.submit') }}</button>
+    <button snButton type="button" (click)="onUpdateUsernameFormCancel()" variant="text" color="none">{{
+      t('users.updateUsername.cancel') }}</button>
+    <button snButton type="submit" form="update-username-form" [disabled]="updateUsernameForm.disabled">{{
+      t('users.updateUsername.submit') }}</button>
   </div>
 </ng-container>

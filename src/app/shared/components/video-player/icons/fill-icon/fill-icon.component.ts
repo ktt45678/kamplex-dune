@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   selector: 'player-fill-icon',
   standalone: true,
   templateUrl: './fill-icon.component.html',
-  styles: [],
+  styleUrl: './fill-icon.component.scss',
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

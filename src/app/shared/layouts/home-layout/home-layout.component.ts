@@ -1,44 +1,31 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, map, startWith, tap } from 'rxjs';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 
-import { HomeFooterComponent } from '../../components/home-footer/home-footer.component';
-import { HomeHeaderComponent } from '../../components/home-header/home-header.component';
+import { HomeFooterComponent } from '../../components/home-footer';
+import { HomeHeaderComponent } from '../../components/home-header';
 
 @Component({
   standalone: true,
   selector: 'app-home-layout',
   templateUrl: './home-layout.component.html',
-  styleUrls: ['./home-layout.component.scss'],
+  styleUrl: './home-layout.component.scss',
   imports: [HomeHeaderComponent, RouterOutlet, HomeFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HomeLayoutComponent implements OnInit {
-  fixedNavbarSpacing: boolean = true;
+export class HomeLayoutComponent {
+  private readonly router = inject(Router);
 
-  constructor(private ref: ChangeDetectorRef, private router: Router) { }
+  readonly navbarSpacing = toSignal(this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd),
+    map(() => this.readNavbarSpacing())
+  ), { initialValue: this.readNavbarSpacing() });
 
-  ngOnInit(): void {
-    this.handleNavbarSpacing();
-  }
-
-  private handleNavbarSpacing(): void {
-    this.router.events.pipe(
-      filter((event) => event instanceof NavigationEnd),
-      startWith(this.router),
-      map(() => {
-        let route: ActivatedRoute = this.router.routerState.root;
-        while (route.firstChild && !route.snapshot.data['applyToChildren'])
-          route = route.firstChild;
-        return route.snapshot.data;
-      }),
-      tap(routeData => {
-        const fixedNavbarSpacing = routeData['fixedNavbarSpacing'] ?? true;
-        if (this.fixedNavbarSpacing !== fixedNavbarSpacing) {
-          this.fixedNavbarSpacing = fixedNavbarSpacing;
-          this.ref.markForCheck();
-        }
-      })
-    ).subscribe();
+  private readNavbarSpacing(): boolean {
+    let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    while (route?.firstChild && !route.data['applyToChildren'])
+      route = route.firstChild;
+    return route?.data['fixedNavbarSpacing'] ?? true;
   }
 }

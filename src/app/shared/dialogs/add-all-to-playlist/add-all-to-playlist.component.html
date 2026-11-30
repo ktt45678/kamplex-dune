@@ -1,28 +1,37 @@
 <ng-container *transloco="let t; loadingTpl: loadingSpinner">
-  <input #inputSearchPlaylists class="w-full" id="search" type="text" size="sm" aria-label="Search playlists"
-    [placeholder]="t('media.playlists.search')" snInputText>
+  <input #inputSearchPlaylists class="w-full" id="search" type="text" size="sm"
+    [attr.aria-label]="t('media.playlists.search')" [placeholder]="t('media.playlists.search')" snInputText>
   @if (loadingPlaylist) {
     <ng-container *ngTemplateOutlet="loadingSpinner"></ng-container>
   } @else {
-    <form id="add-all-items-form" [formGroup]="addAllItemsForm" formHandler (ngSubmit)="onAddAllItemsFormSubmit()">
+    <form id="add-all-items-form" class="mt-3" [formGroup]="addAllItemsForm" formHandler
+      (ngSubmit)="onAddAllItemsFormSubmit()">
       @if (!playlistsToAdd?.length) {
-        <p class="text-gray-400 font-medium my-4 text-center">
-          {{ t('media.playlists.noPlaylists') }}
-        </p>
+        <p class="py-8 text-center text-2sm text-fg-muted">{{ t('media.playlists.noPlaylists') }}</p>
       } @else {
-        @for (playlist of playlistsToAdd; track playlist) {
-          <sn-radio-group formControlName="playlistId">
-            <sn-radio [value]="playlist._id">{{ playlist.name }}</sn-radio>
-          </sn-radio-group>
-        }
+        <div class="flex max-h-72 flex-col gap-0.5 overflow-y-auto" role="radiogroup"
+          [attr.aria-label]="t('media.playlists.addAllToPlaylists')">
+          @for (playlist of playlistsToAdd; track playlist._id) {
+            @let checked = addAllItemsForm.controls.playlistId.value === playlist._id;
+            <button type="button" role="radio" class="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2 text-left
+              text-2sm text-fg transition-colors duration-160 hover:bg-surface-2" [attr.aria-checked]="checked"
+              [disabled]="addAllItemsForm.disabled"
+              (click)="addAllItemsForm.controls.playlistId.setValue(playlist._id)">
+              <i class="ms ms-icon-md"
+                [class]="checked ? 'ms-radio-button-checked ms-fill text-accent' : 'ms-radio-button-unchecked text-fg-subtle'"
+                aria-hidden="true"></i>
+              <span class="truncate">{{ playlist.name }}</span>
+            </button>
+          }
+        </div>
       }
     </form>
   }
-  <button snButton type="submit" form="add-all-items-form" class="w-full"
- icon="playlist_add" [disabled]="addAllItemsForm.disabled" size="sm">{{ t('media.playlists.add') }}</button>
+  <button snButton type="submit" form="add-all-items-form" class="mt-4 w-full" icon="playlist_add"
+    [disabled]="addAllItemsForm.disabled || addAllItemsForm.invalid">{{ t('media.playlists.add') }}</button>
 </ng-container>
 <ng-template #loadingSpinner>
-  <div class="flex justify-center items-center h-96">
+  <div class="flex h-48 items-center justify-center">
     <sn-progress-spinner></sn-progress-spinner>
   </div>
 </ng-template>

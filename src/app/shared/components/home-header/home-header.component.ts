@@ -1,176 +1,65 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, Renderer2, ViewChild, DOCUMENT } from '@angular/core';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { DialogService } from 'ashen-ui/dialog';
-import { Drawer, DrawerTitle } from 'ashen-ui/drawer';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, NgZone, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { DialogService, SnDialogRef } from 'ashen-ui/dialog';
 import { Button } from 'ashen-ui/button';
-import { LazyLoadImageModule } from 'ng-lazyload-image';
-import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { filter, first, Subscription, takeUntil } from 'rxjs';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { fromEvent } from 'rxjs';
 
-import { CursorPaginated, Genre, Media, UserDetails } from '../../../core/models';
-import { AuthService, DestroyService, GenresService, MediaService } from '../../../core/services';
 import { UserPermission } from '../../../core/enums';
+import { AuthService } from '../../../core/services';
 import { SearchOverlayComponent } from '../../dialogs/search-overlay';
-import { ThumbhashUrlPipe } from '../../pipes/placeholder-pipe/thumbhash-url/thumbhash-url.pipe';
-import { SubstringPipe } from '../../pipes/string-pipe/substring/substring.pipe';
-import { IsGrantedPipe } from '../../pipes/permission-pipe/is-granted/is-granted.pipe';
-import { AvatarComponent } from '../avatar/avatar.component';
-import { SkeletonComponent } from '../skeleton/skeleton.component';
-import { MenuItemDirective } from '../../directives/cdk-menu-custom/menu-item/menu-item.directive';
-import { MenuDirective } from '../../directives/cdk-menu-custom/menu/menu.directive';
-import { MenuTriggerDirective } from '../../directives/cdk-menu-custom/menu-trigger/menu-trigger.directive';
+import { IsGrantedPipe } from '../../pipes/permission-pipe';
+import { UserAvatarComponent } from '../user-avatar';
+import { MenuItemDirective, MenuDirective, MenuTriggerDirective } from '../../directives/cdk-menu-custom';
+import { BottomNavComponent } from '../bottom-nav';
 
 @Component({
   standalone: true,
   selector: 'app-home-header',
   templateUrl: './home-header.component.html',
-  styleUrls: ['./home-header.component.scss'],
-  imports: [TranslocoDirective, NgClass, Button, MenuTriggerDirective, RouterLink, RouterLinkActive, NgTemplateOutlet, MenuDirective, MenuItemDirective, InfiniteScrollDirective, SkeletonComponent, Drawer, DrawerTitle, LazyLoadImageModule, AvatarComponent, IsGrantedPipe, SubstringPipe, ThumbhashUrlPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService]
+  styleUrl: './home-header.component.scss',
+  imports: [TranslocoDirective, Button, RouterLink, RouterLinkActive, MenuTriggerDirective, MenuDirective,
+    MenuItemDirective, UserAvatarComponent, IsGrantedPipe, BottomNavComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HomeHeaderComponent implements OnInit {
-  @Input() isFixedNavbar: boolean = false;
-  @Input() navbarSpacing: boolean = true;
-  UserPermission = UserPermission;
-  currentUser!: UserDetails | null;
-  genreList?: CursorPaginated<Genre>;
-  isMobileMenuOpened: boolean = false;
-  displaySidebar: boolean = false;
-  displaySidebarGenres: boolean = false;
-  loadingGenres: boolean = false;
-  loadingMoreGenres: boolean = false;
-  genreLimit: number = 48;
-  currentPageYOffset: number;
-  showTop: string = 'top-0';
-  hideTop: string = '-top-14';
-  headerHeight: number = 56;
-  sidebarNavigationSub?: Subscription;
-  skeletonArray: Array<any> = [];
+export class HomeHeaderComponent {
+  private readonly router = inject(Router);
+  private readonly dialogService = inject(DialogService);
+  private readonly authService = inject(AuthService);
+  private readonly translocoService = inject(TranslocoService);
+  private searchDialogRef?: SnDialogRef<unknown, SearchOverlayComponent>;
 
-  constructor(@Inject(DOCUMENT) private document: Document, private ref: ChangeDetectorRef, private renderer: Renderer2,
-    private router: Router, private dialogService: DialogService, private authService: AuthService,
-    private mediaService: MediaService, private genresService: GenresService, private destroyService: DestroyService) {
-    this.currentPageYOffset = window.scrollY + this.headerHeight;
-    this.skeletonArray = new Array(this.genreLimit);
-  }
+  readonly navbarSpacing = input(true);
+  readonly UserPermission = UserPermission;
+  readonly currentUser = toSignal(this.authService.currentUser$, { initialValue: this.authService.currentUser });
+  readonly scrolled = signal(window.scrollY > 8);
 
-  ngOnInit(): void {
-    this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe(user => {
-      this.currentUser = user;
-      this.ref.markForCheck();
-    });
-    this.loadGenres();
-  }
-
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    if (this.isMobileMenuOpened || !this.isFixedNavbar) return;
-    const element = this.document.getElementById('navbar');
-    if (!element) return;
-    if (window.scrollY > this.currentPageYOffset) {
-      this.renderer.removeClass(element, this.showTop);
-      this.renderer.addClass(element, this.hideTop);
-    } else if (!this.isMobileMenuOpened) {
-      this.renderer.removeClass(element, this.hideTop);
-      this.renderer.addClass(element, this.showTop);
-    }
-  }
-
-  @HostListener('window:keydown', ['$event'])
-  onWindowKeydown(event: KeyboardEvent): void {
-    if (event.ctrlKey) {
-      if (event.key === 'k') {
-        event.preventDefault();
-      }
-    }
-  }
-
-  @HostListener('window:keyup', ['$event'])
-  onWindowKeyup(event: KeyboardEvent): void {
-    if (event.ctrlKey) {
-      if (event.key === 'k') {
-        this.showSearchDialog();
-      }
-    }
-  }
-
-  toggleMobileMenu(): void {
-    this.displaySidebar = !this.displaySidebar;
-  }
-
-  onSidebarVisibleChange(visible: boolean) {
-    if (this.sidebarNavigationSub && !this.sidebarNavigationSub.closed)
-      this.sidebarNavigationSub?.unsubscribe();
-    if (visible) {
-      this.router.events.pipe(
-        filter((event) => event instanceof NavigationEnd),
-        first()
-      ).subscribe(() => {
-        this.displaySidebar = false;
+  constructor() {
+    const ngZone = inject(NgZone);
+    const destroyRef = inject(DestroyRef);
+    ngZone.runOutsideAngular(() => {
+      fromEvent(window, 'scroll', { passive: true }).pipe(takeUntilDestroyed(destroyRef))
+        .subscribe(() => this.scrolled.set(window.scrollY > 8));
+      fromEvent<KeyboardEvent>(window, 'keydown').pipe(takeUntilDestroyed(destroyRef)).subscribe(event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+          event.preventDefault();
+          ngZone.run(() => this.showSearchDialog());
+        }
       });
-    }
-  }
-
-  loadGenres(resetList?: boolean, pageToken?: string): void {
-    if (resetList)
-      this.loadingGenres = true;
-    else
-      this.loadingMoreGenres = true;
-    const sort = 'asc(name)';
-    this.genresService.findPageCursor({
-      pageToken: pageToken,
-      sort: sort,
-      limit: this.genreLimit
-    }).subscribe(newList => {
-      this.appendPlaylists(newList);
-    }).add(() => {
-      if (resetList)
-        this.loadingGenres = false;
-      else
-        this.loadingMoreGenres = false;
-      this.updateGenreSkeletonArray();
-      this.ref.markForCheck();
     });
-  }
-
-  appendPlaylists(newList: CursorPaginated<Genre>, resetList?: boolean): void {
-    if (!this.genreList || resetList) {
-      this.genreList = newList;
-      return;
-    }
-    this.genreList = {
-      hasNextPage: newList.hasNextPage,
-      nextPageToken: newList.nextPageToken,
-      prevPageToken: newList.prevPageToken,
-      totalResults: newList.totalResults,
-      results: [...this.genreList.results, ...newList.results]
-    };
-  }
-
-  updateGenreSkeletonArray(): void {
-    if (!this.genreList || !this.genreLimit) return;
-    const itemLeft = this.genreList.totalResults - this.genreList.results.length;
-    if (itemLeft < this.genreLimit) {
-      this.skeletonArray = new Array(itemLeft);
-    }
-  }
-
-  onGenresMenuScroll(): void {
-    if (!this.genreList || !this.genreList.hasNextPage || this.loadingMoreGenres) return;
-    this.loadGenres(false, this.genreList.nextPageToken);
   }
 
   showSearchDialog(): void {
-    this.dialogService.open(SearchOverlayComponent, {
-      width: '580px',
+    if (this.searchDialogRef) return;
+    this.searchDialogRef = this.dialogService.open(SearchOverlayComponent, {
+      width: '640px',
       closable: false,
-      ariaLabel: 'Search media',
-      panelClass: 'bg-neutral-800 self-start -mt-3',
+      ariaLabel: this.translocoService.translate('homeHeader.search'),
+      panelClass: 'self-start mt-16 bg-surface-1',
       bodyClass: 'p-0'
     });
+    this.searchDialogRef.afterClosed().subscribe(() => this.searchDialogRef = undefined);
   }
 
   onSignOut(): void {
@@ -178,5 +67,4 @@ export class HomeHeaderComponent implements OnInit {
       this.router.navigate(['/sign-in']);
     });
   }
-
 }

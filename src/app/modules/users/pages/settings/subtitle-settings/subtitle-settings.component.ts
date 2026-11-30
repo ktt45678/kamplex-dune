@@ -1,23 +1,24 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { NgStyle } from '@angular/common';
-import { animate, style, transition, trigger } from '@angular/animations';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Button } from 'ashen-ui/button';
 import { Select } from 'ashen-ui/select';
 import { ListOption } from 'ashen-ui/listbox';
 import { Slider } from 'ashen-ui/slider';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { debounceTime, first, takeUntil } from 'rxjs';
+import { debounceTime, finalize, map, startWith } from 'rxjs';
 
 import { DropdownOptionDto } from '../../../../../core/dto/media';
 import { SubtitleOptions } from '../../../../../core/dto/users';
 import { FontFamily, FontWeight, TextEdgeStyle } from '../../../../../core/enums';
-import { UserDetails } from '../../../../../core/models';
-import { AuthService, UsersService, DestroyService } from '../../../../../core/services';
-import { detectFormChange, getFontFamily, getTextEdgeStyle, prepareColor, scaleFontSize, scaleFontWeight } from '../../../../../core/utils';
-import { ColorPickerComponent } from '../../../../../shared/components/color-picker/color-picker.component';
-import { DisabledControlDirective } from '../../../../../shared/directives/form-directive/disabled-control/disabled-control.directive';
-import { FormHandlerDirective } from '../../../../../shared/directives/form-directive/form-handler/form-handler.directive';
+import { AuthService, UsersService } from '../../../../../core/services';
+import {
+  detectFormChange, getFontFamily, getTextEdgeStyle, prepareColor, readLocalPlayerSettings, scaleFontSize,
+  scaleFontWeight, toHexColor, writeLocalPlayerSettings
+} from '../../../../../core/utils';
+import { ColorPickerComponent } from '../../../../../shared/components/color-picker';
+import { DisabledControlDirective, FormHandlerDirective } from '../../../../../shared/directives/form-directive';
+import { UnsavedChangesBarComponent } from '../../../components/unsaved-changes-bar';
+import { SettingsFeedbackService } from '../../../services/settings-feedback.service';
 
 interface UpdateSubtitleForm {
   fontSize: FormControl<number>;
@@ -37,94 +38,45 @@ interface UpdateSubtitleForm {
   selector: 'app-subtitle-settings',
   templateUrl: './subtitle-settings.component.html',
   styleUrls: ['./subtitle-settings.component.scss'],
-  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Slider, DisabledControlDirective, Select, ListOption, ColorPickerComponent, NgStyle, Button],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DestroyService],
-  animations: [
-    trigger('updateSubtitleToast', [
-      transition(':enter', [
-        style({ transform: 'translateY(100%)', opacity: 0 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(0)', opacity: 1 }))
-      ]),
-      transition(':leave', [
-        style({ transform: 'translateY(0)', opacity: 1 }),
-        animate('200ms ease-in-out', style({ transform: 'translateY(100%)', opacity: 0 }))
-      ])
-    ])
-  ]
+  imports: [TranslocoDirective, ReactiveFormsModule, FormHandlerDirective, Slider, DisabledControlDirective, Select,
+    ListOption, ColorPickerComponent, UnsavedChangesBarComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SubtitleSettingsComponent implements OnInit {
-  currentUser: UserDetails | null = null;
-  updateSubtitleForm: FormGroup<UpdateSubtitleForm>;
-  fontFamilyList: DropdownOptionDto[] = [];
-  fontWeightList: DropdownOptionDto[] = [];
-  textEdgeStyleList: DropdownOptionDto[] = [];
-  previewStyles: NgStyle['ngStyle'];
-  updateSubtitleInitValue: object = {};
-  hasUnsavedChanges: boolean = false;
+export class SubtitleSettingsComponent {
+  private readonly settingsFeedback = inject(SettingsFeedbackService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly authService = inject(AuthService);
+  private readonly usersService = inject(UsersService);
 
-  constructor(private ref: ChangeDetectorRef, private translocoService: TranslocoService, private authService: AuthService,
-    private usersService: UsersService, private destroyService: DestroyService) {
-    this.updateSubtitleForm = new FormGroup<UpdateSubtitleForm>({
-      fontSize: new FormControl(),
-      fontFamily: new FormControl(null),
-      fontWeight: new FormControl(null),
-      textColor: new FormControl(null),
-      textAlpha: new FormControl(),
-      textEdge: new FormControl(null),
-      bgColor: new FormControl(null),
-      bgAlpha: new FormControl(),
-      winColor: new FormControl(null),
-      winAlpha: new FormControl()
-    });
-  }
+  readonly currentUser = toSignal(this.authService.currentUser$, { initialValue: this.authService.currentUser });
+  readonly updateSubtitleForm = new FormGroup<UpdateSubtitleForm>({
+    fontSize: new FormControl(100, { nonNullable: true }),
+    fontFamily: new FormControl(null),
+    fontWeight: new FormControl(null),
+    textColor: new FormControl(null),
+    textAlpha: new FormControl(100, { nonNullable: true }),
+    textEdge: new FormControl(null),
+    bgColor: new FormControl(null),
+    bgAlpha: new FormControl(100, { nonNullable: true }),
+    winColor: new FormControl(null),
+    winAlpha: new FormControl(100, { nonNullable: true })
+  });
+  readonly hasUnsavedChanges = signal(false);
+  readonly saving = signal(false);
+  readonly fontFamilyList = this.createFontFamilyList();
+  readonly fontWeightList = this.createFontWeightList();
+  readonly textEdgeStyleList = this.createTextEdgeStyleList();
 
-  ngOnInit(): void {
-    this.authService.currentUser$.pipe(takeUntil(this.destroyService)).subscribe((user) => {
-      this.currentUser = user;
-      this.ref.markForCheck();
-    });
-    this.authService.currentUser$.pipe(first()).subscribe((user) => {
-      if (!user) return;
-      this.patchUpdateSubtitleForm(user);
-      this.renderSubtitlePreview(this.updateSubtitleForm.value);
-    });
-    this.translocoService.langChanges$.pipe(first()).subscribe(() => {
-      this.createDropdownOptions();
-      this.ref.markForCheck();
-    });
-    this.updateSubtitleForm.valueChanges.pipe(debounceTime(200), takeUntil(this.destroyService)).subscribe(value => {
-      this.renderSubtitlePreview(value);
-      this.ref.markForCheck();
-    });
-  }
+  private readonly formValue = toSignal(this.updateSubtitleForm.valueChanges.pipe(
+    startWith(null),
+    debounceTime(150),
+    map(() => this.updateSubtitleForm.getRawValue())
+  ), { initialValue: this.updateSubtitleForm.getRawValue() });
 
-  patchUpdateSubtitleForm(user: UserDetails): void {
-    const settings = user.settings!.subtitle;
-    const textColor = settings.textColor != undefined ? ('#' + settings.textColor.toString(16)) : null;
-    const backgroundColor = settings.bgColor != undefined ? ('#' + settings.bgColor.toString(16)) : null;
-    const windowColor = settings.winColor != undefined ? ('#' + settings.winColor.toString(16)) : null;
-    const textOpacity = settings.textAlpha != undefined ? settings.textAlpha : 100;
-    const backgroundOpacity = settings.bgAlpha != undefined ? settings.bgAlpha : 100;
-    const windowOpacity = settings.winAlpha != undefined ? settings.winAlpha : 100;
-    this.updateSubtitleForm.patchValue({
-      fontSize: settings.fontSize || 100,
-      fontFamily: settings.fontFamily || null,
-      fontWeight: settings.fontWeight || 400,
-      textColor: textColor || null,
-      textAlpha: textOpacity,
-      textEdge: settings.textEdge || null,
-      bgColor: backgroundColor || null,
-      bgAlpha: backgroundOpacity,
-      winColor: windowColor || null,
-      winAlpha: windowOpacity
-    });
-    this.updateSubtitleInitValue = { ...this.updateSubtitleForm.value };
-    this.detectUpdateSubtitleFormChange();
-  }
-
-  renderSubtitlePreview(value: typeof this.updateSubtitleForm.value): void {
-    this.previewStyles = {
+  readonly previewStyles = computed(() => {
+    const value = this.formValue();
+    return {
       'font-family': getFontFamily(value.fontFamily),
       'font-size': scaleFontSize(32, value.fontSize),
       'color': prepareColor(value.textColor, value.textAlpha),
@@ -133,115 +85,121 @@ export class SubtitleSettingsComponent implements OnInit {
       '--subtitle-background-color': prepareColor(value.bgColor, value.bgAlpha, 'transparent'),
       '--subtitle-window-color': prepareColor(value.winColor, value.winAlpha, 'transparent')
     };
+  });
+
+  private initValue: typeof this.updateSubtitleForm.value = {};
+
+  constructor() {
+    const user = this.currentUser();
+    this.patchForm(user ? user.settings?.subtitle : readLocalPlayerSettings()?.subtitle);
   }
 
-  detectUpdateSubtitleFormChange(): void {
-    if (!this.currentUser) return;
-    detectFormChange(this.updateSubtitleForm, this.updateSubtitleInitValue, () => {
-      this.hasUnsavedChanges = false;
-    }, () => {
-      this.hasUnsavedChanges = true;
-    }).pipe(takeUntil(this.destroyService)).subscribe();
+  private patchForm(settings?: SubtitleOptions | null): void {
+    this.updateSubtitleForm.patchValue({
+      fontSize: settings?.fontSize || 100,
+      fontFamily: settings?.fontFamily || null,
+      fontWeight: settings?.fontWeight || null,
+      textColor: toHexColor(settings?.textColor),
+      textAlpha: settings?.textAlpha ?? 100,
+      textEdge: settings?.textEdge || null,
+      bgColor: toHexColor(settings?.bgColor),
+      bgAlpha: settings?.bgAlpha ?? 100,
+      winColor: toHexColor(settings?.winColor),
+      winAlpha: settings?.winAlpha ?? 100
+    });
+    this.trackChanges();
+  }
+
+  private trackChanges(): void {
+    this.initValue = { ...this.updateSubtitleForm.value };
+    detectFormChange(this.updateSubtitleForm, this.initValue,
+      () => this.hasUnsavedChanges.set(false),
+      () => this.hasUnsavedChanges.set(true)
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   resetSubtitleUpdate(): void {
-    this.updateSubtitleForm.reset(this.updateSubtitleInitValue);
-    this.detectUpdateSubtitleFormChange();
-    this.hasUnsavedChanges = false;
+    this.updateSubtitleForm.reset(this.initValue);
+    this.trackChanges();
   }
 
-  onUpdateSubtitleFormSubmit() {
-    if (this.updateSubtitleForm.invalid) return;
-    this.updateSubtitleForm.disable({ emitEvent: false });
+  onUpdateSubtitleFormSubmit(): void {
+    if (this.updateSubtitleForm.invalid || this.saving()) return;
     const formValue = this.updateSubtitleForm.getRawValue();
-    const textColor = formValue.textColor != undefined ? parseInt(formValue.textColor.substring(1), 16) : null;
-    const backgroundColor = formValue.bgColor != undefined ? parseInt(formValue.bgColor.substring(1), 16) : null;
-    const windowColor = formValue.winColor != undefined ? parseInt(formValue.winColor.substring(1), 16) : null;
-    const updateSubtitleOptions: SubtitleOptions = {
+    const subtitle: SubtitleOptions = {
       fontSize: formValue.fontSize,
       fontFamily: formValue.fontFamily,
       fontWeight: formValue.fontWeight,
-      textColor,
-      textAlpha: formValue.textAlpha != undefined ? formValue.textAlpha : null,
-      textEdge: formValue.textEdge != undefined ? formValue.textEdge : null,
-      bgColor: backgroundColor,
-      bgAlpha: formValue.bgAlpha != undefined ? formValue.bgAlpha : null,
-      winColor: windowColor,
-      winAlpha: formValue.winAlpha != undefined ? formValue.winAlpha : null
+      textColor: this.fromHexColor(formValue.textColor),
+      textAlpha: formValue.textAlpha ?? null,
+      textEdge: formValue.textEdge ?? null,
+      bgColor: this.fromHexColor(formValue.bgColor),
+      bgAlpha: formValue.bgAlpha ?? null,
+      winColor: this.fromHexColor(formValue.winColor),
+      winAlpha: formValue.winAlpha ?? null
     };
-    return this.usersService.updateSettings(this.currentUser!._id, {
-      subtitle: updateSubtitleOptions
-    }).pipe(takeUntil(this.destroyService)).subscribe(settings => {
-      const updatedUser: UserDetails = { ...this.currentUser!, settings };
-      this.authService.currentUser = updatedUser;
-      this.hasUnsavedChanges = false;
-    }).add(() => {
-      this.updateSubtitleForm.enable({ emitEvent: false });
-      this.updateSubtitleInitValue = { ...this.updateSubtitleForm.value };
-      this.detectUpdateSubtitleFormChange();
-      this.ref.markForCheck();
+    const user = this.currentUser();
+    if (!user) {
+      const localSettings = readLocalPlayerSettings();
+      writeLocalPlayerSettings({ ...localSettings, subtitle: { ...localSettings?.subtitle, ...subtitle } });
+      this.trackChanges();
+      this.settingsFeedback.saved();
+      return;
+    }
+    this.saving.set(true);
+    this.updateSubtitleForm.disable({ emitEvent: false });
+    this.usersService.updateSettings(user._id, { subtitle }).pipe(
+      finalize(() => {
+        this.saving.set(false);
+        this.updateSubtitleForm.enable({ emitEvent: false });
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(settings => {
+      this.authService.currentUser = { ...user, settings };
+      this.trackChanges();
+      this.settingsFeedback.saved();
     });
   }
 
-  createDropdownOptions(): void {
-    this.fontFamilyList = [
-      {
-        label: this.translocoService.translate('media.subtitleFonts.default'),
-        value: null
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.arialSansSerif'),
-        value: FontFamily.ARIAL_SANS_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.robotoSansSerif'),
-        value: FontFamily.ROBOTO_SANS_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.helveticaSansSerif'),
-        value: FontFamily.HELVETICA_SANS_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.verdanaSansSerif'),
-        value: FontFamily.VERDANA_SANS_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.proportionalSansSerif'),
-        value: FontFamily.PROPORTIONAL_SANS_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.monospaceSansSerif'),
-        value: FontFamily.MONOSPACE_SANS_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.proportionalSerif'),
-        value: FontFamily.PROPORTIONAL_SERIF
-      },
-      {
-        label: this.translocoService.translate('media.subtitleFonts.monospaceSerif'),
-        value: FontFamily.MONOSPACE_SERIF
-      }
+  private createFontFamilyList(): DropdownOptionDto[] {
+    const t = (key: string) => this.translocoService.translate(`media.subtitleFonts.${key}`);
+    return [
+      { label: t('default'), value: null },
+      { label: t('arialSansSerif'), value: FontFamily.ARIAL_SANS_SERIF },
+      { label: t('robotoSansSerif'), value: FontFamily.ROBOTO_SANS_SERIF },
+      { label: t('helveticaSansSerif'), value: FontFamily.HELVETICA_SANS_SERIF },
+      { label: t('verdanaSansSerif'), value: FontFamily.VERDANA_SANS_SERIF },
+      { label: t('proportionalSansSerif'), value: FontFamily.PROPORTIONAL_SANS_SERIF },
+      { label: t('monospaceSansSerif'), value: FontFamily.MONOSPACE_SANS_SERIF },
+      { label: t('proportionalSerif'), value: FontFamily.PROPORTIONAL_SERIF },
+      { label: t('monospaceSerif'), value: FontFamily.MONOSPACE_SERIF }
     ];
-    this.fontWeightList = [
-      { label: this.translocoService.translate('media.subtitleFontWeights.default'), value: null },
-      //{ label: this.translocoService.translate('media.subtitleFontWeights.thin'), value: FontWeight.THIN },
-      //{ label: this.translocoService.translate('media.subtitleFontWeights.extraLight'), value: FontWeight.EXTRA_LIGHT },
-      //{ label: this.translocoService.translate('media.subtitleFontWeights.light'), value: FontWeight.LIGHT },
-      { label: this.translocoService.translate('media.subtitleFontWeights.normal'), value: FontWeight.NORMAL },
-      //{ label: this.translocoService.translate('media.subtitleFontWeights.medium'), value: FontWeight.MEDIUM },
-      //{ label: this.translocoService.translate('media.subtitleFontWeights.semiBold'), value: FontWeight.SEMI_BOLD },
-      { label: this.translocoService.translate('media.subtitleFontWeights.bold'), value: FontWeight.BOLD },
-      { label: this.translocoService.translate('media.subtitleFontWeights.extraBold'), value: FontWeight.EXTRA_BOLD },
-      //{ label: this.translocoService.translate('media.subtitleFontWeights.black'), value: FontWeight.BLACK }
+  }
+
+  private createFontWeightList(): DropdownOptionDto[] {
+    const t = (key: string) => this.translocoService.translate(`media.subtitleFontWeights.${key}`);
+    return [
+      { label: t('default'), value: null },
+      { label: t('normal'), value: FontWeight.NORMAL },
+      { label: t('bold'), value: FontWeight.BOLD },
+      { label: t('extraBold'), value: FontWeight.EXTRA_BOLD }
     ];
-    this.textEdgeStyleList = [
-      { label: this.translocoService.translate('media.textEdgeStyles.default'), value: null },
-      { label: this.translocoService.translate('media.textEdgeStyles.none'), value: TextEdgeStyle.NONE },
-      { label: this.translocoService.translate('media.textEdgeStyles.outline'), value: TextEdgeStyle.OUTLINE },
-      { label: this.translocoService.translate('media.textEdgeStyles.raised'), value: TextEdgeStyle.RAISED },
-      { label: this.translocoService.translate('media.textEdgeStyles.depressed'), value: TextEdgeStyle.DEPRESSED },
-      { label: this.translocoService.translate('media.textEdgeStyles.uniform'), value: TextEdgeStyle.UNIFORM },
-      { label: this.translocoService.translate('media.textEdgeStyles.dropshadow'), value: TextEdgeStyle.DROPSHADOW }
+  }
+
+  private createTextEdgeStyleList(): DropdownOptionDto[] {
+    const t = (key: string) => this.translocoService.translate(`media.textEdgeStyles.${key}`);
+    return [
+      { label: t('default'), value: null },
+      { label: t('none'), value: TextEdgeStyle.NONE },
+      { label: t('outline'), value: TextEdgeStyle.OUTLINE },
+      { label: t('raised'), value: TextEdgeStyle.RAISED },
+      { label: t('depressed'), value: TextEdgeStyle.DEPRESSED },
+      { label: t('uniform'), value: TextEdgeStyle.UNIFORM },
+      { label: t('dropshadow'), value: TextEdgeStyle.DROPSHADOW }
     ];
+  }
+
+  private fromHexColor(value?: string | null): number | null {
+    return value ? parseInt(value.substring(1), 16) : null;
   }
 }

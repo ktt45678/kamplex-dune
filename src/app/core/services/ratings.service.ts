@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
 import { CreateRatingDto, CursorPageRatingsDto, FindRatedMediaDto } from '../dto/ratings';
@@ -12,7 +12,7 @@ export class RatingsService {
     return this.http.post<Rating>('ratings', createRatingDto);
   }
 
-  findPage(cursorPageRatingsDto?: CursorPageRatingsDto) {
+  findPage(cursorPageRatingsDto?: CursorPageRatingsDto, context?: HttpContext) {
     const params: { [key: string]: any } = {};
     if (cursorPageRatingsDto) {
       const { pageToken, limit, sort, user } = cursorPageRatingsDto;
@@ -21,7 +21,7 @@ export class RatingsService {
       sort && (params['sort'] = sort);
       user && (params['user'] = user);
     }
-    return this.http.get<CursorPaginated<RatingDetails>>('ratings', { params });
+    return this.http.get<CursorPaginated<RatingDetails>>('ratings', { params, context });
   }
 
   remove(id: string) {

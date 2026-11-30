@@ -1,0 +1,16 @@
+<div *transloco="let t"
+  class="flex cursor-pointer rounded-full aria-disabled:pointer-events-none aria-disabled:opacity-50" role="slider"
+  [attr.tabindex]="disabled() ? -1 : 0" [attr.aria-label]="t('ratingInput.ariaLabel')" aria-valuemin="1"
+  aria-valuemax="10" [attr.aria-valuenow]="shown() || null"
+  [attr.aria-valuetext]="shown() ? t('ratingInput.starAriaValueText', { count: shown() / 2, score: shown() }) : null"
+  [attr.aria-disabled]="disabled()" (mouseleave)="preview.set(null)" (blur)="preview.set(null)"
+  (keydown)="onKeydown($event)" (click)="onClick()">
+  @for (row of starRows(); track row.star) {
+    <span class="grid size-9 place-items-center rounded-full text-fg-subtle transition-colors duration-160
+      hover:bg-surface-3" [class.text-rating]="row.icon !== 'empty'" (pointermove)="onPointerMove($event, row.star)"
+      (pointerdown)="onPointerMove($event, row.star)">
+      <i class="ms ms-icon-md"
+        [class]="row.icon === 'half' ? 'ms-star-half ms-fill' : row.icon === 'full' ? 'ms-star ms-fill' : 'ms-star'"></i>
+    </span>
+  }
+</div>

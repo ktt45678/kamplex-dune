@@ -1,1 +1,1 @@
-export * from './placeholder-pipe';
+export * from './thumbhash-url/thumbhash-url.pipe';

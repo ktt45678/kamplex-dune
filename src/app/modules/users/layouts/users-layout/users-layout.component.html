@@ -1,48 +1,78 @@
 <ng-container *transloco="let t">
-  <div class="max-w-8xl mx-auto">
-    @if (user) {
-      <div class="bg-app-backdrop relative h-80 rounded-b-md mb-24">
-        @if (user.bannerUrl) {
-          <div role="banner" aria-label="User banner"
-            class="absolute bg-cover bg-no-repeat bg-center inset-0 rounded-b-md" [lazyLoad]="user.bannerUrl"
-            [ngStyle]="{ 'background-color': user.bannerColor ? (user.bannerColor | rgbColor) : '#2b2b2b' }">
-          </div>
-        }
-        <div class="flex absolute top-24 py-4 px-8 h-full items-end *:z-1">
-          <div class="w-36 border-8 border-app-body rounded-full">
-            <div class="aspect-w-1 aspect-h-1 *:rounded-full shrink-0">
-              @if (user.thumbnailAvatarUrl) {
-                <img class="object-cover" [lazyLoad]="user.thumbnailAvatarUrl"
-                  [defaultImage]="user.avatarPlaceholder | thumbhashUrl" [alt]="user.username">
-              } @else {
-                <app-avatar [label]="(user.nickname || user.username) | substring" styleClass="rounded-full"
-                  labelStyleClass="text-5xl"></app-avatar>
-              }
-            </div>
-          </div>
-          <div class="flex-1 py-4 mx-4 text-white self-end">
-            @if (user.nickname) {
-              <p class="text-2xl font-semibold">{{ user.nickname }}</p>
-              <p>{{ user.username }}</p>
+  @let user = this.user();
+  <div [style.--tint]="tint()">
+    <div class="relative isolate h-44 overflow-hidden bg-tint-soft md:h-72">
+      @if (user?.bannerUrl) {
+        <img class="absolute inset-0 -z-1 size-full object-cover" [appImageSrc]="user!.banner" sizes="100vw" priority
+          alt="">
+      }
+      <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 to-transparent"></div>
+      <div class="absolute inset-0 bg-linear-to-t from-canvas to-transparent to-75%"></div>
+    </div>
+
+    <div class="kp-container">
+      @if (user) {
+        <div class="relative -mt-14 flex flex-wrap items-end gap-x-5 gap-y-4 md:-mt-20">
+          <div
+            class="relative size-28 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-4 ring-canvas md:size-36">
+            @if (user.thumbnailAvatarUrl) {
+              <img class="size-full object-cover" [appImageSrc]="user.avatar" displayWidth="112" [alt]="displayName()">
+            } @else {
+              <app-avatar class="relative block size-full" [label]="initial()" styleClass="rounded-full"
+                labelStyleClass="text-5xl font-semibold"></app-avatar>
             }
-            <ng-template #noNickname>
-              <p class="text-2xl font-semibold">{{ user.username }}</p>
-            </ng-template>
+          </div>
+          <div class="min-w-0 flex-1 basis-56 md:pb-2">
+            <h1 class="truncate display-title text-3xl leading-tight text-fg md:text-5xl">{{ displayName() }}</h1>
+            <p class="mt-1.5 dot-sep text-2sm text-fg-muted">
+              @if (user.nickname) {
+                <span>{{ '@' + user.username }}</span>
+              }
+              <span>{{ t('users.profile.joined', { date: user.createdAt | dateAlt:'MMMM yyyy' }) }}</span>
+            </p>
+            @if (connections.value()?.length) {
+              <app-profile-connections class="mt-2" [connections]="connections.value()!"></app-profile-connections>
+            }
+          </div>
+          <div class="flex items-center gap-2 max-md:absolute max-md:top-2 max-md:right-0 md:pb-2">
+            @if (isOwnProfile()) {
+              <a snButton routerLink="/users/settings/profile" color="secondary" shape="pill" icon="edit">{{
+                t('users.profile.edit') }}</a>
+            }
+            <button snButton type="button" variant="icon-filled" color="secondary" icon="share" iconOnly
+              [attr.aria-label]="t('users.profile.share')" [snTooltip]="t('users.profile.share')"
+              (click)="share()"></button>
           </div>
         </div>
+      } @else if (userResource.error()) {
+        <app-error-state [variant]="notFound() ? 'not-found' : 'error'"
+          (retry)="userResource.reload()"></app-error-state>
+      } @else {
+        <div class="relative -mt-14 flex items-end gap-5 md:-mt-20" aria-hidden="true">
+          <div class="size-28 shrink-0 animate-pulse rounded-full bg-surface-2 ring-4 ring-canvas md:size-36"></div>
+          <div class="flex-1 pb-2">
+            <div class="h-9 w-56 max-w-full animate-pulse rounded-sm bg-surface-1"></div>
+            <div class="mt-2 h-4 w-40 animate-pulse rounded-sm bg-surface-1"></div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (!userResource.error()) {
+      <div class="sticky top-header z-30 mt-6 border-b border-surface-3 bg-canvas/85 backdrop-blur-xl">
+        <nav snTabNav class="kp-container" [attr.aria-label]="t('users.menu.ariaLabel')">
+          <a snTabLink routerLink="./" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive>{{
+            t('users.menu.overview') }}</a>
+          @if (isOwnProfile()) {
+            <a snTabLink routerLink="./history" routerLinkActive>{{ t('users.menu.history') }}</a>
+          }
+          <a snTabLink routerLink="./playlists" routerLinkActive>{{ t('users.menu.playlists') }}</a>
+          <a snTabLink routerLink="./rated" routerLinkActive>{{ t('users.menu.rated') }}</a>
+        </nav>
+      </div>
+      <div class="kp-container min-h-screen pb-16 pt-6 md:pt-8">
+        <router-outlet></router-outlet>
       </div>
     }
-    <nav snTabNav>
-      <a snTabLink routerLink="./" [routerLinkActiveOptions]="{ exact: true }"
-        routerLinkActive>{{ t('users.menu.profile') }}</a>
-      @if (isOwnProfile) {
-        <a snTabLink routerLink="./history" routerLinkActive>{{ t('users.menu.history') }}</a>
-      }
-      <a snTabLink routerLink="./playlists" routerLinkActive>{{ t('users.menu.playlists') }}</a>
-      <a snTabLink routerLink="./rated" routerLinkActive>{{ t('users.menu.rated') }}</a>
-    </nav>
-    <div class="min-h-screen">
-      <router-outlet></router-outlet>
-    </div>
   </div>
 </ng-container>

@@ -1,0 +1,132 @@
+<ng-container *transloco="let t; prefix: 'admin.userManager'">
+  @let u = user();
+  <div class="flex items-center gap-4 pr-10">
+    <app-user-avatar class="size-16" [user]="u" [large]="true" labelClass="text-2xl font-semibold"></app-user-avatar>
+    <div class="min-w-0">
+      <h2 class="flex items-center gap-2 text-xl font-bold text-fg">
+        <span class="truncate">{{ u.nickname || u.username }}</span>
+        @if (u.banned) {
+          <sn-tag severity="error" [value]="t('banned')"></sn-tag>
+        }
+      </h2>
+      <p class="truncate text-sm text-fg-muted">
+        <a class="hover:underline" [routerLink]="['/users', u._id]" (click)="close()">&#64;{{ u.username }}</a>
+      </p>
+      <p class="mt-0.5 dot-sep text-xs text-fg-subtle">
+        <span>{{ t('joined', { date: u.createdAt | dateAlt }) }}</span>
+        <span>{{ t('lastActive', { time: (u.lastActiveAt | distanceDate) ?? t('never') }) }}</span>
+      </p>
+    </div>
+  </div>
+
+  @if (!canManageUser) {
+    <p class="mt-4 flex gap-2 rounded-md bg-surface-3 p-3 text-sm text-fg-muted" role="note">
+      <i class="ms ms-lock ms-icon-sm shrink-0" aria-hidden="true"></i>
+      <span>{{ t('locked') }}</span>
+    </p>
+  }
+
+  <div class="mt-6 grid gap-6" [class]="canManageRoles ? 'md:grid-cols-2' : ''">
+    <form class="flex flex-col" [formGroup]="form" formHandler (ngSubmit)="save()"
+      aria-labelledby="user-manager-details">
+      <h3 id="user-manager-details" class="mb-4 font-medium">{{ t('details') }}</h3>
+      <label for="user-username" class="mb-1.5 inline-block text-sm font-medium">{{ t('username') }}</label>
+      <sn-form-field subscriptSizing="fixed" class="w-full">
+        <input snInputText formControlName="username" id="user-username" class="w-full" type="text" maxlength="32"
+          autocomplete="off" aria-describedby="user-username-error">
+        <sn-error id="user-username-error">{{
+          form.controls.username.errors | firstErrorKey:'userEditor':'username' }}</sn-error>
+      </sn-form-field>
+      <label for="user-nickname" class="mb-1.5 inline-block text-sm font-medium">{{ t('nickname') }}</label>
+      <sn-form-field subscriptSizing="fixed" class="w-full">
+        <input snInputText formControlName="nickname" id="user-nickname" class="w-full" type="text" maxlength="32"
+          autocomplete="off" aria-describedby="user-nickname-error">
+        <sn-error id="user-nickname-error">{{
+          form.controls.nickname.errors | firstErrorKey:'userEditor':'nickname' }}</sn-error>
+      </sn-form-field>
+      <label for="user-email" class="mb-1.5 flex items-center gap-1.5 text-sm font-medium">{{ t('email') }}
+        @if (u.verified) {
+          <span class="inline-flex items-center gap-0.5 text-xs font-normal text-sn-success">
+            <i class="ms ms-verified ms-fill ms-icon-xs" aria-hidden="true"></i>{{ t('verified') }}</span>
+        } @else {
+          <span class="text-xs font-normal text-fg-subtle">{{ t('unverified') }}</span>
+        }
+      </label>
+      <sn-form-field subscriptSizing="fixed" class="w-full">
+        <input snInputText formControlName="email" id="user-email" class="w-full" type="email" autocomplete="off"
+          aria-describedby="user-email-error">
+        <sn-error id="user-email-error">{{ form.controls.email.errors | firstErrorKey:'userEditor':'email' }}</sn-error>
+      </sn-form-field>
+      @if (canManageUser) {
+        <div class="mt-4 flex justify-end gap-1">
+          @if (form.dirty) {
+            <button snButton type="button" variant="text" color="secondary" [disabled]="saving()"
+              (click)="resetForm()">{{ t('undo') }}</button>
+          }
+          <button snButton type="submit" color="success" icon="save" [loading]="saving()"
+            [disabled]="form.invalid || form.pristine">{{ t('save') }}</button>
+        </div>
+      }
+    </form>
+
+    @if (canManageRoles) {
+      <section aria-labelledby="user-manager-roles">
+        <h3 id="user-manager-roles" class="mb-3 font-medium">{{ t('roles') }}</h3>
+        @if (roles.error()) {
+          <app-error-state (retry)="roles.reload()"></app-error-state>
+        } @else if (!roles.hasValue()) {
+          <div class="grid place-items-center py-10">
+            <sn-progress-spinner [size]="24" [ariaLabel]="t('loadingRolesAriaLabel')"></sn-progress-spinner>
+          </div>
+        } @else {
+          <ul class="sn-scrollbar flex max-h-80 flex-col gap-0.5 overflow-y-auto rounded-md bg-surface-2 p-1">
+            @for (row of roleRows(); track row.role._id) {
+              <li>
+                <sn-checkbox class="w-full rounded-md px-2 py-2 hover:bg-surface-3" [checked]="row.member"
+                  [disabled]="!row.canEdit || row.busy" (checkedChange)="toggleRole(row.role, $event)">
+                  <span class="flex min-w-0 items-center gap-2">
+                    <span class="size-2.5 shrink-0 rounded-full bg-fg-subtle" [style.background-color]="row.color"
+                      aria-hidden="true"></span>
+                    <span class="truncate">{{ row.role.name }}</span>
+                    @if (!row.canEdit) {
+                      <span class="shrink-0 text-xs text-fg-subtle">{{ t('roleLocked') }}</span>
+                    }
+                  </span>
+                </sn-checkbox>
+              </li>
+            } @empty {
+              <li class="px-2 py-8 text-center text-sm text-fg-muted">{{ t('noRoles') }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+
+  <section class="mt-8 border-t border-white/5 pt-6" aria-labelledby="user-manager-actions">
+    <h3 id="user-manager-actions" class="mb-3 font-medium">{{ t('actions') }}</h3>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface-2 p-3">
+        <div class="min-w-0 grow basis-60">
+          <p class="text-sm font-medium">{{ t('restoreTitle') }}</p>
+        </div>
+        <button snButton type="button" variant="outlined" color="warning" size="sm" icon="lock_reset"
+          class="max-sm:w-full" [disabled]="!canManageUser || banning()" [loading]="restoring()" (click)="restore()">{{
+          t('restore') }}</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface-2 p-3">
+        <div class="min-w-0 grow basis-60">
+          <p class="text-sm font-medium">{{ t(u.banned ? 'unbanTitle' : 'banTitle') }}</p>
+        </div>
+        <button snButton type="button" size="sm" class="max-sm:w-full" [icon]="u.banned ? 'check_circle' : 'block'"
+          [variant]="u.banned ? 'outlined' : 'base'" [color]="u.banned ? 'secondary' : 'error'"
+          [disabled]="!canManageUser || restoring()" [loading]="banning()" (click)="toggleBan()">{{
+          t(u.banned ? 'unban' : 'ban') }}</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-6 flex justify-end">
+    <button snButton type="button" color="secondary" (click)="close()">{{ t('done') }}</button>
+  </div>
+</ng-container>

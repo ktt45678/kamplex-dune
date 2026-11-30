@@ -4,4 +4,5 @@ export interface Role {
   color: number;
   permissions: number;
   position: number;
+  userCount?: number;
 }

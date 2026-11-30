@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { DialogService } from 'ashen-ui/dialog';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 
-import { SearchComponent } from './pages/search/search.component';
+import { BrowseComponent } from './pages/browse/browse.component';
 import { DetailsComponent } from './pages/details/details.component';
 import { PlaylistsComponent } from './pages/playlists/playlists.component';
 import { WatchComponent } from './pages/watch/watch.component';
@@ -18,10 +18,10 @@ const mediaProviders = [
 
 export const MEDIA_ROUTES: Routes = [
   {
-    path: 'search',
-    component: SearchComponent,
+    path: 'browse',
+    component: BrowseComponent,
     data: {
-      title: 'search',
+      disableTitleStrategy: true,
       shouldReuse: true,
       reuseRoutesFrom: ['details/:id']
     },
@@ -52,7 +52,8 @@ export const MEDIA_ROUTES: Routes = [
     component: DetailsComponent,
     data: {
       disableTitleStrategy: true,
-      fixedNavbarSpacing: false
+      fixedNavbarSpacing: false,
+      viewTransition: true
     },
     providers: mediaProviders
   },
@@ -70,7 +71,8 @@ export const MEDIA_ROUTES: Routes = [
     path: 'watch/:id',
     component: WatchComponent,
     data: {
-      disableTitleStrategy: true
+      disableTitleStrategy: true,
+      viewTransition: true
     },
     providers: mediaProviders
   }

@@ -1,6 +1,8 @@
 export interface PaginateMediaDto {
   genres?: string[];
   tags?: string[];
+  studios?: string[];
+  producers?: string[];
   genreMatch?: 'all' | 'any';
   tagMatch?: 'all' | 'any';
   excludeIds?: string | string[];

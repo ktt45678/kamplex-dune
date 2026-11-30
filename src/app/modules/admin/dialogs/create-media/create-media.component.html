@@ -1,8 +1,9 @@
 <ng-container *transloco="let t">
-  <h3 class="text-white text-2xl font-bold text-center">{{ t('admin.createMedia.formHeader') }}</h3>
-  <app-stepper #stepper [linear]="true" headerStyleClass="mx-5 my-4" aria-label="Create media">
+  <h3 class="text-fg text-2xl font-bold text-center">{{ t('admin.createMedia.formHeader') }}</h3>
+  <app-stepper #stepper [linear]="true" headerStyleClass="mx-5 my-4"
+    [attr.aria-label]="t('admin.createMedia.formHeader')">
     <cdk-step [label]="t('admin.createMedia.movieStep1')" [stepControl]="createMediaForm" [completed]="!!media"
-      [editable]="true" aria-label="Details">
+      [editable]="true">
       @if (!media) {
         <form [formGroup]="createMediaForm" formHandler (ngSubmit)="onCreateMediaFormSubmit()">
           <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
@@ -166,10 +167,10 @@
           </div>
           <div class="flex my-4 px-7">
             <div class="ml-auto">
-              <button snButton type="button" (click)="onCreateMediaFormCancel()" variant="text" color="secondary"
-                size="sm">{{ t('admin.createMedia.cancel') }}</button>
-              <button snButton type="submit" class="ml-1" [disabled]="createMediaForm.disabled"
-                size="sm">{{ t('admin.createMedia.submit') }}</button>
+              <button snButton type="button" (click)="onCreateMediaFormCancel()" variant="text" color="secondary">{{
+                t('admin.createMedia.cancel') }}</button>
+              <button snButton type="submit" class="ml-1" [disabled]="createMediaForm.disabled">{{
+                t('admin.createMedia.submit') }}</button>
             </div>
           </div>
         </form>
@@ -337,9 +338,9 @@
           <div class="flex my-4 px-7">
             <div class="ml-auto">
               <button snButton type="button" (click)="onUpdateMediaFormReset()" [disabled]="updateFormChanged"
-                variant="text" color="secondary" size="sm">{{ t('admin.updateMedia.cancel') }}</button>
-              <button snButton type="submit" class="ml-1" [disabled]="updateMediaForm.disabled" color="success"
-                size="sm">{{ t('admin.updateMedia.submit') }}</button>
+                variant="text" color="secondary">{{ t('admin.updateMedia.cancel') }}</button>
+              <button snButton type="submit" class="ml-1" [disabled]="updateMediaForm.disabled" color="success">{{
+                t('admin.updateMedia.submit') }}</button>
             </div>
           </div>
         </form>
@@ -432,17 +433,16 @@
       </ng-template>
     </cdk-step>
     @if (createMediaForm.value.type === MediaType.MOVIE) {
-      <cdk-step [label]="t('admin.createMedia.movieStep2')" [optional]="true" [editable]="true"
-        aria-label="Movie elements">
+      <cdk-step [label]="t('admin.createMedia.movieStep2')" [optional]="true" [editable]="true">
         <ng-container *ngTemplateOutlet="mediaStep2Body; context: { hasMovieElement: true }"></ng-container>
         <ng-container *ngTemplateOutlet="mediaStep2Actions"></ng-container>
       </cdk-step>
-      <cdk-step [label]="t('admin.createMedia.movieStep3')" [optional]="true" aria-label="Movie source">
+      <cdk-step [label]="t('admin.createMedia.movieStep3')" [optional]="true">
         @if (media) {
           <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
             <p class="text-lg font-medium mb-2">{{ t('admin.createMedia.addMovieSourceLabel') }}</p>
             <app-file-upload accept=".mp4, .mkv, .webm, .m2ts" styleClass="max-w-xl h-40 mx-auto"
-              ariaLabel="Upload movie source" [label]="t('admin.createMedia.chooseFile')"
+              [ariaLabel]="t('admin.aria.uploadMovieSource')" [label]="t('admin.createMedia.chooseFile')"
               [desciption]="t('admin.createMedia.addMovieSourceDescription')" [disabled]="isUploadingSource"
               (fileChange)="uploadSource($event)">
             </app-file-upload>
@@ -450,24 +450,23 @@
         }
         <div class="flex my-4 px-7">
           <div class="ml-auto">
-            <button snButton type="button" cdkStepperPrevious variant="text" color="secondary"
-              size="sm">{{ t('admin.createMedia.previous') }}</button>
-            <button snButton type="submit" class="ml-1" cdkStepperNext
-              size="sm">{{ t('admin.createMedia.next') }}</button>
+            <button snButton type="button" cdkStepperPrevious variant="text" color="secondary">{{
+              t('admin.createMedia.previous') }}</button>
+            <button snButton type="submit" class="ml-1" cdkStepperNext>{{ t('admin.createMedia.next') }}</button>
           </div>
         </div>
       </cdk-step>
-      <cdk-step [label]="t('admin.createMedia.movieStep4')" [optional]="true" [editable]="true" aria-label="Finish">
+      <cdk-step [label]="t('admin.createMedia.movieStep4')" [optional]="true" [editable]="true">
         <ng-container
           *ngTemplateOutlet="mediaFinalStep; context: { description: t('admin.createMedia.movieFinishDescription') }">
         </ng-container>
       </cdk-step>
     } @else {
-      <cdk-step [label]="t('admin.createMedia.tvStep2')" [optional]="true" [editable]="true" aria-label="TV elements">
+      <cdk-step [label]="t('admin.createMedia.tvStep2')" [optional]="true" [editable]="true">
         <ng-container *ngTemplateOutlet="mediaStep2Body; context: { hasMovieElement: false }"></ng-container>
         <ng-container *ngTemplateOutlet="mediaStep2Actions"></ng-container>
       </cdk-step>
-      <cdk-step [label]="t('admin.createMedia.tvStep3')" [optional]="true" [editable]="true" aria-label="Finish">
+      <cdk-step [label]="t('admin.createMedia.tvStep3')" [optional]="true" [editable]="true">
         <ng-container
           *ngTemplateOutlet="mediaFinalStep; context: { description: t('admin.createMedia.tvFinishDescription') }">
         </ng-container>
@@ -476,7 +475,7 @@
     <ng-template #mediaStep2Body let-hasMovieElements="hasMovieElements">
       @if (media) {
         <div class="sn-scrollbar overflow-y-auto h-[calc(90vh-14rem)] px-6">
-          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs">
+          <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs">
             <div class="w-auto">
               <p class="text-lg font-medium">{{ t('admin.createMedia.addPosterLabel') }}</p>
               <p class="text-sm">{{ t('admin.createMedia.addPosterDescription') }}</p>
@@ -487,12 +486,12 @@
                 </p>
               }
             </div>
-            <app-file-upload #posterFileUpload class="ml-auto" accept=".jpg, .jpeg, .png" styleClass="w-48 h-20"
-              ariaLabel="Choose poster" [label]="t('admin.createMedia.chooseFile')" [showFilename]="false"
-              (fileChange)="onInputPosterChange($event)">
+            <app-file-upload #posterFileUpload class="ml-auto" accept=".jpg, .jpeg, .png, .avif" styleClass="w-48 h-20"
+              [ariaLabel]="t('admin.aria.choosePoster')" [label]="t('admin.createMedia.chooseFile')"
+              [showFilename]="false" (fileChange)="onInputPosterChange($event)">
             </app-file-upload>
           </div>
-          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs mt-2">
+          <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs mt-2">
             <div class="w-auto">
               <p class="text-lg font-medium">{{ t('admin.createMedia.addBackdropLabel') }}</p>
               <p class="text-sm">{{ t('admin.createMedia.addBackdropDescription') }}</p>
@@ -503,13 +502,14 @@
                 </p>
               }
             </div>
-            <app-file-upload #backdropFileUpload class="ml-auto" accept=".jpg, .jpeg, .png" styleClass="w-48 h-20"
-              ariaLabel="Choose backdrop" [label]="t('admin.createMedia.chooseFile')" [showFilename]="false"
+            <app-file-upload #backdropFileUpload class="ml-auto" accept=".jpg, .jpeg, .png, .avif"
+              styleClass="w-48 h-20" [ariaLabel]="t('admin.aria.chooseBackdrop')"
+              [label]="t('admin.createMedia.chooseFile')" [showFilename]="false"
               (fileChange)="onInputBackdropChange($event)">
             </app-file-upload>
           </div>
           @if (hasMovieElements) {
-            <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs mt-2">
+            <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs mt-2">
               <div class="w-auto">
                 <p class="text-lg font-medium">{{ t('admin.createMedia.addSubtitlesLabel') }}</p>
                 <p class="text-sm">{{ t('admin.createMedia.addSubtitlesDescription') }}</p>
@@ -521,13 +521,13 @@
                 }
               </div>
               <app-file-upload #subtitleFileUpload class="ml-auto" accept=".vtt, .srt, .ass, .vtt.gz, .srt.gz, .ass.gz"
-                styleClass="w-48 h-20" ariaLabel="Choose a subtitle to upload"
+                styleClass="w-48 h-20" [ariaLabel]="t('admin.aria.chooseSubtitle')"
                 [label]="t('admin.createMedia.chooseFile')" [showFilename]="false"
                 (fileChange)="showAddSubtitleDialog($event)">
               </app-file-upload>
             </div>
           }
-          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs mt-2">
+          <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs mt-2">
             <div class="w-auto">
               <p class="text-lg font-medium">{{ t('admin.createMedia.addVideosLabel') }}</p>
               <p class="text-sm">{{ t('admin.createMedia.addVideosDescription') }}</p>
@@ -538,10 +538,10 @@
                 </p>
               }
             </div>
-            <button snButton type="button" class="ml-auto" (click)="showAddVideoDialog()" color="secondary"
-              size="sm">{{ t('admin.createMedia.addVideos') }}</button>
+            <button snButton type="button" class="ml-auto" (click)="showAddVideoDialog()" color="secondary" size="sm">{{
+              t('admin.createMedia.addVideos') }}</button>
           </div>
-          <div class="flex items-center px-8 py-4 bg-neutral-875 rounded-md shadow-xs mt-2">
+          <div class="flex items-center px-8 py-4 bg-surface-1 rounded-md shadow-xs mt-2">
             <div class="w-auto">
               <p class="text-lg font-medium">{{ t('admin.createMedia.addEpisodesLabel') }}</p>
               <p class="text-sm">{{ t('admin.createMedia.addEpisodesDescription') }}</p>
@@ -562,9 +562,9 @@
       <div class="flex my-4 px-7">
         <div class="ml-auto">
           <button snButton type="button" cdkStepperPrevious [disabled]="isUpdatingPoster || isUpdatingBackdrop"
-            variant="text" color="secondary" size="sm">{{ t('admin.createMedia.previous') }}</button>
-          <button snButton type="submit" class="ml-1" cdkStepperNext [disabled]="isUpdatingPoster || isUpdatingBackdrop"
-            size="sm">{{ t('admin.createMedia.next') }}</button>
+            variant="text" color="secondary">{{ t('admin.createMedia.previous') }}</button>
+          <button snButton type="submit" class="ml-1" cdkStepperNext
+            [disabled]="isUpdatingPoster || isUpdatingBackdrop">{{ t('admin.createMedia.next') }}</button>
         </div>
       </div>
     </ng-template>
@@ -577,10 +577,10 @@
       </div>
       <div class="flex my-4 px-7">
         <div class="ml-auto">
-          <button snButton type="button" cdkStepperPrevious variant="text" color="secondary"
-            size="sm">{{ t('admin.createMedia.previous') }}</button>
-          <button snButton type="button" class="ml-1" (click)="closeDialog()"
-            size="sm">{{ t('admin.createMedia.close') }}</button>
+          <button snButton type="button" cdkStepperPrevious variant="text" color="secondary">{{
+            t('admin.createMedia.previous') }}</button>
+          <button snButton type="button" class="ml-1" (click)="closeDialog()">{{
+            t('admin.createMedia.close') }}</button>
         </div>
       </div>
     </ng-template>

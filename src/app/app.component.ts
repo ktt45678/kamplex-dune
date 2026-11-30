@@ -1,13 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { ViewportScroller } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { ActivatedRoute, Event, NavigationEnd, Router, RouterOutlet, Scroll } from '@angular/router';
-import { Title } from '@angular/platform-browser';
 import { Toast } from 'ashen-ui/toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { EMPTY, filter, first, map, pairwise, switchMap } from 'rxjs';
 
-import { RouterLoaderComponent } from './shared/components/router-loader/router-loader.component';
-import { SITE_NAME } from '../environments/config';
+import { RouterLoaderComponent } from './shared/components/router-loader';
+import { SeoService } from './core/services';
 
 @Component({
   standalone: true,
@@ -18,14 +17,18 @@ import { SITE_NAME } from '../environments/config';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent implements OnInit {
-  constructor(private router: Router, private title: Title, private viewportScroller: ViewportScroller,
+  private readonly restoreTimeoutMs = 3000;
+
+  private readonly document = inject(DOCUMENT);
+
+  constructor(private router: Router, private seoService: SeoService, private viewportScroller: ViewportScroller,
     private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     // Disable automatic scroll restoration to avoid race conditions
     this.viewportScroller.setHistoryScrollRestoration('manual');
     this.handleScrollOnNavigation();
-    this.handlePageTitle();
+    this.handlePageSeo();
   }
 
   private handleScrollOnNavigation(): void {
@@ -38,7 +41,7 @@ export class AppComponent implements OnInit {
       const current = e[1];
       if (current.position) {
         // Backward navigation
-        this.viewportScroller.scrollToPosition(current.position);
+        this.restorePosition(current.position);
       } else if (current.anchor) {
         // Anchor navigation
         this.viewportScroller.scrollToAnchor(current.anchor);
@@ -58,28 +61,53 @@ export class AppComponent implements OnInit {
     });
   }
 
-  private handlePageTitle(): void {
+  private restorePosition(position: [number, number]): void {
+    // Wait until the page with data loading is fully loaded
+    const view = this.document.defaultView;
+    const reached = () => Math.abs((view?.scrollY ?? 0) - position[1]) < 2;
+    this.viewportScroller.scrollToPosition(position);
+    if (!view || reached()) return;
+    const userInput = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    const observer = new ResizeObserver(() => {
+      this.viewportScroller.scrollToPosition(position);
+      reached() && stop();
+    });
+    const timer = setTimeout(() => stop(), this.restoreTimeoutMs);
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      userInput.forEach(type => view.removeEventListener(type, stop));
+    };
+    userInput.forEach(type => view.addEventListener(type, stop, { passive: true }));
+    observer.observe(this.document.body);
+  }
+
+  private handlePageSeo(): void {
     this.router.events.pipe(
-      filter((e: Event) => e instanceof NavigationEnd),
-      map(() => {
+      filter((e: Event): e is NavigationEnd => e instanceof NavigationEnd),
+      map(e => {
         let route: ActivatedRoute = this.router.routerState.root;
         while (route.firstChild && !route.snapshot.data['applyToChildren'])
           route = route.firstChild;
-        return route.snapshot.data;
+        const noindex = route.snapshot.pathFromRoot.some(r => r.data['noindex']);
+        return { url: e.urlAfterRedirects, data: route.snapshot.data, noindex };
       }),
-      switchMap(routeData => {
-        if (routeData['disableTitleStrategy'])
+      switchMap(({ url, data, noindex }) => {
+        if (this.seoService.restore(url))
           return EMPTY;
-        const title = routeData['title'];
-        if (!title) {
-          this.title.setTitle(SITE_NAME);
+        if (data['disableTitleStrategy']) {
+          this.seoService.clear();
           return EMPTY;
         }
-        return this.translocoService.selectTranslate(`pageTitles.${title}`).pipe(first());
+        const keys = [`seo.${data['description'] || 'description'}`];
+        if (data['title'] && !data['siteTitle'])
+          keys.push(`pageTitles.${data['title']}`);
+        return this.translocoService.selectTranslate<string[]>(keys).pipe(
+          first(),
+          map(([description, title]) => ({ title, description, noindex }))
+        );
       })
-    ).subscribe(title => {
-      this.title.setTitle(`${title} - ${SITE_NAME}`);
-    });
+    ).subscribe(seo => this.seoService.set(seo));
   }
 
   private getBaseRoute(url: string): string {
